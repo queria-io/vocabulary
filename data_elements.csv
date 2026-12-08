@@ -2,15 +2,28 @@ name,title,schema_org,gif_class,gif_term,imi_term,entity,type,format,aliases,not
 local_government_code,全国地方公共団体コード,,住所,localGovernmentCode,市区町村コード,city,VARCHAR,6 桁（検査数字つき、先頭ゼロ保持）,lg_code;municipality_code;area,都道府県の行は 3〜5 桁目が 000 で、6 桁目は検査数字（東京都は 130001）
 city_code,市区町村コード（5 桁）,,,,,,VARCHAR,5 桁（検査数字なし）,,どの語彙にも無い。e-Stat・reinfolib など検査数字なしの原典と結ぶための派生列。local_government_code と併記する
 prefecture_code,都道府県コード,,,,都道府県コード,prefecture,VARCHAR,2 桁（先頭ゼロ保持）,pref_code,GIF の住所に都道府県コードの語は無い（施設の serviceAreaPrefectureCode のみ）。IMI に合わせる
-prefecture,都道府県,addressRegion,住所,prefecture,都道府県,,VARCHAR,,address_region;prefecture_name;pref_name,
+prefecture,都道府県,addressRegion,住所,prefecture,都道府県,,VARCHAR,,address_region;prefecture_name;pref_name;region;administrative_area_level_1,
 prefecture_kana,都道府県(カナ),,住所,prefectureKana,,,VARCHAR,全角カナ,,
 prefecture_en,都道府県(英字),,住所,prefectureEn,,,VARCHAR,,,
-city_and_county,市区町村(郡),addressLocality,住所,cityAndCounty,市区町村,,VARCHAR,郡名と政令市の区名を含む,address_locality;city_name;municipality_name;locality,
+city_and_county,市区町村(郡),addressLocality,住所,cityAndCounty,市区町村,,VARCHAR,郡名と政令市の区名を含む,address_locality;city_name;municipality_name;locality;place,
 city_and_county_kana,市区町村(郡)(カナ),,住所,cityAndCountyKana,,,VARCHAR,全角カナ,,
 city_and_county_en,市区町村(郡)(英字),,住所,cityAndCountyEn,,,VARCHAR,,,
+county,郡,,住所,county,,,VARCHAR,,county_name,
+city,市区町村,,住所,city,市区町村,,VARCHAR,政令市は市の名前（区は ward）,,
+ward,政令市区,,住所,ward,,,VARCHAR,,ward_name,
 street_address_id,町字ID,,住所,streetAddressId,,town,VARCHAR,アドレス・ベース・レジストリの町字ID,machiaza_id;town_id,
 street_address,町字,,住所,streetAddress,,,VARCHAR,,,schema.org の streetAddress は番地まで含む「通り＋番地」で意味が違うので結ばない
-full_address,連結表記,address,住所,fullAddress,表記,,VARCHAR,都道府県から建物名まで,address,schema.org の address は文字列でも PostalAddress でもよい。文字列のときだけ同じ概念
+street_address_en,町字(英字),,住所,streetAddressEn,,,VARCHAR,,,
+larger_section_town,大字・町,,住所,largerSectionTown,,,VARCHAR,,oaza;oaza_cho;sublocality_level_1,
+chome,丁目,,住所,chome,,,VARCHAR,,neighborhood;sublocality_level_2,
+small_administrative_unit,小字,,住所,smallAdministrativeUnit,,,VARCHAR,小字と番地補足（イ・甲・北など）,koaza;aza,
+city_block,番地以下,,住所,cityBlock,,,VARCHAR,街区符号・住居番号か地番を「-」でつないだもの（「1-3」）,banchi,
+block_number,街区符号,,,,,,VARCHAR,住居表示の「○番」,blk_num;block;sublocality_level_3,GIF の語は areaCode だが、市区町村コードの area_code と紛れるので使わない
+residence_number,住居番号,,住所,residenceNumber,,,VARCHAR,住居表示の「○号」。枝番は「-」でつなぐ,rsdt_num;address_number;sublocality_level_4,
+land_number,地番,,住所,landNumber,,,VARCHAR,本番と枝番を「-」でつないだもの（「45-11」）,prc_num;chiban,
+displayed_address_flag,住居表示フラグ,,住所,displayedAddressFlag,,,BOOLEAN,住居表示を実施していれば true,rsdt_addr_flg,
+full_address,連結表記,address,住所,fullAddress,表記,,VARCHAR,都道府県から建物名まで,address;formatted_address,schema.org の address は文字列でも PostalAddress でもよい。文字列のときだけ同じ概念
+full_address_en,連結表記(英字),,住所,fullAddressEn,,,VARCHAR,小さい単位から書き、カンマで区切る,,
 postal_code,郵便番号,postalCode,住所,postalCode,郵便番号,postal_code,VARCHAR,7 桁（ハイフンなし）,postcode;zipcode;zip_code,
 latitude,緯度,latitude,住所,latitudeOfRepresentativePoint,緯度,,DOUBLE,世界測地系の十進度,lat;latitude_of_representative_point,GIF の名前は「代表点の」が付くだけなので schema.org・IMI の短い語を使う
 longitude,経度,longitude,住所,longitudeOfRepresentativePoint,経度,,DOUBLE,世界測地系の十進度,lon;lng;longitude_of_representative_point,同上
