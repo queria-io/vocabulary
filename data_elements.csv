@@ -12,10 +12,16 @@ county,郡,,住所,county,,,VARCHAR,,county_name,
 city,市区町村,,住所,city,市区町村,,VARCHAR,政令市は市の名前（区は ward）,,
 ward,政令市区,,住所,ward,,,VARCHAR,,ward_name,
 street_address_id,町字ID,,住所,streetAddressId,,town,VARCHAR,アドレス・ベース・レジストリの町字ID,machiaza_id;town_id,
+block_id,街区ID,,,,,,VARCHAR,アドレス・ベース・レジストリの街区ID。町字ID との組で一意,blk_id,GIF・IMI に語が無い。街区符号（block_number）は表記で、こちらは ABR の ID
+residence_id,住居ID,,,,,,VARCHAR,アドレス・ベース・レジストリの住居ID。街区ID との組で一意,rsdt_id,GIF・IMI に語が無い。住居番号（residence_number）は表記で、こちらは ABR の ID
+residence_branch_id,住居2ID,,,,,,VARCHAR,アドレス・ベース・レジストリの住居2ID（住居番号の枝番の ID）,rsdt2_id,GIF・IMI に語が無い。ABR の列名 rsdt2_id
+land_id,地番ID,,,,,,VARCHAR,アドレス・ベース・レジストリの地番ID。町字ID との組で一意,prc_id,GIF・IMI に語が無い。地番（land_number）は表記で、こちらは ABR の ID
+larger_section_town_and_chome_code,大字・町丁目コード,,,,,,VARCHAR,国土数値情報の位置参照情報の大字町丁目コード。全国地方公共団体コードとの組で使う,oaza_chome_code;oaza_cho_chome_code,GIF・IMI に語が無い。ABR の町字ID（street_address_id）とは別のコード
 street_address,町字,,住所,streetAddress,,,VARCHAR,,,schema.org の streetAddress は番地まで含む「通り＋番地」で意味が違うので結ばない
 street_address_en,町字(英字),,住所,streetAddressEn,,,VARCHAR,,,
 larger_section_town,大字・町,,住所,largerSectionTown,,,VARCHAR,,oaza;oaza_cho;sublocality_level_1,
 chome,丁目,,住所,chome,,,VARCHAR,,neighborhood;sublocality_level_2,
+chome_number,丁目番号,,,,,,INTEGER,丁目の数字部分（「三丁目」なら 3）,chome_no;chome_num,丁目の名前そのもの（「三丁目」）は chome。数字だけで結合・並べ替えに使う
 small_administrative_unit,小字,,住所,smallAdministrativeUnit,,,VARCHAR,小字と番地補足（イ・甲・北など）,koaza;aza,
 city_block,番地以下,,住所,cityBlock,,,VARCHAR,街区符号・住居番号か地番を「-」でつないだもの（「1-3」）,banchi,
 block_number,街区符号,,,,,,VARCHAR,住居表示の「○番」,blk_num;block;sublocality_level_3,GIF の語は areaCode だが、市区町村コードの area_code と紛れるので使わない
@@ -25,6 +31,7 @@ displayed_address_flag,住居表示フラグ,,住所,displayedAddressFlag,,,BOOL
 full_address,連結表記,address,住所,fullAddress,表記,,VARCHAR,都道府県から建物名まで,address;formatted_address,schema.org の address は文字列でも PostalAddress でもよい。文字列のときだけ同じ概念
 full_address_en,連結表記(英字),,住所,fullAddressEn,,,VARCHAR,小さい単位から書き、カンマで区切る,,
 postal_code,郵便番号,postalCode,住所,postalCode,郵便番号,postal_code,VARCHAR,7 桁（ハイフンなし）,postcode;zipcode;zip_code,
+old_postal_code,旧郵便番号,,,,,,VARCHAR,5 桁（ハイフンなし、先頭ゼロ保持）。1998 年までの郵便番号,old_zipcode;old_zip_code;old_postcode,GIF・IMI・schema.org に語が無い。7 桁の postal_code とは別の列
 latitude,緯度,latitude,住所,latitudeOfRepresentativePoint,緯度,,DOUBLE,世界測地系の十進度,lat;latitude_of_representative_point,GIF の名前は「代表点の」が付くだけなので schema.org・IMI の短い語を使う
 longitude,経度,longitude,住所,longitudeOfRepresentativePoint,経度,,DOUBLE,世界測地系の十進度,lon;lng;longitude_of_representative_point,同上
 name,名称,name,施設,name,名称,,VARCHAR,,,
@@ -32,3 +39,10 @@ name_kana,名称(カナ),,施設,nameKana,カナ表記,,VARCHAR,全角カナ,,
 name_en,名称(英字),,施設,nameEn,,,VARCHAR,英語名またはローマ字表記,,
 alternate_name,通称,alternateName,施設,alternateName,通称,,VARCHAR,,,
 legal_entity_number,法人番号,,法人,legalEntityNumber,,corporate_number,VARCHAR,13 桁,corporate_number;houjin_bangou,schema.org の leiCode は国際の LEI で別物
+successor_legal_entity_number,承継先法人番号,,,,,corporate_number,VARCHAR,13 桁,successor_corporate_number;successor_houjin_bangou,国税庁法人番号公表サイトの「承継先法人番号」。吸収合併などで法人番号が変わったときの、引き継いだ先の法人。GIF・IMI に語が無い
+mesh_code,地域メッシュコード,,,,,mesh,VARCHAR,JIS X 0410 の地域メッシュコード。次数は桁数で決まる（4・6・8・9・10 桁）,meshcode;mesh_id,次数が決まっているときは mesh_80km_code などを使う。GIF・IMI に語が無い
+mesh_80km_code,第1次地域メッシュコード,,,,,mesh,VARCHAR,4 桁（約 80km 四方）,mesh1;mesh1_code;primary_mesh_code,JIS X 0410。mesh_code の 1 次
+mesh_10km_code,第2次地域メッシュコード,,,,,mesh,VARCHAR,6 桁（約 10km 四方）,mesh2;mesh2_code;secondary_mesh_code,JIS X 0410。mesh_code の 2 次
+mesh_1km_code,第3次地域メッシュコード,,,,,mesh,VARCHAR,8 桁（約 1km 四方）,mesh3;mesh3_code;tertiary_mesh_code;1km_mesh_code,JIS X 0410。mesh_code の 3 次（基準地域メッシュ）
+mesh_500m_code,2分の1地域メッシュコード,,,,,mesh,VARCHAR,9 桁（約 500m 四方）,mesh4;mesh4_code;half_mesh_code;500m_mesh_code,JIS X 0410。3 次メッシュを 2 分の 1 にした区画
+mesh_250m_code,4分の1地域メッシュコード,,,,,mesh,VARCHAR,10 桁（約 250m 四方）,mesh5;mesh5_code;quarter_mesh_code;250m_mesh_code,JIS X 0410。3 次メッシュを 4 分の 1 にした区画
