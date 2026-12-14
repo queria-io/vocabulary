@@ -34,6 +34,7 @@ the `prefecture` entity.
 - Japanese public data (national and local statistics and registers): GIF English terms in snake_case,
   except where the GIF term only qualifies a schema.org term (`latitudeOfRepresentativePoint`), in which case the shorter one wins
 - Elements found in no vocabulary are added with the vocabulary columns left empty, and only when more than one dataset uses them
+- Entities of another country start with its ISO 3166-1 alpha-2 code in lower case and a dot (`au.sa1`), the same names as the identifiers of [tabledoc](https://github.com/queria-io/tabledoc). Entities of Japan keep their names without a prefix
 
 Existing abbreviations such as `lat` or `pref_code` go in `aliases`.
 
