@@ -1,0 +1,133 @@
+# 日本の地域コードなどの実体。名前に国の接頭辞を付けない。
+
+- name: prefecture
+  title: { ja: "都道府県", en: "Prefecture" }
+  description:
+    ja: "都道府県コード（2 桁）や都道府県名で都道府県を識別する列"
+    en: "Identifies a prefecture by its 2-digit code or name"
+  aliases: ["都道府県コード", "都道府県名", "prefecture code"]
+  url: https://www.soumu.go.jp/denshijiti/code.html
+  forms:
+    - digits: 2
+      title:
+        ja: "都道府県コード (JIS X 0401)。`01` から `47`"
+        en: "Prefecture code (JIS X 0401), 01 to 47"
+    - digits: 5
+      starts_with: 2
+      title:
+        ja: "都道府県の標準地域コード。都道府県コードと `000`"
+        en: "Standard area code of the prefecture: the prefecture code and 000"
+    - digits: 6
+      starts_with: 2
+      title:
+        ja: "都道府県の団体コード。都道府県コード、`000`、検査数字"
+        en: "Local government code of the prefecture: the prefecture code, 000 and a check digit"
+
+- name: city
+  title: { ja: "市区町村", en: "Municipality" }
+  description:
+    ja: "全国地方公共団体コード（5 桁または検査数字付きの 6 桁）や市区町村名で市区町村を識別する列"
+    en: "Identifies a municipality by its local government code (5 digits, or 6 with the check digit) or name"
+  aliases: ["市区町村コード", "全国地方公共団体コード", "団体コード", "自治体", "市町村", "municipality"]
+  url: https://www.soumu.go.jp/denshijiti/code.html
+  forms:
+    - digits: 5
+      title:
+        ja: "標準地域コード。都道府県コードと 3 桁"
+        en: "Standard area code: the prefecture code and three digits"
+    - digits: 6
+      starts_with: 5
+      title:
+        ja: "団体コード。標準地域コードと検査数字"
+        en: "Local government code: the standard area code and a check digit"
+
+- name: town
+  title: { ja: "町字", en: "Town (machiaza)" }
+  description:
+    ja: "アドレス・ベース・レジストリの町字 ID で町字を識別する列。町字 ID は全国地方公共団体コードとの組で一意になる"
+    en: "Identifies a town (machiaza) by its Address Base Registry town ID. The ID is unique only together with the local government code"
+  aliases: ["町字ID", "machiaza"]
+  url: https://www.digital.go.jp/policies/base_registry_address
+  forms:
+    - digits: 7
+      title:
+        ja: "町字 ID。市区町村の中で一意で、6 桁の団体コードと組で町字を識別します"
+        en: "Machiaza ID, unique within a municipality: it identifies a town together with the 6-digit local government code"
+
+- name: small_area
+  title: { ja: "町丁・字等", en: "Small area (chō-chōme / aza)" }
+  description:
+    ja: "国勢調査の小地域コード（KEY_CODE）や町丁目名で町丁・字を識別する列"
+    en: "Identifies a town block (chō-chōme or aza) by the census small area code (KEY_CODE) or name"
+  aliases: ["町丁目", "町丁字", "小地域", "町名", "small area"]
+  url: https://www.e-stat.go.jp/gis
+  forms:
+    - digits: 9
+      starts_with: 5
+      title:
+        ja: "町丁・字等。市区町村の 5 桁の標準地域コードと 4 桁"
+        en: "Town or district: the 5-digit standard area code of the municipality and four digits"
+    - digits: 11
+      starts_with: 9
+      title:
+        ja: "町丁・字等の内訳。9 桁のコードと 2 桁"
+        en: "Part of a town or district: the 9-digit code and two digits"
+
+- name: mesh
+  title: { ja: "地域メッシュ", en: "Grid square (mesh)" }
+  description:
+    ja: "標準地域メッシュのコードで区画を識別する列。次数（1 次〜細分メッシュ）は説明に書く"
+    en: "Identifies a standard grid square by its mesh code. State the level in the column description"
+  aliases: ["メッシュ", "メッシュコード", "grid"]
+  url: https://www.stat.go.jp/data/mesh/
+  forms:
+    - digits: 4
+      title:
+        ja: "1 次メッシュ (約 80 km)"
+        en: "First-level grid square, about 80 km"
+    - digits: 6
+      starts_with: 4
+      title:
+        ja: "2 次メッシュ (約 10 km)"
+        en: "Second-level grid square, about 10 km"
+    - digits: 8
+      starts_with: 6
+      title:
+        ja: "3 次メッシュ (約 1 km)"
+        en: "Third-level grid square, about 1 km"
+    - digits: 9
+      starts_with: 8
+      title:
+        ja: "2 分の 1 地域メッシュ (約 500 m)"
+        en: "Half grid square, about 500 m"
+    - digits: 10
+      starts_with: 9
+      title:
+        ja: "4 分の 1 地域メッシュ (約 250 m)"
+        en: "Quarter grid square, about 250 m"
+
+- name: postal_code
+  title: { ja: "郵便番号", en: "Postal code" }
+  description:
+    ja: "7 桁の郵便番号で区域を識別する列"
+    en: "Identifies an area by its 7-digit postal code"
+  aliases: ["zipcode", "zip code"]
+  url: https://www.post.japanpost.jp/zipcode/
+  forms:
+    - digits: 7
+      title:
+        ja: "ハイフンなしの郵便番号"
+        en: "Postal code without the hyphen"
+
+- name: corporate_number
+  title: { ja: "法人番号", en: "Corporate number" }
+  description:
+    ja: "国税庁が指定する 13 桁の法人番号で法人を識別する列"
+    en: "Identifies a corporation by the 13-digit corporate number assigned by the National Tax Agency"
+  aliases: ["法人", "corporation"]
+  url: https://www.houjin-bangou.nta.go.jp/
+  forms:
+    - digits: 13
+      title:
+        ja: "法人番号"
+        en: "Corporate number"

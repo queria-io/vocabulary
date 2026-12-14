@@ -2,13 +2,14 @@
 
 [English](README.md)
 
-日本のオープンデータの列に、共通の名前と意味を与えるための語彙。名前が違う列でも、
-同じものを指していればここで結ぶ。Queria が最初の利用者だが、Queria 専用の仕様ではない。
-国・自治体・企業の誰でも PR で提案できる。
+オープンデータの列に、共通の名前と意味を与えるための語彙。日本から始めている。名前が違う列でも、
+同じものを指していればここで結ぶ。1 つのツール専用ではない。[tabledoc](https://github.com/queria-io/tabledoc) と
+Queria がここを読む。国・自治体・企業の誰でも PR で提案できる。
 
 ## ファイル
 
-- `entities.csv`: 実体の語彙。列が「何を識別するか」（都道府県・市区町村・地域メッシュ・法人など）。
+- `entities/<国コード>.yml`: 実体の語彙。列が「何を識別するか」（都道府県・市区町村・地域メッシュ・法人など）。
+  国ごとに ISO 3166-1 alpha-2 のコードでファイルを分ける（`jp.yml`・`au.yml`）。
   識別する実体が同じ列どうしは、名前やコードの形が違っても結合できる
 - `data_elements.csv`: データ項目の語彙。列が「何を表すか」と、その標準の名前。
   ISO/IEC 11179 のデータ項目（data element）にあたる
@@ -23,10 +24,38 @@
 - `schema_org`: schema.org のプロパティ名
 - `gif_class`・`gif_term`: GIF のクラスと英語名。GIF の URI は v2.4 時点で暫定なので組で指す
 - `imi_term`: IMI コア語彙の語。URI は `http://imi.go.jp/ns/core/rdf#` に続けたもの
-- `entity`: この項目が識別する実体（`entities.csv` の `name`）。識別に使わない項目は空
+- `entity`: この項目が識別する実体（`entities/` の `name`）。識別に使わない項目は空
 - `type`・`format`: 型と値の形
 - `aliases`: 同じ項目を指す、ほかの列名（`;` 区切り）
 - `note`: 判断の理由
+
+## 実体
+
+`entities/<国コード>.yml` の実体は次を持つ。
+
+- `name`: 列がこの実体を持つと示すときに書く名前
+- `title`・`description`: 日本語（`ja`）と英語（`en`）
+- `aliases`: 実体のほかの呼び名。検索で見つけるのに使う
+- `url`: コード体系を定めているページ
+- `forms`: コードの形。`digits`（桁数）と `title` を持つ。`starts_with` は、先頭の桁がその桁数のコードであることを示す
+  （6 桁の `city` のコードの先頭 5 桁は 5 桁のコード）。形の違う列は、その桁数で結合できる
+
+```yaml
+- name: postal_code
+  title: { ja: "郵便番号", en: "Postal code" }
+  description:
+    ja: "7 桁の郵便番号で区域を識別する列"
+    en: "Identifies an area by its 7-digit postal code"
+  aliases: ["zipcode", "zip code"]
+  url: https://www.post.japanpost.jp/zipcode/
+  forms:
+    - digits: 7
+      title:
+        ja: "ハイフンなしの郵便番号"
+        en: "Postal code without the hyphen"
+```
+
+読む側は、日本を先に、ほかの国を国コードの順に並べる。
 
 ## 名前の基準
 
@@ -34,21 +63,26 @@
 - 日本の公的データ（自治体・国の統計や台帳）: GIF の英語名を snake_case にする。ただし GIF の
   語が schema.org の語に修飾を足しただけのとき（`latitudeOfRepresentativePoint`）は短い方を使う
 - どの語彙にも無い項目は、複数のデータセットで使うときだけ語彙の欄を空にして足す
-- 海外の実体は、国の ISO 3166-1 alpha-2 コードを小文字にして `.` でつないだ名前にする（`au.sa1`）。[tabledoc](https://github.com/queria-io/tabledoc) の識別子と同じ名前にそろえる。日本の実体は接頭辞を付けない今の名前のまま
+- 海外の実体は、国の ISO 3166-1 alpha-2 コードを小文字にして `.` でつないだ名前にし（`au.sa1`）、その国のファイルに書く。日本の実体は接頭辞を付けない今の名前のまま
 
 `lat` や `pref_code` のような既存の省略形は `aliases` に入れる。
 
 ## データセットからの使い方
 
-Queria のデータセットでは、`*.table.yml` の列に次のように書く。
+[tabledoc](https://tabledoc.queria.io/ja/) のテーブルのファイルでは、列が持つ実体を `entity` に書く。
 
 ```yaml
-- name: postal_code
-  title: 郵便番号
-  semantic: { role: entity, name: postal_code }
+columns:
+  - name: postal_code
+    entity: postal_code
 ```
 
-列名は、日本の公的データなら `data_elements.csv` の `name` に、一般のデータなら `schema_org` を snake_case にしたもの（空なら `name`）に揃える。`semantic.name` は `entities.csv` の `name` に揃える。詳しい規約は [docs.queria.io のデータセットの規約](https://docs.queria.io/publish/conventions)にある。
+列名は、日本の公的データなら `data_elements.csv` の `name` に、一般のデータなら `schema_org` を snake_case にしたもの（空なら `name`）に揃える。`entity` は `entities/` の `name` に揃える。
+
+次のツールがここから実体を読むので、新しい実体はまずここに足す。
+
+- tabledoc は `entities/` から[識別子](https://tabledoc.queria.io/ja/spec/identifiers)の一覧を作る
+- Queria は title と aliases で、何を識別する列があるかからテーブルを探す。また、ここにある実体を書いた列のデータセットを公開できる
 
 ## 語彙の出典
 
@@ -64,7 +98,7 @@ Queria のデータセットでは、`*.table.yml` の列に次のように書�
 uv run scripts/check.py
 ```
 
-実体名の重複、データ項目の `entity` が `entities.csv` にあること、GIF・schema.org の語が実在すること、
+実体名の重複と国ごとのファイルの名前の付け方、実体に title・description・`url`・形があること、データ項目の `entity` が `entities/` にあること、GIF・schema.org の語が実在すること、
 `name` がそれらの snake_case であること、`aliases` が重複しないことを確かめる。PR ごとに CI が回す。
 
 ## ライセンス
