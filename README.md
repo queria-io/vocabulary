@@ -2,14 +2,15 @@
 
 [日本語](README.ja.md)
 
-A vocabulary that gives columns in Japanese open data shared names and meanings. Columns with different
-names that refer to the same thing are tied together here. Queria is the first user, but this is not a
-Queria-only spec: anyone, from national and local government to companies, can propose changes by pull request.
+A vocabulary that gives columns in open data shared names and meanings, starting with Japan. Columns with different
+names that refer to the same thing are tied together here. It is not tied to one tool: [tabledoc](https://github.com/queria-io/tabledoc)
+and Queria read it, and anyone, from national and local government to companies, can propose changes by pull request.
 
 ## Files
 
-- `entities.csv`: what a column identifies (prefecture, municipality, grid square, corporation, ...).
-  Columns that identify the same entity can be joined, even when their names or code formats differ
+- `entities/<country>.yml`: what a column identifies (prefecture, municipality, grid square, corporation, ...), one file per
+  country by its ISO 3166-1 alpha-2 code (`jp.yml`, `au.yml`). Columns that identify the same entity can be joined, even
+  when their names or code formats differ
 - `data_elements.csv`: what a column represents, and its standard name. These are data elements
   in the sense of ISO/IEC 11179
 
@@ -23,10 +24,38 @@ the `prefecture` entity.
 - `schema_org`: the schema.org property
 - `gif_class`, `gif_term`: the GIF class and English term. GIF URIs are provisional as of v2.4, so terms are referenced by the pair
 - `imi_term`: the IMI core vocabulary term, under `http://imi.go.jp/ns/core/rdf#`
-- `entity`: the entity this element identifies (a `name` in `entities.csv`), empty if it is not an identifier
+- `entity`: the entity this element identifies (a `name` in `entities/`), empty if it is not an identifier
 - `type`, `format`: the type and the shape of values
 - `aliases`: other column names for the same element, separated by `;`
 - `note`: why a choice was made
+
+## Entities
+
+Each entity in `entities/<country>.yml` has:
+
+- `name`: the name a column uses to say it holds this entity
+- `title`, `description`: in Japanese (`ja`) and English (`en`)
+- `aliases`: other names for the entity, used to find it by search
+- `url`: where the code system is defined
+- `forms`: the shapes of its codes. A form has `digits` and a `title`. `starts_with` says that its first digits are a
+  code of that many digits (the 6-digit `city` code starts with the 5-digit one), so columns in different forms join on those digits
+
+```yaml
+- name: postal_code
+  title: { ja: "郵便番号", en: "Postal code" }
+  description:
+    ja: "7 桁の郵便番号で区域を識別する列"
+    en: "Identifies an area by its 7-digit postal code"
+  aliases: ["zipcode", "zip code"]
+  url: https://www.post.japanpost.jp/zipcode/
+  forms:
+    - digits: 7
+      title:
+        ja: "ハイフンなしの郵便番号"
+        en: "Postal code without the hyphen"
+```
+
+Readers take Japan first, then the other countries in the order of their codes.
 
 ## Naming
 
@@ -34,21 +63,26 @@ the `prefecture` entity.
 - Japanese public data (national and local statistics and registers): GIF English terms in snake_case,
   except where the GIF term only qualifies a schema.org term (`latitudeOfRepresentativePoint`), in which case the shorter one wins
 - Elements found in no vocabulary are added with the vocabulary columns left empty, and only when more than one dataset uses them
-- Entities of another country start with its ISO 3166-1 alpha-2 code in lower case and a dot (`au.sa1`), the same names as the identifiers of [tabledoc](https://github.com/queria-io/tabledoc). Entities of Japan keep their names without a prefix
+- Entities of another country start with its ISO 3166-1 alpha-2 code in lower case and a dot (`au.sa1`) and go in that country's file. Entities of Japan keep their names without a prefix
 
 Existing abbreviations such as `lat` or `pref_code` go in `aliases`.
 
 ## Using it in a dataset
 
-In a Queria dataset, a column in `*.table.yml` looks like this:
+In a [tabledoc](https://tabledoc.queria.io/) table file, a column says which entity it holds with `entity`:
 
 ```yaml
-- name: postal_code
-  title: 郵便番号
-  semantic: { role: entity, name: postal_code }
+columns:
+  - name: postal_code
+    entity: postal_code
 ```
 
-The column name follows `name` in `data_elements.csv` for Japanese public data, and the `schema_org` term in snake_case for general data (`name` when it is empty). `semantic.name` follows `name` in `entities.csv`. The full conventions are in [Dataset conventions](https://docs.queria.io/en/publish/conventions) on docs.queria.io.
+The column name follows `name` in `data_elements.csv` for Japanese public data, and the `schema_org` term in snake_case for general data (`name` when it is empty). `entity` follows `name` in `entities/`.
+
+These read the entities from here, so a new entity is added here first:
+
+- tabledoc builds its list of [identifiers](https://tabledoc.queria.io/spec/identifiers) from `entities/`
+- Queria uses the titles and aliases to find tables by what they identify, and accepts a dataset whose columns name these entities
 
 ## Sources
 
@@ -64,7 +98,8 @@ These vocabularies are published on Queria as datasets (`schemaorg`, `gif`, `imi
 uv run scripts/check.py
 ```
 
-Checks that entity names are unique, that every `entity` in `data_elements.csv` exists in `entities.csv`, that
+Checks that entity names are unique and follow their country's file, that each entity has its titles, descriptions, `url` and
+forms, that every `entity` in `data_elements.csv` exists in `entities/`, that
 the GIF and schema.org terms exist, that `name` is their snake_case form, and that `aliases` do not collide. CI runs it on every pull request.
 
 ## License

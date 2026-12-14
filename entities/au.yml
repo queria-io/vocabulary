@@ -1,0 +1,92 @@
+# オーストラリアの実体。名前は au. で始める。
+
+- name: au.state
+  title: { ja: "オーストラリアの州・特別地域", en: "State or territory of Australia" }
+  description:
+    ja: "ABS の地理基準（ASGS）の州・特別地域コード（1 桁）で州・特別地域を識別する列"
+    en: "Identifies an Australian state or territory by its 1-digit ASGS code"
+  aliases: ["state code"]
+  url: https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026
+  forms:
+    - digits: 1
+      title:
+        ja: "州・特別地域コード。`1` ニューサウスウェールズ州から `8` 首都特別地域まで、`9` はその他の特別地域"
+        en: "State or territory code: 1 New South Wales to 8 Australian Capital Territory, 9 Other Territories"
+
+- name: au.sa4
+  title: { ja: "オーストラリアの SA4", en: "Statistical Area Level 4 of Australia" }
+  description:
+    ja: "ASGS の SA4 コード（3 桁）で統計地域を識別する列"
+    en: "Identifies an ASGS Statistical Area Level 4 by its 3-digit code"
+  aliases: ["SA4"]
+  url: https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026
+  forms:
+    - digits: 3
+      title:
+        ja: "SA4 コード。州コードと 2 桁"
+        en: "SA4 code: the state code and two digits"
+
+- name: au.sa3
+  title: { ja: "オーストラリアの SA3", en: "Statistical Area Level 3 of Australia" }
+  description:
+    ja: "ASGS の SA3 コード（5 桁）で統計地域を識別する列"
+    en: "Identifies an ASGS Statistical Area Level 3 by its 5-digit code"
+  aliases: ["SA3"]
+  url: https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026
+  forms:
+    - digits: 5
+      title:
+        ja: "SA3 コード。SA4 コードと 2 桁"
+        en: "SA3 code: the SA4 code and two digits"
+
+- name: au.sa2
+  title: { ja: "オーストラリアの SA2", en: "Statistical Area Level 2 of Australia" }
+  description:
+    ja: "ASGS の SA2 コード（9 桁）で統計地域を識別する列"
+    en: "Identifies an ASGS Statistical Area Level 2 by its 9-digit code"
+  aliases: ["SA2"]
+  url: https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026
+  forms:
+    - digits: 9
+      title:
+        ja: "SA2 コード。SA3 コードと 4 桁"
+        en: "SA2 code: the SA3 code and four digits"
+
+- name: au.sa1
+  title: { ja: "オーストラリアの SA1", en: "Statistical Area Level 1 of Australia" }
+  description:
+    ja: "ASGS の SA1 コード（11 桁）で統計地域を識別する列。国勢調査の多くの表が最も細かく集計する単位"
+    en: "Identifies an ASGS Statistical Area Level 1 by its 11-digit code. Most census tables are released down to this level"
+  aliases: ["SA1"]
+  url: https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026
+  forms:
+    - digits: 11
+      title:
+        ja: "SA1 コード。SA2 コードと 2 桁"
+        en: "SA1 code: the SA2 code and two digits"
+
+- name: au.mb
+  title: { ja: "オーストラリアのメッシュブロック", en: "Mesh Block of Australia" }
+  description:
+    ja: "ASGS のメッシュブロックコード（11 桁）で ABS の最小の地域を識別する列"
+    en: "Identifies the smallest ABS area by its 11-digit ASGS Mesh Block code"
+  aliases: ["Mesh Block"]
+  url: https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026
+  forms:
+    - digits: 11
+      title:
+        ja: "メッシュブロックコード。州コードと 10 桁"
+        en: "Mesh Block code: the state code and ten digits"
+
+- name: au.postal_code
+  title: { ja: "オーストラリアの郵便番号", en: "Postcode of Australia" }
+  description:
+    ja: "4 桁の郵便番号（postcode）で区域を識別する列"
+    en: "Identifies an Australian area by its 4-digit postcode"
+  aliases: ["postcode"]
+  url: https://auspost.com.au/
+  forms:
+    - digits: 4
+      title:
+        ja: "郵便番号"
+        en: "Postcode"
