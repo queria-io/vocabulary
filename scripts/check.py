@@ -10,8 +10,8 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 
 - entities.csv の name は重複しないこと
 - data_elements.csv の entity は entities.csv にある名前であること
-- gif_term は gif.vocab.term の同じ class にある語であること
-- schema_org は schemaorg.vocab.property にある語であること
+- gif_term は gif.vocabulary.terms の同じ class にある語であること
+- schema_org は schemaorg.vocabulary.properties にある語であること
 - 語彙の語がある行の name は、GIF か schema.org の語を snake_case にしたものであること
 - データ項目の name と aliases はそれぞれ重複せず、互いに重ならないこと
 """
@@ -31,7 +31,7 @@ def read(name: str) -> list[dict]:
 
 
 def snake(term: str) -> str:
-    # gif.vocab.term・schemaorg.vocab.property の snake_case_name と同じ規則（height_CMT → height_cmt）
+    # gif.vocabulary.terms・schemaorg.vocabulary.properties の snake_case_name と同じ規則（height_CMT → height_cmt）
     return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", term).lower()
 
 
@@ -63,8 +63,8 @@ def vocabularies() -> tuple[set[tuple[str, str]], set[str]]:
     import queria
 
     con = queria.connect(token=os.environ.get("QUERIA_TOKEN") or None)
-    gif = {tuple(r) for r in con.sql("SELECT class_name, term_en FROM gif.vocab.term").fetchall()}
-    schemaorg = {r[0] for r in con.sql("SELECT name FROM schemaorg.vocab.property").fetchall()}
+    gif = {tuple(r) for r in con.sql("SELECT class_name, term_en FROM gif.vocabulary.terms").fetchall()}
+    schemaorg = {r[0] for r in con.sql("SELECT name FROM schemaorg.vocabulary.properties").fetchall()}
     return gif, schemaorg
 
 
