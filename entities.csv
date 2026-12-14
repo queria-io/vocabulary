@@ -6,3 +6,10 @@ town,町字,Town (machiaza),アドレス・ベース・レジストリの町字 
 mesh,地域メッシュ,Grid square (mesh),標準地域メッシュのコードで区画を識別する列。次数（1 次〜細分メッシュ）は説明に書く,Identifies a standard grid square by its mesh code. State the level in the column description,メッシュ;メッシュコード;grid
 corporate_number,法人番号,Corporate number,国税庁が指定する 13 桁の法人番号で法人を識別する列,Identifies a corporation by the 13-digit corporate number assigned by the National Tax Agency,法人;corporation
 postal_code,郵便番号,Postal code,7 桁の郵便番号で区域を識別する列,Identifies an area by its 7-digit postal code,zipcode;zip code
+au.state,オーストラリアの州・特別地域,State or territory of Australia,ABS の地理基準（ASGS）の州・特別地域コード（1 桁）で州・特別地域を識別する列,Identifies an Australian state or territory by its 1-digit ASGS code,state code;STE
+au.sa4,オーストラリアの SA4,Statistical Area Level 4 of Australia,ASGS の SA4 コード（3 桁）で統計地域を識別する列,Identifies an ASGS Statistical Area Level 4 by its 3-digit code,SA4
+au.sa3,オーストラリアの SA3,Statistical Area Level 3 of Australia,ASGS の SA3 コード（5 桁）で統計地域を識別する列,Identifies an ASGS Statistical Area Level 3 by its 5-digit code,SA3
+au.sa2,オーストラリアの SA2,Statistical Area Level 2 of Australia,ASGS の SA2 コード（9 桁）で統計地域を識別する列,Identifies an ASGS Statistical Area Level 2 by its 9-digit code,SA2
+au.sa1,オーストラリアの SA1,Statistical Area Level 1 of Australia,ASGS の SA1 コード（11 桁）で統計地域を識別する列。国勢調査の多くの表が最も細かく集計する単位,Identifies an ASGS Statistical Area Level 1 by its 11-digit code. Most census tables are released down to this level,SA1
+au.mb,オーストラリアのメッシュブロック,Mesh Block of Australia,ASGS のメッシュブロックコード（11 桁）で ABS の最小の地域を識別する列,Identifies the smallest ABS area by its 11-digit ASGS Mesh Block code,Mesh Block
+au.postal_code,オーストラリアの郵便番号,Postcode of Australia,4 桁の郵便番号（postcode）で区域を識別する列,Identifies an Australian area by its 4-digit postcode,postcode

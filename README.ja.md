@@ -34,6 +34,7 @@
 - 日本の公的データ（自治体・国の統計や台帳）: GIF の英語名を snake_case にする。ただし GIF の
   語が schema.org の語に修飾を足しただけのとき（`latitudeOfRepresentativePoint`）は短い方を使う
 - どの語彙にも無い項目は、複数のデータセットで使うときだけ語彙の欄を空にして足す
+- 海外の実体は、国の ISO 3166-1 alpha-2 コードを小文字にして `.` でつないだ名前にする（`au.sa1`）。[tabledoc](https://github.com/queria-io/tabledoc) の識別子と同じ名前にそろえる。日本の実体は接頭辞を付けない今の名前のまま
 
 `lat` や `pref_code` のような既存の省略形は `aliases` に入れる。
 
