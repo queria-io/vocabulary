@@ -119,12 +119,12 @@
         ja: "ハイフンなしの郵便番号"
         en: "Postal code without the hyphen"
 
-- name: corporate_number
-  title: { ja: "法人番号", en: "Corporate number" }
+- name: legal_entity
+  title: { ja: "法人", en: "Legal entity" }
   description:
     ja: "国税庁が指定する 13 桁の法人番号で法人を識別する列"
-    en: "Identifies a corporation by the 13-digit corporate number assigned by the National Tax Agency"
-  aliases: ["法人", "corporation"]
+    en: "Identifies a legal entity by the 13-digit corporate number assigned by the National Tax Agency"
+  aliases: ["法人番号", "corporate number", "corporation"]
   url: https://www.houjin-bangou.nta.go.jp/
   forms:
     - digits: 13
