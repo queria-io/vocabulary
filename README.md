@@ -10,12 +10,11 @@ and Queria read it, and anyone, from national and local government to companies,
 
 - `entities/<country>.yml`: what a column identifies (prefecture, municipality, grid square, corporation, ...), one file per
   country by its ISO 3166-1 alpha-2 code (`jp.yml`, `au.yml`). Columns that identify the same entity can be joined, even
-  when their names or code formats differ
+  when their code formats (number of digits) differ. An entity goes on a code column that is a join key, not on a name column
 - `data_elements.csv`: what a column represents, and its standard name. These are data elements
   in the sense of ISO/IEC 11179
 
-For example, `prefecture_code` and `prefecture` (the name) are different data elements, but both identify
-the `prefecture` entity.
+For example, the entity of `prefecture_code` is `prefecture`. `prefecture` (the name) is a name column and has no entity.
 
 ## Columns of data_elements.csv
 

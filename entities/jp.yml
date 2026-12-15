@@ -3,8 +3,8 @@
 - name: prefecture
   title: { ja: "都道府県", en: "Prefecture" }
   description:
-    ja: "都道府県コード（2 桁）や都道府県名で都道府県を識別する列"
-    en: "Identifies a prefecture by its 2-digit code or name"
+    ja: "都道府県コード（2 桁）で都道府県を識別する列"
+    en: "Identifies a prefecture by its 2-digit code"
   aliases: ["都道府県コード", "都道府県名", "prefecture code"]
   url: https://www.soumu.go.jp/denshijiti/code.html
   forms:
@@ -26,8 +26,8 @@
 - name: city
   title: { ja: "市区町村", en: "Municipality" }
   description:
-    ja: "全国地方公共団体コード（5 桁または検査数字付きの 6 桁）や市区町村名で市区町村を識別する列"
-    en: "Identifies a municipality by its local government code (5 digits, or 6 with the check digit) or name"
+    ja: "全国地方公共団体コード（5 桁または検査数字付きの 6 桁）で市区町村を識別する列"
+    en: "Identifies a municipality by its local government code (5 digits, or 6 with the check digit)"
   aliases: ["市区町村コード", "全国地方公共団体コード", "団体コード", "自治体", "市町村", "municipality"]
   url: https://www.soumu.go.jp/denshijiti/code.html
   forms:
@@ -57,8 +57,8 @@
 - name: small_area
   title: { ja: "町丁・字等", en: "Small area (chō-chōme / aza)" }
   description:
-    ja: "国勢調査の小地域コード（KEY_CODE）や町丁目名で町丁・字を識別する列"
-    en: "Identifies a town block (chō-chōme or aza) by the census small area code (KEY_CODE) or name"
+    ja: "国勢調査の小地域コード（KEY_CODE）で町丁・字を識別する列"
+    en: "Identifies a town block (chō-chōme or aza) by the census small area code (KEY_CODE)"
   aliases: ["町丁目", "町丁字", "小地域", "町名", "small area"]
   url: https://www.e-stat.go.jp/gis
   forms:
