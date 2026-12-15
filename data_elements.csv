@@ -38,8 +38,8 @@ name,名称,name,施設,name,名称,,VARCHAR,,,
 name_kana,名称(カナ),,施設,nameKana,カナ表記,,VARCHAR,全角カナ,,
 name_en,名称(英字),,施設,nameEn,,,VARCHAR,英語名またはローマ字表記,,
 alternate_name,通称,alternateName,施設,alternateName,通称,,VARCHAR,,,
-legal_entity_number,法人番号,,法人,legalEntityNumber,,corporate_number,VARCHAR,13 桁,corporate_number;houjin_bangou,schema.org の leiCode は国際の LEI で別物
-successor_legal_entity_number,承継先法人番号,,,,,corporate_number,VARCHAR,13 桁,successor_corporate_number;successor_houjin_bangou,国税庁法人番号公表サイトの「承継先法人番号」。吸収合併などで法人番号が変わったときの、引き継いだ先の法人。GIF・IMI に語が無い
+legal_entity_number,法人番号,,法人,legalEntityNumber,,legal_entity,VARCHAR,13 桁,corporate_number;houjin_bangou,schema.org の leiCode は国際の LEI で別物
+successor_legal_entity_number,承継先法人番号,,,,,legal_entity,VARCHAR,13 桁,successor_corporate_number;successor_houjin_bangou,国税庁法人番号公表サイトの「承継先法人番号」。吸収合併などで法人番号が変わったときの、引き継いだ先の法人。GIF・IMI に語が無い
 mesh_code,地域メッシュコード,,,,,mesh,VARCHAR,JIS X 0410 の地域メッシュコード。次数は桁数で決まる（4・6・8・9・10 桁）,meshcode;mesh_id,次数が決まっているときは mesh_80km_code などを使う。GIF・IMI に語が無い
 mesh_80km_code,第1次地域メッシュコード,,,,,mesh,VARCHAR,4 桁（約 80km 四方）,mesh1;mesh1_code;primary_mesh_code,JIS X 0410。mesh_code の 1 次
 mesh_10km_code,第2次地域メッシュコード,,,,,mesh,VARCHAR,6 桁（約 10km 四方）,mesh2;mesh2_code;secondary_mesh_code,JIS X 0410。mesh_code の 2 次
