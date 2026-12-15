@@ -122,9 +122,9 @@
 - name: corporate_number
   title: { ja: "法人番号", en: "Corporate number" }
   description:
-    ja: "国税庁が指定する 13 桁の法人番号で法人を識別する列"
-    en: "Identifies a corporation by the 13-digit corporate number assigned by the National Tax Agency"
-  aliases: ["法人", "corporation"]
+    ja: "国税庁が指定する 13 桁の法人番号や商号で法人を識別する列"
+    en: "Identifies a corporation by the 13-digit corporate number assigned by the National Tax Agency or by its name"
+  aliases: ["法人", "商号", "会社名", "corporation"]
   url: https://www.houjin-bangou.nta.go.jp/
   forms:
     - digits: 13
