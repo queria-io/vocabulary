@@ -2,9 +2,9 @@
 
 [日本語](README.ja.md)
 
-A vocabulary that gives columns in open data shared names and meanings, starting with Japan. Columns with different
-names that refer to the same thing are tied together here. It is not tied to one tool: [tabledoc](https://github.com/queria-io/tabledoc)
-and Queria read it, and anyone, from national and local government to companies, can propose changes by pull request.
+Shared names and meanings for the columns of open data, starting with Japan. If two datasets use different column names
+for the same thing, this vocabulary links them. [tabledoc](https://github.com/queria-io/tabledoc) and Queria read it, and
+other tools can too. Anyone can propose a change by pull request.
 
 ## Files
 
@@ -78,7 +78,7 @@ columns:
 
 The column name follows `name` in `data_elements.csv` for Japanese public data, and the `schema_org` term in snake_case for general data (`name` when it is empty). `entity` follows `name` in `entities/`.
 
-These read the entities from here, so a new entity is added here first:
+These read the entities from here, so add a new entity here first:
 
 - tabledoc builds its list of [identifiers](https://tabledoc.queria.io/spec/identifiers) from `entities/`
 - Queria uses the titles and aliases to find tables by what they identify, and accepts a dataset whose columns name these entities
