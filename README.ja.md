@@ -38,6 +38,9 @@ Queria がここを読む。国・自治体・企業の誰でも PR で提案で
 - `url`: コード体系を定めているページ
 - `forms`: コードの形。`digits`（桁数）と `title` を持つ。`starts_with` は、先頭の桁がその桁数のコードであることを示す
   （6 桁の `city` のコードの先頭 5 桁は 5 桁のコード）。形の違う列は、その桁数で結合できる
+- `relations`（任意）: ほかの実体とのつながり。`property` に schema.org の語、`entity` に相手の実体を書く。
+  書くのはつながりがあることだけ。合併や区の再編でコードは変わるので、結合はコードの先頭の桁を切り出さず、
+  使う時点の両方のコードを持つ表で行う
 
 ```yaml
 - name: postal_code
@@ -52,6 +55,24 @@ Queria がここを読む。国・自治体・企業の誰でも PR で提案で
       title:
         ja: "ハイフンなしの郵便番号"
         en: "Postal code without the hyphen"
+```
+
+日本の実体のつながり:
+
+```mermaid
+graph LR
+  legal_entity -->|location| city
+  town -->|containedInPlace| city
+  small_area -->|containedInPlace| city
+  city -->|containedInPlace| prefecture
+```
+
+`legal_entity` の `location` は登記上の本店の所在地で、店舗や工場の場所ではない。`mesh` は市区町村の境をまたぐので、`city` とのつながりを持たない。
+
+```yaml
+- name: small_area
+  relations:
+    - { property: containedInPlace, entity: city }
 ```
 
 読む側は、日本を先に、ほかの国を国コードの順に並べる。
@@ -97,7 +118,7 @@ columns:
 uv run scripts/check.py
 ```
 
-実体名の重複と国ごとのファイルの名前の付け方、実体に title・description・`url`・形があること、データ項目の `entity` が `entities/` にあること、GIF・schema.org の語が実在すること、
+実体名の重複と国ごとのファイルの名前の付け方、実体に title・description・`url`・形があること、つながりの語が schema.org にあり相手の実体が `entities/` にあること、データ項目の `entity` が `entities/` にあること、GIF・schema.org の語が実在すること、
 `name` がそれらの snake_case であること、`aliases` が重複しないことを確かめる。PR ごとに CI が回す。
 
 ## ライセンス

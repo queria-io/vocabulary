@@ -25,6 +25,8 @@
       title:
         ja: "SA4 コード。州コードと 2 桁"
         en: "SA4 code: the state code and two digits"
+  relations:
+    - { property: containedInPlace, entity: au.state }
 
 - name: au.sa3
   title: { ja: "オーストラリアの SA3", en: "Statistical Area Level 3 of Australia" }
@@ -38,6 +40,8 @@
       title:
         ja: "SA3 コード。SA4 コードと 2 桁"
         en: "SA3 code: the SA4 code and two digits"
+  relations:
+    - { property: containedInPlace, entity: au.sa4 }
 
 - name: au.sa2
   title: { ja: "オーストラリアの SA2", en: "Statistical Area Level 2 of Australia" }
@@ -51,6 +55,8 @@
       title:
         ja: "SA2 コード。SA3 コードと 4 桁"
         en: "SA2 code: the SA3 code and four digits"
+  relations:
+    - { property: containedInPlace, entity: au.sa3 }
 
 - name: au.sa1
   title: { ja: "オーストラリアの SA1", en: "Statistical Area Level 1 of Australia" }
@@ -64,6 +70,8 @@
       title:
         ja: "SA1 コード。SA2 コードと 2 桁"
         en: "SA1 code: the SA2 code and two digits"
+  relations:
+    - { property: containedInPlace, entity: au.sa2 }
 
 - name: au.mb
   title: { ja: "オーストラリアのメッシュブロック", en: "Mesh Block of Australia" }
@@ -77,6 +85,8 @@
       title:
         ja: "メッシュブロックコード。州コードと 10 桁"
         en: "Mesh Block code: the state code and ten digits"
+  relations:
+    - { property: containedInPlace, entity: au.state }
 
 - name: au.postal_code
   title: { ja: "オーストラリアの郵便番号", en: "Postcode of Australia" }

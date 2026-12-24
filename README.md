@@ -38,6 +38,9 @@ Each entity in `entities/<country>.yml` has:
 - `url`: where the code system is defined
 - `forms`: the shapes of its codes. A form has `digits` and a `title`. `starts_with` says that its first digits are a
   code of that many digits (the 6-digit `city` code starts with the 5-digit one), so columns in different forms join on those digits
+- `relations` (optional): how the entity relates to another one. A relation has `property`, a schema.org property, and
+  `entity`, the entity it points to. It says only that the two are related. Join them with a table that holds both codes for
+  the date you need, not by cutting the code, because mergers and reorganized wards change codes
 
 ```yaml
 - name: postal_code
@@ -52,6 +55,25 @@ Each entity in `entities/<country>.yml` has:
       title:
         ja: "ハイフンなしの郵便番号"
         en: "Postal code without the hyphen"
+```
+
+The relations of the entities of Japan:
+
+```mermaid
+graph LR
+  legal_entity -->|location| city
+  town -->|containedInPlace| city
+  small_area -->|containedInPlace| city
+  city -->|containedInPlace| prefecture
+```
+
+The `location` of a `legal_entity` is its registered head office, not where it has shops or factories. `mesh` has no relation
+to `city`, because a grid square can cross municipal borders.
+
+```yaml
+- name: small_area
+  relations:
+    - { property: containedInPlace, entity: city }
 ```
 
 Readers take Japan first, then the other countries in the order of their codes.
@@ -98,7 +120,7 @@ uv run scripts/check.py
 ```
 
 Checks that entity names are unique and follow their country's file, that each entity has its titles, descriptions, `url` and
-forms, that every `entity` in `data_elements.csv` exists in `entities/`, that
+forms, that each relation uses a schema.org property and points to an existing entity, that every `entity` in `data_elements.csv` exists in `entities/`, that
 the GIF and schema.org terms exist, that `name` is their snake_case form, and that `aliases` do not collide. CI runs it on every pull request.
 
 ## License
