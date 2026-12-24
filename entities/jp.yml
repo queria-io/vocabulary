@@ -40,6 +40,8 @@
       title:
         ja: "団体コード。標準地域コードと検査数字"
         en: "Local government code: the standard area code and a check digit"
+  relations:
+    - { property: containedInPlace, entity: prefecture, digits: 2 }
 
 - name: town
   title: { ja: "町字", en: "Town (machiaza)" }
@@ -53,6 +55,8 @@
       title:
         ja: "町字 ID。市区町村の中で一意で、6 桁の団体コードと組で町字を識別します"
         en: "Machiaza ID, unique within a municipality: it identifies a town together with the 6-digit local government code"
+  relations:
+    - { property: containedInPlace, entity: city }
 
 - name: small_area
   title: { ja: "町丁・字等", en: "Small area (chō-chōme / aza)" }
@@ -72,6 +76,8 @@
       title:
         ja: "町丁・字等の内訳。9 桁のコードと 2 桁"
         en: "Part of a town or district: the 9-digit code and two digits"
+  relations:
+    - { property: containedInPlace, entity: city, digits: 5 }
 
 - name: mesh
   title: { ja: "地域メッシュ", en: "Grid square (mesh)" }
@@ -131,3 +137,6 @@
       title:
         ja: "法人番号"
         en: "Corporate number"
+  relations:
+    # 登記上の本店の所在地。事業所や店舗の場所ではない
+    - { property: location, entity: city }
