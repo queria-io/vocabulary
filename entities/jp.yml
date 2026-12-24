@@ -41,7 +41,7 @@
         ja: "団体コード。標準地域コードと検査数字"
         en: "Local government code: the standard area code and a check digit"
   relations:
-    - { property: containedInPlace, entity: prefecture, digits: 2 }
+    - { property: containedInPlace, entity: prefecture }
 
 - name: town
   title: { ja: "町字", en: "Town (machiaza)" }
@@ -77,7 +77,7 @@
         ja: "町丁・字等の内訳。9 桁のコードと 2 桁"
         en: "Part of a town or district: the 9-digit code and two digits"
   relations:
-    - { property: containedInPlace, entity: city, digits: 5 }
+    - { property: containedInPlace, entity: city }
 
 - name: mesh
   title: { ja: "地域メッシュ", en: "Grid square (mesh)" }
