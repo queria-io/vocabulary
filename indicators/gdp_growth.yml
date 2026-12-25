@@ -48,6 +48,51 @@ sources:
         GROUP BY 1
         HAVING count(value) = 4
       )
+  - area: DE
+    note: { ja: "暦年。OECD の値", en: "Calendar year, from the OECD" }
+    source:
+      title: { ja: "OECD「年次の GDP と構成要素」", en: "OECD, Annual GDP and components" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NAMAIN10%40DF_TABLE1&df[ag]=OECD.SDD.NAD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1' AND series_key = 'A.DEU.S1.S1.B1GQ._Z._Z._Z.PC.L.G1.T0102'
+  - area: FR
+    note: { ja: "暦年。OECD の値", en: "Calendar year, from the OECD" }
+    source:
+      title: { ja: "OECD「年次の GDP と構成要素」", en: "OECD, Annual GDP and components" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NAMAIN10%40DF_TABLE1&df[ag]=OECD.SDD.NAD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1' AND series_key = 'A.FRA.S1.S1.B1GQ._Z._Z._Z.PC.L.G1.T0102'
+  - area: IT
+    note: { ja: "暦年。OECD の値", en: "Calendar year, from the OECD" }
+    source:
+      title: { ja: "OECD「年次の GDP と構成要素」", en: "OECD, Annual GDP and components" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NAMAIN10%40DF_TABLE1&df[ag]=OECD.SDD.NAD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1' AND series_key = 'A.ITA.S1.S1.B1GQ._Z._Z._Z.PC.L.G1.T0102'
+  - area: KR
+    note: { ja: "暦年。OECD の値", en: "Calendar year, from the OECD" }
+    source:
+      title: { ja: "OECD「年次の GDP と構成要素」", en: "OECD, Annual GDP and components" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NAMAIN10%40DF_TABLE1&df[ag]=OECD.SDD.NAD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1' AND series_key = 'A.KOR.S1.S1.B1GQ._Z._Z._Z.PC.L.G1.T0102'
+  - area: AU
+    note: { ja: "OECD の値。会計年度（7 月〜翌年 6 月）の値を、終わる年で示す", en: "From the OECD, fiscal year from July to June, shown by the year it ends" }
+    source:
+      title: { ja: "OECD「年次の GDP と構成要素」", en: "OECD, Annual GDP and components" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NAMAIN10%40DF_TABLE1&df[ag]=OECD.SDD.NAD
+    sql: |
+      SELECT year + 1 AS year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1' AND series_key = 'A.AUS.S1.S1.B1GQ._Z._Z._Z.PC.L.G1.T0102'
   - area: EU
     note: { ja: "2020 年 2 月以降の 27 か国", en: "The 27 member states since February 2020" }
     source:

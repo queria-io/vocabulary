@@ -43,3 +43,48 @@ sources:
       SELECT year, net_migration * 1000 AS value
       FROM un_population.prospects.indicators
       WHERE country_code = 'CAN' AND variant = 'Medium' AND year <= 2023
+  - area: DE
+    note: { ja: "国連の世界人口推計の推計値。2023 年まで", en: "Estimates from the UN World Population Prospects, up to 2023" }
+    source:
+      title: { ja: "国連「世界人口推計」", en: "United Nations, World Population Prospects" }
+      url: https://population.un.org/wpp/
+    sql: |
+      SELECT year, net_migration * 1000 AS value
+      FROM un_population.prospects.indicators
+      WHERE country_code = 'DEU' AND variant = 'Medium' AND year <= 2023
+  - area: FR
+    note: { ja: "国連の世界人口推計の推計値。2023 年まで", en: "Estimates from the UN World Population Prospects, up to 2023" }
+    source:
+      title: { ja: "国連「世界人口推計」", en: "United Nations, World Population Prospects" }
+      url: https://population.un.org/wpp/
+    sql: |
+      SELECT year, net_migration * 1000 AS value
+      FROM un_population.prospects.indicators
+      WHERE country_code = 'FRA' AND variant = 'Medium' AND year <= 2023
+  - area: IT
+    note: { ja: "国連の世界人口推計の推計値。2023 年まで", en: "Estimates from the UN World Population Prospects, up to 2023" }
+    source:
+      title: { ja: "国連「世界人口推計」", en: "United Nations, World Population Prospects" }
+      url: https://population.un.org/wpp/
+    sql: |
+      SELECT year, net_migration * 1000 AS value
+      FROM un_population.prospects.indicators
+      WHERE country_code = 'ITA' AND variant = 'Medium' AND year <= 2023
+  - area: KR
+    note: { ja: "国連の世界人口推計の推計値。2023 年まで", en: "Estimates from the UN World Population Prospects, up to 2023" }
+    source:
+      title: { ja: "国連「世界人口推計」", en: "United Nations, World Population Prospects" }
+      url: https://population.un.org/wpp/
+    sql: |
+      SELECT year, net_migration * 1000 AS value
+      FROM un_population.prospects.indicators
+      WHERE country_code = 'KOR' AND variant = 'Medium' AND year <= 2023
+  - area: AU
+    note: { ja: "国連の世界人口推計の推計値。2023 年まで", en: "Estimates from the UN World Population Prospects, up to 2023" }
+    source:
+      title: { ja: "国連「世界人口推計」", en: "United Nations, World Population Prospects" }
+      url: https://population.un.org/wpp/
+    sql: |
+      SELECT year, net_migration * 1000 AS value
+      FROM un_population.prospects.indicators
+      WHERE country_code = 'AUS' AND variant = 'Medium' AND year <= 2023

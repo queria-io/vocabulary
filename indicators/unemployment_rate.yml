@@ -48,6 +48,51 @@ sources:
       WHERE table_id = '14100287' AND series_id = 'v2064894'
       GROUP BY 1
       HAVING count(value) = 12
+  - area: DE
+    note: { ja: "15 歳以上。OECD の値", en: "Ages 15 and over, from the OECD" }
+    source:
+      title: { ja: "OECD「月次の失業率」", en: "OECD, Monthly unemployment rates" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_LFS%40DF_IALFS_UNE_M&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_LFS@DF_IALFS_UNE_M' AND series_key = 'DEU.UNE_LF_M.PT_LF_SUB._Z.N._T.Y_GE15._Z.A'
+  - area: FR
+    note: { ja: "15 歳以上。OECD の値", en: "Ages 15 and over, from the OECD" }
+    source:
+      title: { ja: "OECD「月次の失業率」", en: "OECD, Monthly unemployment rates" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_LFS%40DF_IALFS_UNE_M&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_LFS@DF_IALFS_UNE_M' AND series_key = 'FRA.UNE_LF_M.PT_LF_SUB._Z.N._T.Y_GE15._Z.A'
+  - area: IT
+    note: { ja: "15 歳以上。OECD の値", en: "Ages 15 and over, from the OECD" }
+    source:
+      title: { ja: "OECD「月次の失業率」", en: "OECD, Monthly unemployment rates" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_LFS%40DF_IALFS_UNE_M&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_LFS@DF_IALFS_UNE_M' AND series_key = 'ITA.UNE_LF_M.PT_LF_SUB._Z.N._T.Y_GE15._Z.A'
+  - area: KR
+    note: { ja: "15 歳以上。OECD の値", en: "Ages 15 and over, from the OECD" }
+    source:
+      title: { ja: "OECD「月次の失業率」", en: "OECD, Monthly unemployment rates" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_LFS%40DF_IALFS_UNE_M&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_LFS@DF_IALFS_UNE_M' AND series_key = 'KOR.UNE_LF_M.PT_LF_SUB._Z.N._T.Y_GE15._Z.A'
+  - area: AU
+    note: { ja: "15 歳以上。OECD の値", en: "Ages 15 and over, from the OECD" }
+    source:
+      title: { ja: "OECD「月次の失業率」", en: "OECD, Monthly unemployment rates" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_LFS%40DF_IALFS_UNE_M&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_LFS@DF_IALFS_UNE_M' AND series_key = 'AUS.UNE_LF_M.PT_LF_SUB._Z.N._T.Y_GE15._Z.A'
   - area: EU
     note: { ja: "15〜74 歳。2020 年 2 月以降の 27 か国", en: "Ages 15 to 74, the 27 member states since February 2020" }
     source:
