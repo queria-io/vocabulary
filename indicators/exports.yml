@@ -1,0 +1,33 @@
+name: exports
+title: { ja: "輸出額", en: "Exports of goods and services" }
+description:
+  ja: "国外に売った物とサービスの合計。国民経済計算の値で、その年の価格と自国通貨で表す"
+  en: "Goods and services sold abroad, from the national accounts, in current prices and local currency"
+unit: { ja: "自国通貨", en: "local currency" }
+same_as:
+  worldbank: NE.EXP.GNFS.CN
+sources:
+  - area: JP
+    note: { ja: "暦年。円", en: "Calendar year, in yen" }
+    sql: |
+      SELECT year, value * 1e9 AS value
+      FROM cao.national_accounts.gdp_expenditure_quarterly
+      WHERE item = '財貨・サービス > 輸出' AND measure = 'nominal' AND frequency = 'calendar_year' AND adjustment = 'original'
+  - area: US
+    note: { ja: "ドル", en: "In US dollars" }
+    sql: |
+      SELECT year(period_start) AS year, value * 1e6 AS value
+      FROM bea.national.nipa_observations
+      WHERE series_code = 'B020RC' AND frequency = 'annual'
+  - area: GB
+    note: { ja: "ポンド", en: "In pounds sterling" }
+    sql: |
+      SELECT year(period_start) AS year, value * 1e6 AS value
+      FROM ons.time_series.observations
+      WHERE dataset_id = 'ukea' AND series_id = 'IKBH' AND frequency = 'annual'
+  - area: EU
+    note: { ja: "ユーロ。加盟国どうしの取引を含む。2020 年 2 月以降の 27 か国", en: "In euros, including trade between member states, the 27 member states since February 2020" }
+    sql: |
+      SELECT year, value * 1e6 AS value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'nama_10_gdp' AND series_key = 'A.CP_MEUR.P6.EU27_2020'

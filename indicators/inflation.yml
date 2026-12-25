@@ -1,0 +1,33 @@
+name: inflation
+title: { ja: "消費者物価の上昇率", en: "Consumer price inflation" }
+description:
+  ja: "家計が買う物やサービスの価格の、前の年からの上昇率。年平均どうしを比べる"
+  en: "Change in the prices of goods and services bought by households, comparing annual averages"
+unit: { ja: "%", en: "%" }
+same_as:
+  worldbank: FP.CPI.TOTL.ZG
+sources:
+  - area: JP
+    note: { ja: "総合指数。持ち家の家賃相当額を含む", en: "All items, including imputed rent of homeowners" }
+    sql: |
+      SELECT year, value
+      FROM e_stat.cpi.price_indexes_by_item
+      WHERE item_code = '0001' AND area_code = '00000' AND tab = '2' AND time = year || '000000'
+  - area: US
+    note: { ja: "都市部の全消費者（CPI-U）。持ち家の家賃相当額を含む", en: "All urban consumers (CPI-U), including imputed rent of homeowners" }
+    sql: |
+      SELECT year(period_start) AS year, (value / lag(value) OVER (ORDER BY period_start) - 1) * 100 AS value
+      FROM bls.time_series.observations
+      WHERE series_id = 'CUUR0000SA0' AND frequency = 'annual'
+  - area: GB
+    note: { ja: "CPIH。持ち家の住居費を含む。含まない CPI は series_id が D7G7", en: "CPIH, including the housing costs of homeowners. CPI, which leaves them out, is series_id D7G7" }
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM ons.time_series.observations
+      WHERE dataset_id = 'mm23' AND series_id = 'L55O' AND frequency = 'annual'
+  - area: EU
+    note: { ja: "HICP。持ち家の住居費を含まない。2020 年 2 月以降の 27 か国", en: "HICP, without the housing costs of homeowners, the 27 member states since February 2020" }
+    sql: |
+      SELECT year, value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'prc_hicp_ainr' AND series_key = 'A.RCH_A_AVG.TOTAL.EU27_2020'

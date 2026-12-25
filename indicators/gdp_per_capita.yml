@@ -1,0 +1,35 @@
+name: gdp_per_capita
+title: { ja: "1 人あたりの名目 GDP", en: "GDP per capita, current prices" }
+description:
+  ja: "名目 GDP を総人口で割った額。自国通貨で表す"
+  en: "Gross domestic product in current prices divided by the population, in local currency"
+unit: { ja: "自国通貨", en: "local currency" }
+same_as:
+  worldbank: NY.GDP.PCAP.CN
+sources:
+  - area: JP
+    note: { ja: "円。10 月 1 日の人口で割って計算", en: "In yen, calculated with the population on 1 October" }
+    sql: |
+      SELECT g.year, g.value * 1e9 / (p.population * 1000) AS value
+      FROM cao.national_accounts.gdp_expenditure_quarterly g
+      JOIN e_stat.population_estimates.population_by_prefecture_annual p ON p.year = g.year
+      WHERE g.item = '国内総生産(支出側)' AND g.measure = 'nominal' AND g.frequency = 'calendar_year' AND g.adjustment = 'original'
+        AND p.area_code = '00000' AND p.sex_code = '000' AND p.population_type = '総人口'
+  - area: US
+    note: { ja: "ドル", en: "In US dollars" }
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM bea.national.nipa_observations
+      WHERE series_code = 'A939RC' AND frequency = 'annual'
+  - area: GB
+    note: { ja: "ポンド", en: "In pounds sterling" }
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM ons.time_series.observations
+      WHERE dataset_id = 'qna' AND series_id = 'IHXT' AND frequency = 'annual'
+  - area: EU
+    note: { ja: "ユーロ。2020 年 2 月以降の 27 か国", en: "In euros, the 27 member states since February 2020" }
+    sql: |
+      SELECT year, value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'nama_10_pc' AND series_key = 'A.CP_EUR_HAB.B1GQ.EU27_2020'

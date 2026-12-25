@@ -152,7 +152,7 @@ uv run scripts/check.py
 ```
 
 実体名の重複と国ごとのファイルの名前の付け方、実体に title・description・`url`・形があること、つながりの語が schema.org にあり相手の実体が `entities/` にあること、データ項目の `entity` が `entities/` にあること、GIF・schema.org の語が実在すること、
-`name` がそれらの snake_case であること、`aliases` が重複しないこと、指標の `sql` が 1 年に 1 行を返し、世界銀行の値から 5% を超えて離れないことを確かめる。PR ごとに CI が回す。
+`name` がそれらの snake_case であること、`aliases` が重複しないこと、指標の `sql` が 1 年に 1 行を返し、世界銀行の値との差が 5% 以内（単位が % の指標は 0.5 ポイント以内でもよい）であることを確かめる。PR ごとに CI が回す。
 
 ## ライセンス
 
