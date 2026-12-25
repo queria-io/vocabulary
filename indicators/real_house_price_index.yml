@@ -1,5 +1,6 @@
 name: real_house_price_index
 title: { ja: "実質住宅価格指数", en: "Real house price index" }
+aliases: ["住宅価格", "住宅価格指数", "実質住宅価格", "house prices"]
 description:
   ja: "住宅の売買価格を、消費者が買う物やサービスの物価で割り、2015年を100とした指数。物価より速く上がったかを示し、国どうしの価格の高さは比べられない"
   en: "House prices divided by consumer prices, with 2015 as 100. It shows whether prices rose faster than inflation, not which country is more expensive"

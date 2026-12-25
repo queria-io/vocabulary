@@ -1,5 +1,6 @@
 name: health_expenditure_share
 title: { ja: "保健医療支出の対 GDP 比", en: "Health expenditure, share of GDP" }
+aliases: ["医療費", "保健医療支出", "医療費対GDP比", "health spending"]
 description:
   ja: "医療・介護などの保健サービスと医薬品への支出が GDP に占める割合。設備への投資は含まない"
   en: "Spending on health care, long-term care and medical goods as a share of gross domestic product, excluding investment"

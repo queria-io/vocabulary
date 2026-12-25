@@ -1,5 +1,6 @@
 name: labor_productivity
 title: { ja: "1 時間あたりの労働生産性", en: "Labor productivity per hour worked" }
+aliases: ["労働生産性", "生産性", "時間あたり労働生産性", "productivity"]
 description:
   ja: "働いた 1 時間あたりに生み出した GDP。物価の違いと変化を除くため、基準年の価格と購買力平価でドルに直した値"
   en: "Gross domestic product per hour worked. In US dollars at the prices of a base year and purchasing power parities, which removes differences and changes in prices"

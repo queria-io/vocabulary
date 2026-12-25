@@ -20,6 +20,7 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 - entities の項目には entities/ にある実体、出典、日本語と英語の note・reason があり、others には出典と、日本語と英語の difference があること
 - entities と others の sql は id・date・value を返し、id と date の組が重複せず、id の桁数が実体の形のどれかに合うこと
 - 取り出し方の sql は 1 年に 1 行を返し、世界銀行の値との差が、直近の重なる 5 年の中央値で 5% 以内か、単位が % の指標では 0.5 ポイント以内であること
+- 指標の aliases（ほかの呼び名）は、ほかの指標の title・aliases と重ならないこと
 - データ項目の name と aliases はそれぞれ重複せず、互いに重ならないこと
 - links/<実体>.yml のファイル名は entities/ にある実体で、各項目には重複しない name、日本語と英語の title・description・unit、table・key・order・example・sql があること
 - links の table は sql に出てきて、key の列には Queria のカタログでその実体の印（entity）が付いていること
@@ -229,6 +230,15 @@ def duplicates(values: list[str]) -> list[str]:
     return sorted({v for v in values if values.count(v) > 1})
 
 
+def indicator_names(indicator: dict) -> list[str]:
+    """The names an indicator is found by: its titles and aliases, compared without regard to case."""
+    return sorted({n.lower() for n in [*(indicator.get("title") or {}).values(), *(indicator.get("aliases") or [])]})
+
+
+def alias_problems(indicators: list[dict]) -> list[str]:
+    return [f"indicators: 「{n}」が 2 つ以上の指標の title か aliases にある" for n in duplicates([n for i in indicators for n in indicator_names(i)])]
+
+
 def problems(entities: list[dict], elements: list[dict], gif: set[tuple[str, str]], schemaorg: set[str]) -> list[str]:
     entity_names = [e["name"] for e in entities]
     names = [e["name"] for e in elements]
@@ -263,7 +273,7 @@ if __name__ == "__main__":
     con = connect()
     indicators, entities, links, uses = read_indicators(), read_entities(), read_links(), read_uses()
     entity_names = [e["name"] for e in entities]
-    shape = [p for i in indicators for p in [*indicator_problems(i), *entity_source_problems(i, entity_names)]]
+    shape = [*alias_problems(indicators), *(p for i in indicators for p in [*indicator_problems(i), *entity_source_problems(i, entity_names)])]
     link_shape = [
         *(p for link in links for p in link_problems(link, entity_names)),
         *(f"{n}: links の name が重複している" for n in duplicates([f"{link['entity']}.{link.get('name')}" for link in links])),

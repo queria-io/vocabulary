@@ -1,5 +1,6 @@
 name: relative_poverty_rate
 title: { ja: "相対的貧困率", en: "Relative poverty rate" }
+aliases: ["貧困率", "相対的貧困率", "poverty rate"]
 description:
   ja: "税と給付の後の世帯の所得が、その国の中央値の半分に満たない人の割合。世帯の人数の違いを調整する"
   en: "Share of people whose household income after taxes and benefits is below half the national median, adjusted for household size"

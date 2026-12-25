@@ -1,5 +1,6 @@
 name: tax_revenue_share
 title: { ja: "税と社会保険料の対 GDP 比", en: "Tax revenue, share of GDP" }
+aliases: ["税収", "税収対GDP比", "租税負担", "tax revenue"]
 description:
   ja: "国と地方の税に社会保険料を加えた額が GDP に占める割合"
   en: "Taxes of central, state and local governments plus social security contributions, as a share of gross domestic product"

@@ -1,5 +1,6 @@
 name: exports
 title: { ja: "輸出額", en: "Exports of goods and services" }
+aliases: ["輸出", "輸出額", "export"]
 description:
   ja: "国外に売った物とサービスの合計。国民経済計算の値で、その年の価格と自国通貨で表す"
   en: "Goods and services sold abroad, from the national accounts, in current prices and local currency"

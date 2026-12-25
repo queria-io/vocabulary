@@ -1,5 +1,6 @@
 name: government_debt_share
 title: { ja: "政府債務の対 GDP 比", en: "General government gross debt, share of GDP" }
+aliases: ["政府債務", "政府債務残高", "国の借金", "債務残高対GDP比", "government debt"]
 description:
   ja: "国・地方・社会保障基金を合わせた一般政府の、資産を差し引く前の債務残高が GDP に占める割合"
   en: "Gross debt of central, state and local governments and social security funds, before deducting assets, as a share of gross domestic product"

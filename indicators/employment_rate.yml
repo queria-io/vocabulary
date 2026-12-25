@@ -1,5 +1,6 @@
 name: employment_rate
 title: { ja: "就業率", en: "Employment rate" }
+aliases: ["就業率", "雇用率", "employment"]
 description:
   ja: "その年齢の人口に占める、働いている人の割合。年の平均"
   en: "Employed people as a share of the population of the ages covered, averaged over the year"

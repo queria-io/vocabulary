@@ -1,5 +1,6 @@
 name: death_rate
 title: { ja: "死亡率（人口千人あたり）", en: "Crude death rate" }
+aliases: ["死亡率", "粗死亡率", "crude death rate"]
 description:
   ja: "1 年間に亡くなった人の数を、人口千人あたりで表したもの。年齢の構成の違いは調整していない"
   en: "Deaths in a year per 1,000 people, not adjusted for the age structure"

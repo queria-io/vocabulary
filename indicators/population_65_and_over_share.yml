@@ -1,5 +1,6 @@
 name: population_65_and_over_share
 title: { ja: "65 歳以上の人口の割合", en: "Population aged 65 and over" }
+aliases: ["高齢化率", "65歳以上の割合", "65歳以上人口割合", "aging rate"]
 description:
   ja: "総人口に占める 65 歳以上の人の割合"
   en: "People aged 65 and over as a share of the total population"
