@@ -87,6 +87,15 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.SDD.TPS:DSD_PDB@DF_PDB' AND series_key = 'AUS.A.GDPHRS._T.USD_PPP_H.LR.N._Z.PPP'
+  - area: SE
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「生産性データベース」", en: "OECD, Productivity database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PDB%40DF_PDB&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_PDB@DF_PDB' AND series_key = 'SWE.A.GDPHRS._T.USD_PPP_H.LR.N._Z.PPP'
   - area: EU
     note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
     source:

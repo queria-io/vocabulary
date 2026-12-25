@@ -94,6 +94,20 @@ sources:
       SELECT year + 1 AS year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1' AND series_key = 'A.AUS.S1.S1.B1GQ._Z._Z._Z.PC.L.G1.T0102'
+  - area: SE
+    note: { ja: "暦年。四半期の実額から計算", en: "Calendar year, calculated from the quarterly real values" }
+    source:
+      title: { ja: "スウェーデン統計局「支出側の国内総生産」", en: "Statistics Sweden, GDP by expenditure approach" }
+      url: https://www.statistikdatabasen.scb.se/goto/en/ssd/NR0103ENS2010T01Kv
+    sql: |
+      SELECT year, (value / lag(value) OVER (ORDER BY year) - 1) * 100 AS value
+      FROM (
+        SELECT year(period_start) AS year, sum(value) * 1e6 AS value
+        FROM scb.time_series.observations
+        WHERE table_id = 'TAB3102' AND series_id = 'TAB3102/BNPM/NR0103BW'
+        GROUP BY 1
+        HAVING count(value) = 4
+      )
   - area: EU
     note: { ja: "2020 年 2 月以降の 27 か国", en: "The 27 member states since February 2020" }
     source:
