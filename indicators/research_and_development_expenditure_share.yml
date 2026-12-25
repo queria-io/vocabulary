@@ -1,0 +1,33 @@
+name: research_and_development_expenditure_share
+title: { ja: "研究開発費の対 GDP 比", en: "Research and development expenditure, share of GDP" }
+description:
+  ja: "企業・政府・大学・非営利団体が国内で使った研究開発費の合計が GDP に占める割合"
+  en: "Total spending on research and development performed in the country by business, government, universities and non-profits, as a share of gross domestic product"
+unit: { ja: "%", en: "%" }
+same_as:
+  worldbank: GB.XPD.RSDV.GD.ZS
+sources:
+  - area: JP
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.STI.STP:DSD_MSTI@DF_MSTI' AND series_key = 'JPN.A.G.PT_B1GQ._Z._Z'
+  - area: US
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.STI.STP:DSD_MSTI@DF_MSTI' AND series_key = 'USA.A.G.PT_B1GQ._Z._Z'
+  - area: GB
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.STI.STP:DSD_MSTI@DF_MSTI' AND series_key = 'GBR.A.G.PT_B1GQ._Z._Z'
+  - area: EU
+    note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.STI.STP:DSD_MSTI@DF_MSTI' AND series_key = 'EU27_2020.A.G.PT_B1GQ._Z._Z'
