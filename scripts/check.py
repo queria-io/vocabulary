@@ -164,7 +164,7 @@ def link_fact_problems(connect, link: dict, key_entity: str | None) -> list[str]
     label = f"{link['entity']}.{link['name']}"
     example = str(link["example"]).replace("'", "''")
     columns = ", ".join(f"count({c})" for c in ("id", link.get("amount")) if c)
-    rows = connect().sql(f"SELECT {columns} FROM (SELECT * FROM ({link['sql']}) WHERE id = '{example}' ORDER BY {link['order']})").fetchone()[0]
+    rows = connect().sql(f"SELECT {columns} FROM (SELECT * FROM ({link['sql']}) WHERE id = '{example}' ORDER BY {link['order']})").fetchall()[0][0]
     print(f"{label}: {link['example']} で {rows} 行", file=sys.stderr)
     return [
         *([f"{label}: {link['table']} の {link['key']} に entity: {link['entity']} が付いていない"] if key_entity != link["entity"] else []),
