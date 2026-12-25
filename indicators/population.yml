@@ -104,7 +104,7 @@ entities:
     source:
       title: { ja: "総務省統計局「令和7年国勢調査」", en: "Statistics Bureau of Japan, 2025 Population Census" }
       url: https://www.stat.go.jp/data/kokusei/2025/
-    note: { ja: "10 月 1 日。5 年ごと。2020 年の値は 2025 年の区域に組み替えたもの", en: "1 October, every five years. The 2020 values are for the 2025 boundaries" }
+    note: { ja: "10 月 1 日。1980 年から 5 年ごと。合併した市区町村の合併前の値は、合併後の区域で合計したもの。区が分かれた政令指定都市の区は、今の区がそろう年から", en: "1 October, every five years from 1980. Values before a merger are totals for the merged municipality. Wards of designated cities start from the year when all of the city's current wards existed" }
     reason:
       ja: "実際に住んでいる人の数で、市区町村の合計が都道府県と国の値に一致する"
       en: "Counts the people who actually live there, and municipalities add up to the prefecture and national figures"
@@ -116,6 +116,19 @@ entities:
       SELECT area_code, DATE '2020-10-01', population_2020
       FROM e_stat.census.population_and_households_by_city_2025
       WHERE area_level IN ('city', 'town_village', 'ward')
+      UNION ALL
+      SELECT area_code, make_date(year, 10, 1), value
+      FROM (
+        SELECT h.*, c.area_level = 'ward' AND count(h.value) OVER (PARTITION BY c.parent_area, c.area_level, h.year) < c.siblings AS is_before_split
+        FROM (
+          SELECT area_code, area_level, parent_area, count(*) OVER (PARTITION BY parent_area, area_level) AS siblings
+          FROM e_stat.census.population_and_households_by_city_2025
+          WHERE area_level IN ('city', 'town_village', 'ward')
+        ) c
+        JOIN e_stat.social_demographic_statistics.population_and_households_by_city_annual h USING (area_code)
+        WHERE h.item_code = 'A1101' AND h.year < 2020
+      )
+      WHERE value IS NOT NULL AND NOT is_before_split
     others:
       - source:
           title: { ja: "総務省「住民基本台帳に基づく人口、人口動態及び世帯数」", en: "Ministry of Internal Affairs and Communications, Population based on the Basic Resident Register" }
