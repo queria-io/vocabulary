@@ -43,6 +43,7 @@ import os
 import re
 import statistics
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -213,14 +214,23 @@ def is_range(r: object) -> bool:
 
 
 def difference_problems(connect, label: str, main: dict, other: dict) -> list[str]:
-    """ほかの出典の値が、基準の値から普段の幅を超えて離れていないかを確かめる。"""
+    """ほかの出典の値が、基準の値から普段の幅を超えて離れていないかを確かめる。
+
+    2 つの sql は同じデータセットの違うバージョンを読むことがあるので、別々の接続でファイルに書き出してから比べる。
+    """
+    import duckdb
+
     low, high = other["usual_difference"]
-    rows = connect().sql(f"""
-        SELECT year(m.date) AS year, count(*) AS n, quantile_cont(o.value / m.value - 1, [0.05, 0.95]) AS d
-        FROM ({main['sql']}) m JOIN ({other['sql']}) o ON o.id = m.id AND abs(date_diff('day', o.date, m.date)) <= 183
-        WHERE m.value > 0 AND o.value IS NOT NULL
-        GROUP BY ALL HAVING n >= 30 ORDER BY year DESC LIMIT 1
-    """).fetchall()
+    with tempfile.TemporaryDirectory() as folder:
+        paths = [f"{folder}/{name}.parquet" for name in ("main", "other")]
+        for s, path in zip((main, other), paths):
+            connect().sql(s["sql"]).write_parquet(path)
+        rows = duckdb.sql(f"""
+            SELECT year(m.date) AS year, count(*) AS n, quantile_cont(o.value / m.value - 1, [0.05, 0.95]) AS d
+            FROM '{paths[0]}' m JOIN '{paths[1]}' o ON o.id = m.id AND abs(date_diff('day', o.date, m.date)) <= 183
+            WHERE m.value > 0 AND o.value IS NOT NULL
+            GROUP BY ALL HAVING n >= 30 ORDER BY year DESC LIMIT 1
+        """).fetchall()
     if not rows:
         return [f"{label}: 基準の値と比べられる組が 30 に届かない"]
     year, n, (p5, p95) = rows[0]
