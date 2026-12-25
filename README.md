@@ -16,6 +16,8 @@ other tools can too. Anyone can propose a change by pull request.
   in the sense of ISO/IEC 11179
 - `indicators/<indicator>.yml`: how to get the same statistic, such as population or unemployment, from each country's own
   tables, which differ in layout and unit
+- `links/<entity>.yml`: facts about an entity. Each one ties the entity to a table, such as "a corporation files financial statements"
+- `uses/<use>.yml`: the facts to read for one purpose, picked from `links/` and put in order
 
 For example, the entity of `prefecture_code` is `prefecture`. `prefecture` (the name) is a name column and has no entity.
 
@@ -171,3 +173,22 @@ the GIF and schema.org terms exist, that `name` is their snake_case form, that `
 ## License
 
 [CC0 1.0](LICENSE).
+
+## Facts
+
+Each item in `links/<entity>.yml` is one kind of fact about that entity. The file name is the `name` of an entity in `entities/`.
+
+- `name`: the name of the fact, unique within the entity
+- `title`, `description`, `unit`: Japanese (`ja`) and English (`en`). `title` is a verb phrase with the entity as its subject, and `unit` is what one row counts
+- `table`, `key`: the table that holds the fact and the column that identifies the entity. That column carries the entity in its `entity` declaration
+- `sql`: a SELECT that returns one row per fact, with the entity's ID in the `id` column
+- `order`: how to sort the rows
+- `amount` (optional): a column of money or quantity that can be summed
+- `caveats` (optional): what to watch for when aggregating, in Japanese and English
+- `example`: an ID that returns at least one row. Use a public body such as a listed company or a government office
+
+To read the facts about one corporation, run `SELECT * FROM (<sql>) WHERE id = '<corporate number>' ORDER BY <order>`.
+
+## Uses
+
+`uses/<use>.yml` has a `name`, a `title` and `description` in Japanese and English, the entity to start from (`entity`), and the facts to read in order (`links`). Each entry of `links` is a `name` in that entity's `links/` file.

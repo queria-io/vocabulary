@@ -15,6 +15,8 @@ Queria がここを読む。国・自治体・企業の誰でも PR で提案で
 - `data_elements.csv`: データ項目の語彙。列が「何を表すか」と、その標準の名前。
   ISO/IEC 11179 のデータ項目（data element）にあたる
 - `indicators/<指標>.yml`: 指標の語彙。人口や失業率など、国ごとに表も単位も違う統計を、同じ指標として取り出す方法
+- `links/<実体>.yml`: 実体についての事実の語彙。「法人が決算を開示している」のように、実体とテーブルを結ぶ
+- `uses/<用途>.yml`: 用途の語彙。ある用途で見る事実を、`links/` から選んで並べたもの
 
 例えば `prefecture_code`（都道府県コード）の実体は `prefecture`。`prefecture`（都道府県名）は名前の列なので実体を持たない。
 
@@ -167,3 +169,36 @@ uv run scripts/check.py
 ## ライセンス
 
 [CC0 1.0](LICENSE)。
+
+## 事実
+
+`links/<実体>.yml` の 1 項目は、その実体についての 1 種類の事実を表す。ファイル名は `entities/` の実体の `name`。
+
+- `name`: 事実の名前。同じ実体の中で重複しない
+- `title`・`description`・`unit`: 日本語（`ja`）と英語（`en`）。`title` は実体を主語にした動詞の文、`unit` は行を数える単位
+- `table`・`key`: 事実を持つテーブルと、実体を識別する列。この列にはその実体の `entity` が付いている
+- `sql`: 事実を 1 行ずつ返す SELECT。`id` の列に実体の ID を返す
+- `order`: 行を並べる順
+- `amount`（任意）: 合計してよい金額や数量の列
+- `caveats`（任意）: 集計するときの注意。日本語と英語
+- `example`: 1 行以上を返す ID。上場企業や官公庁など、公共のものを使う
+
+```yaml
+- name: major_shareholders
+  title: { ja: "株を持たれている", en: "Is held by major shareholders" }
+  unit: { ja: "大株主", en: "shareholders" }
+  table: edinet.filings.company_major_shareholders
+  key: legal_entity_number
+  order: shareholding_ratio DESC
+  example: "1180301018771"
+  sql: |
+    SELECT legal_entity_number AS id, period_end, shareholder_name, shareholding_ratio
+    FROM edinet.filings.company_major_shareholders
+    QUALIFY dense_rank() OVER (PARTITION BY legal_entity_number ORDER BY period_end DESC) = 1
+```
+
+ある法人の事実は `SELECT * FROM (<sql>) WHERE id = '<法人番号>' ORDER BY <order>` で取り出す。
+
+## 用途
+
+`uses/<用途>.yml` は `name`、日本語と英語の `title`・`description`、入口になる実体（`entity`）、見る事実の並び（`links`）を持つ。`links` にはその実体の `links/` にある `name` を書く。

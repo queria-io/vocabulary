@@ -1,0 +1,117 @@
+# 法人（legal_entity）についての事実。sql の id 列が法人番号。
+
+- name: financial_statements
+  title: { ja: "決算を開示している", en: "Files financial statements" }
+  description:
+    ja: "有価証券報告書の決算。1 行が 1 決算期"
+    en: "Financial statements from annual securities reports, one row per fiscal period"
+  unit: { ja: "期", en: "periods" }
+  table: edinet.filings.company_financials
+  key: legal_entity_number
+  order: period_end DESC
+  example: "1180301018771"
+  sql: |
+    SELECT legal_entity_number AS id, period_end, is_consolidated, revenue, operating_income, net_income, total_assets
+    FROM edinet.filings.company_financials
+
+- name: segments
+  title: { ja: "事業のセグメントを開示している", en: "Reports business segments" }
+  description:
+    ja: "直近の決算期の報告セグメント。1 行が 1 セグメント"
+    en: "Reportable segments of the latest fiscal period, one row per segment"
+  unit: { ja: "セグメント", en: "segments" }
+  table: edinet.filings.company_segments
+  key: legal_entity_number
+  order: revenue DESC
+  amount: revenue
+  caveats:
+    - ja: "合計・調整額の行を足すと二重に数える。報告セグメントの行（segment_type = 'segment'）だけを足す"
+      en: "Adding the total and adjustment rows double counts. Sum only the reportable segment rows (segment_type = 'segment')"
+  example: "1180301018771"
+  sql: |
+    SELECT legal_entity_number AS id, period_end, segment_name, revenue, segment_profit, source_url
+    FROM edinet.filings.company_segments
+    WHERE segment_type = 'segment'
+    QUALIFY dense_rank() OVER (PARTITION BY legal_entity_number ORDER BY period_end DESC) = 1
+
+- name: main_customers
+  title: { ja: "売上の 10% 以上を占める顧客がいる", en: "Has customers that account for 10% or more of revenue" }
+  description:
+    ja: "直近の決算期の主要な顧客。1 行が 1 顧客"
+    en: "Major customers of the latest fiscal period, one row per customer"
+  unit: { ja: "顧客", en: "customers" }
+  table: edinet.filings.company_main_customers
+  key: legal_entity_number
+  order: revenue DESC
+  example: "6010601040090"
+  sql: |
+    SELECT legal_entity_number AS id, period_end, customer_name, revenue, segment_name, source_url
+    FROM edinet.filings.company_main_customers
+    QUALIFY dense_rank() OVER (PARTITION BY legal_entity_number ORDER BY period_end DESC) = 1
+
+- name: major_shareholders
+  title: { ja: "株を持たれている", en: "Is held by major shareholders" }
+  description:
+    ja: "直近の有価証券報告書の大株主。1 行が 1 株主"
+    en: "Major shareholders in the latest annual securities report, one row per shareholder"
+  unit: { ja: "大株主", en: "shareholders" }
+  table: edinet.filings.company_major_shareholders
+  key: legal_entity_number
+  order: shareholding_ratio DESC
+  example: "1180301018771"
+  sql: |
+    SELECT legal_entity_number AS id, period_end, shareholder_name, shareholding_ratio, shares_held, source_url
+    FROM edinet.filings.company_major_shareholders
+    QUALIFY dense_rank() OVER (PARTITION BY legal_entity_number ORDER BY period_end DESC) = 1
+
+- name: cross_shareholdings
+  title: { ja: "株を持っている", en: "Holds shares of other companies" }
+  description:
+    ja: "直近の有価証券報告書の保有株式。1 行が 1 銘柄"
+    en: "Shareholdings in the latest annual securities report, one row per security"
+  unit: { ja: "銘柄", en: "securities" }
+  table: edinet.filings.company_cross_shareholdings
+  key: legal_entity_number
+  order: book_value DESC
+  amount: book_value
+  example: "1180301018771"
+  sql: |
+    SELECT legal_entity_number AS id, any_value(period_end) AS period_end, security_name, sum(book_value) AS book_value, max(holding_purpose) AS holding_purpose
+    FROM (
+      SELECT * FROM edinet.filings.company_cross_shareholdings
+      QUALIFY dense_rank() OVER (PARTITION BY legal_entity_number ORDER BY period_end DESC) = 1
+    )
+    GROUP BY legal_entity_number, security_name
+
+- name: subsidies
+  title: { ja: "補助金を受けた", en: "Received subsidies" }
+  description:
+    ja: "国の補助金の交付。1 行が 1 件"
+    en: "National subsidies granted, one row per grant"
+  unit: { ja: "件", en: "grants" }
+  table: company_profile.profile.public_funds
+  key: legal_entity_number
+  order: amount DESC NULLS LAST
+  amount: amount
+  example: "4010001090011"
+  sql: |
+    SELECT legal_entity_number AS id, title, issuer, event_date, amount
+    FROM company_profile.profile.public_funds
+    WHERE fund_type = 'subsidy'
+
+- name: greenhouse_gas_emissions
+  title: { ja: "温室効果ガスの排出量を報告している", en: "Reports greenhouse gas emissions" }
+  description:
+    ja: "温室効果ガス排出量算定・報告・公表制度の報告。1 行が 1 年度の 1 区分"
+    en: "Reports under the mandatory greenhouse gas accounting and reporting system, one row per fiscal year and emitter category"
+  unit: { ja: "件の報告", en: "reports" }
+  table: env.greenhouse_gas.company_emissions
+  key: legal_entity_number
+  order: fiscal_year DESC, emissions_tco2 DESC
+  caveats:
+    - ja: "年度をまたいで排出量を足さない"
+      en: "Do not sum emissions across fiscal years"
+  example: "1180301018771"
+  sql: |
+    SELECT legal_entity_number AS id, fiscal_year, emitter_category, emissions_tco2, source_url
+    FROM env.greenhouse_gas.company_emissions
