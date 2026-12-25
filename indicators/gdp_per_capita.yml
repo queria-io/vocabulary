@@ -36,6 +36,25 @@ sources:
       SELECT year(period_start) AS year, value
       FROM ons.time_series.observations
       WHERE dataset_id = 'qna' AND series_id = 'IHXT' AND frequency = 'annual'
+  - area: CA
+    note: { ja: "カナダドル。7 月 1 日の人口で割って計算", en: "In Canadian dollars, divided by the population on 1 July" }
+    source:
+      title: { ja: "カナダ統計局「支出側の国内総生産」「推計人口」", en: "Statistics Canada, Gross domestic product, expenditure-based and Population estimates" }
+      url: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610010401
+    sql: |
+      SELECT year, avg(g.value) * 1e6 / any_value(p.value) AS value
+      FROM (
+        SELECT year(period_start) AS year, value
+        FROM statcan.time_series.observations
+        WHERE table_id = '36100104' AND series_id = 'v62305783'
+      ) g
+      JOIN (
+        SELECT year(period_start) AS year, value
+        FROM statcan.time_series.observations
+        WHERE table_id = '17100005' AND series_id = 'v466668'
+      ) p USING (year)
+      GROUP BY year
+      HAVING count(g.value) = 4
   - area: EU
     note: { ja: "ユーロ。2020 年 2 月以降の 27 か国", en: "In euros, the 27 member states since February 2020" }
     source:

@@ -34,6 +34,15 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.GBR._Z.LIVE_BIRTHS.Y0._T.10P3HB'
+  - area: CA
+    note: { ja: "母の居住地による集計", en: "By place of residence of the mother" }
+    source:
+      title: { ja: "カナダ統計局「出生率」", en: "Statistics Canada, Crude birth rate and fertility rates" }
+      url: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1310041801
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM statcan.time_series.observations
+      WHERE table_id = '13100418' AND series_id = 'v21400975'
   - area: EU
     note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
     source:

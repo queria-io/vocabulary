@@ -34,6 +34,16 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.GBR._Z.POP.Y_GE65._T.PT_POP'
+  - area: CA
+    note: { ja: "7 月 1 日の人口から計算", en: "Calculated from the population on 1 July" }
+    source:
+      title: { ja: "カナダ統計局「推計人口」", en: "Statistics Canada, Population estimates" }
+      url: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710000501
+    sql: |
+      SELECT year(period_start) AS year, 100 * max(value) FILTER (series_id = 'v466686') / max(value) FILTER (series_id = 'v466668') AS value
+      FROM statcan.time_series.observations
+      WHERE table_id = '17100005' AND series_id IN ('v466668', 'v466686')
+      GROUP BY 1
   - area: EU
     note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
     source:

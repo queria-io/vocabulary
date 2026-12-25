@@ -36,3 +36,14 @@ sources:
       SELECT year(period_start) AS year, value
       FROM ons.time_series.observations
       WHERE dataset_id = 'lms' AND series_id = 'MGSR' AND frequency = 'annual'
+  - area: CA
+    note: { ja: "15 歳以上。月ごとの原数値の平均", en: "Ages 15 and over, average of the monthly unadjusted rates" }
+    source:
+      title: { ja: "カナダ統計局「労働力調査」", en: "Statistics Canada, Labour Force Survey" }
+      url: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410028701
+    sql: |
+      SELECT year(period_start) AS year, avg(value) AS value
+      FROM statcan.time_series.observations
+      WHERE table_id = '14100287' AND series_id = 'v2064896'
+      GROUP BY 1
+      HAVING count(value) = 12

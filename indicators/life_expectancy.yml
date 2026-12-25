@@ -34,6 +34,15 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.GBR._Z.LFEXP.Y0._T.Y'
+  - area: CA
+    note: { ja: "1 年ごとの生命表", en: "From single-year life tables" }
+    source:
+      title: { ja: "カナダ統計局「生命表」", en: "Statistics Canada, Life tables" }
+      url: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1310083701
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM statcan.time_series.observations
+      WHERE table_id = '13100837' AND series_id = 'v1300144478'
   - area: EU
     note: { ja: "2020 年 2 月以降の 27 か国", en: "The 27 member states since February 2020" }
     source:
