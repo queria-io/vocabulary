@@ -25,7 +25,9 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 - schema_org は schemaorg.vocabulary.properties にある語であること
 - 語彙の語がある行の name は、GIF か schema.org の語を snake_case にしたものであること
 - indicators/<name>.yml には日本語と英語の title・description・unit と、国ごとに 1 つの取り出し方（sources）か、実体ごとに 1 つの取り出し方（entities）があること
-- entities の項目には entities/ にある実体、出典、日本語と英語の note・reason があり、others には出典と、日本語と英語の difference があること
+- entities の項目には entities/ にある実体、出典、日本語と英語の note・reason があり、others には出典と、日本語と英語の difference、
+  kind（definition・estimate・revision）、usual_difference（差の割合の下限と上限）があること
+- others の値と基準の値の差の割合は、時点が半年以内の組が 30 以上ある最新の年に、5% 点と 95% 点が usual_difference に収まること
 - entities と others の sql は id・date・value を返し、id と date の組が重複せず、id の桁数か文字数が実体の形のどれかに合うこと
 - 取り出し方の sql は 1 年に 1 行を返し、世界銀行の値との差が、直近の重なる 5 年の中央値で 5% 以内か、単位が % の指標では 0.5 ポイント以内であること
 - 指標の aliases（ほかの呼び名）は、ほかの指標の title・aliases と重ならないこと
@@ -203,6 +205,29 @@ def cited(s: dict) -> bool:
     return texts(source, ("title",)) and str(source.get("url", "")).startswith("https://")
 
 
+DIFFERENCE_KINDS = ("definition", "estimate", "revision")
+
+
+def is_range(r: object) -> bool:
+    return isinstance(r, list) and len(r) == 2 and all(isinstance(x, int | float) for x in r) and r[0] <= r[1]
+
+
+def difference_problems(connect, label: str, main: dict, other: dict) -> list[str]:
+    """ほかの出典の値が、基準の値から普段の幅を超えて離れていないかを確かめる。"""
+    low, high = other["usual_difference"]
+    rows = connect().sql(f"""
+        SELECT year(m.date) AS year, count(*) AS n, quantile_cont(o.value / m.value - 1, [0.05, 0.95]) AS d
+        FROM ({main['sql']}) m JOIN ({other['sql']}) o ON o.id = m.id AND abs(date_diff('day', o.date, m.date)) <= 183
+        WHERE m.value > 0 AND o.value IS NOT NULL
+        GROUP BY ALL HAVING n >= 30 ORDER BY year DESC LIMIT 1
+    """).fetchall()
+    if not rows:
+        return [f"{label}: 基準の値と比べられる組が 30 に届かない"]
+    year, n, (p5, p95) = rows[0]
+    print(f"{label}: {year} 年の {n} 件で、基準との差は {p5:+.1%}〜{p95:+.1%}", file=sys.stderr)
+    return [] if low <= p5 and p95 <= high else [f"{label}: 基準との差 {p5:+.1%}〜{p95:+.1%} が普段の幅 {low:+.1%}〜{high:+.1%} を超える"]
+
+
 def entity_source_problems(i: dict, entity_names: list[str]) -> list[str]:
     items = i.get("entities") or []
     others = [(e.get("entity"), o) for e in items for o in e.get("others") or []]
@@ -211,6 +236,8 @@ def entity_source_problems(i: dict, entity_names: list[str]) -> list[str]:
         *(f"{i['file']}: entities の {n} が重複している" for n in duplicates([str(e.get("entity")) for e in items])),
         *(f"{i['file']} {e.get('entity')}: note・reason に ja と en が無い" for e in items if not texts(e, ("note", "reason"))),
         *(f"{i['file']} {n}: others の difference に ja と en が無い" for n, o in others if not texts(o, ("difference",))),
+        *(f"{i['file']} {n}: others の kind が {'・'.join(DIFFERENCE_KINDS)} のどれでもない" for n, o in others if o.get("kind") not in DIFFERENCE_KINDS),
+        *(f"{i['file']} {n}: usual_difference が [下限, 上限] でない" for n, o in others if not is_range(o.get("usual_difference"))),
         *(f"{i['file']} {n}: source に title の ja と en、https の url が無い" for n, s in [*((e.get("entity"), e) for e in items), *others] if not cited(s)),
         *(f"{i['file']} {n}: sql が無い" for n, s in [*((e.get("entity"), e) for e in items), *others] if not s.get("sql")),
     ]
@@ -228,6 +255,7 @@ def entity_value_problems(connect, i: dict, entities: list[dict]) -> list[str]:
             ).fetchall()[0]
             print(f"{label}: {ids} 件、{rows} 行", file=sys.stderr)
             found += [f"{label}: 値が無いか、id と date の組が重複している"] if not rows or keys != rows else []
+            found += difference_problems(connect, label, e, s) if s is not e else []
             found += [f"{label}: id の長さ {sorted(lengths)} が {e['entity']} の形に無い"] if not set(lengths or []) <= set(sizes[e["entity"]]) else []
     return found
 

@@ -157,6 +157,8 @@ Each file in `indicators/` holds one indicator:
   - `source`, `note`: same as in `sources`
   - `reason`: why this source is the default
   - `others` (optional): other sources of the same indicator. Each has `source` and `sql`, and `difference` says why its values differ
+    - `kind`: why the values differ. `definition` (a different population or scope is counted), `estimate` (values calculated for years or areas without published figures), or `revision` (the same statistic before a correction or revision)
+    - `usual_difference`: the usual range of the relative difference from the main source, as [lower, upper]. `[-0.03, 0.08]` means from 3% below to 8% above the main value. `scripts/check.py` checks that 90% of the entities fall within the range. This catches misread sources and unit changes, not the circumstances of individual areas
 
 A file needs `sources`, `entities` or both. To choose the default source, check in this order that it fits the definition of the indicator, covers every entity, adds up to the figures of larger areas, matches the source of the indicators shown with it, and is recent.
 

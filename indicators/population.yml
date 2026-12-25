@@ -133,6 +133,8 @@ entities:
       - source:
           title: { ja: "総務省「住民基本台帳に基づく人口、人口動態及び世帯数」", en: "Ministry of Internal Affairs and Communications, Population based on the Basic Resident Register" }
           url: https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html
+        kind: definition
+        usual_difference: [-0.03, 0.08]
         difference:
           ja: "住民票のある人の数。住民票を移さずに引っ越した人は元の市区町村に数える。毎年 1 月 1 日の値がある"
           en: "Counts registered residents, so people who moved without updating their registration are counted at their old address. Published every year as of 1 January"
@@ -140,6 +142,18 @@ entities:
           SELECT area_code AS id, reference_date AS date, population_total AS value
           FROM e_stat.resident_registry.population_by_city_annual
           WHERE resident_kind = 'total' AND area_level = 'municipality'
+      - source:
+          title: { ja: "Queria「現在人口の推計」", en: "Queria, Current population estimates" }
+          url: https://queria.io/datasets/queria/population_estimates
+        kind: estimate
+        usual_difference: [-0.02, 0.04]
+        difference:
+          ja: "国勢調査の人口に、その後の住民基本台帳の増減を足した推計。国勢調査の無い年の 1 月 1 日の値がある。政令指定都市は区ごとの値だけで、市の合計は無い"
+          en: "An estimate that adds later changes in the resident register to the census population. It has values as of 1 January for years without a census. Designated cities have values for each ward only, not for the whole city"
+        sql: |
+          SELECT city_code AS id, reference_date AS date, sum(population_exact) AS value
+          FROM population_estimates.current_population.population_by_small_area
+          GROUP BY city_code, reference_date
   - entity: country
     source:
       title: { ja: "世界銀行「世界開発指標」", en: "World Bank, World Development Indicators" }
@@ -157,6 +171,8 @@ entities:
       - source:
           title: { ja: "国連「世界人口推計」", en: "United Nations, World Population Prospects" }
           url: https://population.un.org/wpp/
+        kind: estimate
+        usual_difference: [-0.04, 0.04]
         difference:
           ja: "すべての国を同じ方法で推計し、2024 年からは将来推計。世界銀行がその国の統計機関か Eurostat の値を使う国（アルバニア・ポルトガル・ポーランドなど）では、値が 1% 以上違うことがある。対象の地域が違う国もあり、モルドバは沿ドニエストルを含み、イスラエルは東エルサレムに住むアラブ系の人を含まない"
           en: "Estimated in the same way for every country, with projections from 2024. The values can differ by more than 1% where the World Bank uses figures from the national statistics office or Eurostat, such as Albania, Portugal and Poland. The area covered also differs for some countries: Moldova includes Transnistria, and Israel leaves out the Arab population of East Jerusalem"
