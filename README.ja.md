@@ -102,6 +102,7 @@ JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
   - `area`: 国・地域。ISO 3166-1 alpha-2 の大文字のコード。欧州連合は `EU`
   - `sql`: `year`（年）と `value`（値）を 1 年に 1 行返す SQL。Queria の公開データセットから、その国の統計機関の表を読む。無いときは OECD などの国際機関の表を読み、`note` に書く
   - `note`: 時点や対象の年齢など、ほかの地域と定義が違うところ
+  - `comparable`（任意）: 定義の違いが大きく、ほかの地域と同じ図に並べられないときに `false`
 
 国を並べるときは、`sql` を `UNION ALL` でつなぐ。
 
@@ -119,7 +120,8 @@ SELECT 'EU', year, value FROM (
 )
 ```
 
-書くのは取り出し方だけで、値は写さない。対応は人が確かめてここに書く。
+書くのは取り出し方だけで、値は写さない。SQL を毎日実行した結果は、Queria の
+[indicators](https://queria.io/ja/datasets/queria/indicators) データセットにある。対応は人が確かめてここに書く。
 配布元が公表している分類やコードの一覧は、ここに写さず、配布元のデータセットの表を使う。
 
 ## 名前の基準

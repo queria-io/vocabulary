@@ -105,6 +105,7 @@ Each file in `indicators/` holds one indicator:
   - `sql`: a query that returns `year` and `value`, one row per year. It reads the national statistics office's tables from
     public datasets on Queria. When there is none, it reads an international organization such as the OECD and says so in `note`
   - `note`: where the definition differs from other areas, such as the reference date or the ages covered
+  - `comparable` (optional): `false` when the definition differs too much to be shown on the same chart as other areas
 
 To put countries side by side, join the queries with `UNION ALL`:
 
@@ -122,7 +123,8 @@ SELECT 'EU', year, value FROM (
 )
 ```
 
-The files hold queries, not values. The mapping itself is written by hand here. Classifications
+The files hold queries, not values. The [indicators](https://queria.io/datasets/queria/indicators) dataset runs them every day and
+keeps the results in one table. The mapping itself is written by hand here. Classifications
 and code lists that a publisher does provide stay in that publisher's dataset and are not copied here.
 
 ## Naming

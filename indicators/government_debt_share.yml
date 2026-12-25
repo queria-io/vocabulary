@@ -24,6 +24,7 @@ sources:
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'GBR.GGFLQ.A' AND year < year(current_date)
   - area: EU
+    comparable: false
     note: { ja: "2020 年 2 月以降の 27 か国。EU の財政の基準による額面の債務で、OECD の値より狭い", en: "The 27 member states since February 2020. Face-value debt under the EU fiscal rules, narrower than the OECD figure" }
     sql: |
       SELECT year, value
