@@ -11,6 +11,7 @@ other tools can too. Anyone can propose a change by pull request.
 - `entities/<country>.yml`: what a column identifies (prefecture, municipality, grid square, corporation, ...), one file per
   country by its ISO 3166-1 alpha-2 code (`jp.yml`, `au.yml`). Columns that identify the same entity can be joined, even
   when their code formats (number of digits) differ. An entity goes on a code column that is a join key, not on a name column
+- `entities/world.yml`: entities that belong to no single country, such as `country`
 - `data_elements.csv`: what a column represents, and its standard name. These are data elements
   in the sense of ISO/IEC 11179
 - `indicators/<indicator>.yml`: how to get the same statistic, such as population or unemployment, from each country's own
@@ -38,7 +39,7 @@ Each entity in `entities/<country>.yml` has:
 - `title`, `description`: in Japanese (`ja`) and English (`en`)
 - `aliases`: other names for the entity, used to find it by search
 - `url`: where the code system is defined
-- `forms`: the shapes of its codes. A form has `digits` and a `title`. `starts_with` says that its first digits are a
+- `forms`: the shapes of its codes. A form has a `title` and either `digits` or, for codes made of letters, `letters`. `starts_with` says that its first digits are a
   code of that many digits (the 6-digit `city` code starts with the 5-digit one), so columns in different forms join on those digits
 - `relations` (optional): how the entity relates to another one. A relation has `property`, a schema.org property, and
   `entity`, the entity it points to. It says only that the two are related. Join them with a table that holds both codes for
@@ -78,7 +79,16 @@ to `city`, because a grid square can cross municipal borders.
     - { property: containedInPlace, entity: city }
 ```
 
-Readers take Japan first, then the other countries in the order of their codes.
+The two forms of `country` do not start with each other (`DK` and `DNK`), so join columns in different forms through a
+table that holds both codes, such as `un_population.prospects.locations` on Queria:
+
+```sql
+SELECT p.name, l.country_code
+FROM foursquare.places.world_places AS p
+JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
+```
+
+Readers take Japan first, then the other files in the order of their names.
 
 ## Indicators
 
@@ -119,7 +129,7 @@ and code lists that a publisher does provide stay in that publisher's dataset an
 - Japanese public data (national and local statistics and registers): GIF English terms in snake_case,
   except where the GIF term only qualifies a schema.org term (`latitudeOfRepresentativePoint`), in which case the shorter one wins
 - Elements found in no vocabulary are added with the vocabulary columns left empty, and only when more than one dataset uses them
-- Entities of another country start with its ISO 3166-1 alpha-2 code in lower case and a dot (`au.sa1`) and go in that country's file. Entities of Japan keep their names without a prefix
+- Entities of another country start with its ISO 3166-1 alpha-2 code in lower case and a dot (`au.sa1`) and go in that country's file. Entities of Japan and those in `world.yml` have no prefix
 
 Existing abbreviations such as `lat` or `pref_code` go in `aliases`.
 

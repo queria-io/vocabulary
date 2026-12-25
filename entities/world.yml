@@ -1,0 +1,18 @@
+# 特定の国に属さない実体。名前に接頭辞を付けない。
+
+- name: country
+  title: { ja: "国・地域", en: "Country or territory" }
+  description:
+    ja: "ISO 3166-1 のコードで国・地域を識別する列。世界や所得区分などの集計の行が混ざる列は、除き方を説明に書く"
+    en: "Identifies a country or territory by its ISO 3166-1 code. If the column also holds aggregates such as the world or income groups, say in its description how to leave them out"
+  aliases: ["国コード", "国名", "country code", "ISO 3166-1"]
+  url: https://www.iso.org/iso-3166-country-codes.html
+  forms:
+    - letters: 2
+      title:
+        ja: "alpha-2 コード。`JP` など"
+        en: "Alpha-2 code, such as JP"
+    - letters: 3
+      title:
+        ja: "alpha-3 コード。`JPN` など"
+        en: "Alpha-3 code, such as JPN"
