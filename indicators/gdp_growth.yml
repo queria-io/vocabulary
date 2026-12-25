@@ -1,0 +1,33 @@
+name: gdp_growth
+title: { ja: "実質 GDP の成長率", en: "Real GDP growth" }
+description:
+  ja: "物価の変動を除いた GDP の、前の年からの増減率"
+  en: "Change in gross domestic product from the previous year, with price changes removed"
+unit: { ja: "%", en: "%" }
+same_as:
+  worldbank: NY.GDP.MKTP.KD.ZG
+sources:
+  - area: JP
+    note: { ja: "暦年。実額から計算", en: "Calendar year, calculated from the levels" }
+    sql: |
+      SELECT year, (value / lag(value) OVER (ORDER BY year) - 1) * 100 AS value
+      FROM cao.national_accounts.gdp_expenditure_quarterly
+      WHERE item = '国内総生産(支出側)' AND measure = 'real' AND frequency = 'calendar_year' AND adjustment = 'original'
+  - area: US
+    note: { ja: "暦年", en: "Calendar year" }
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM bea.national.nipa_observations
+      WHERE series_code = 'A191RL' AND frequency = 'annual'
+  - area: GB
+    note: { ja: "暦年", en: "Calendar year" }
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM ons.time_series.observations
+      WHERE dataset_id = 'qna' AND series_id = 'IHYP' AND frequency = 'annual'
+  - area: EU
+    note: { ja: "2020 年 2 月以降の 27 か国", en: "The 27 member states since February 2020" }
+    sql: |
+      SELECT year, value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'nama_10_gdp' AND series_key = 'A.CLV_PCH_PRE.B1GQ.EU27_2020'

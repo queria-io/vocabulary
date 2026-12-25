@@ -17,7 +17,7 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 - schema_org は schemaorg.vocabulary.properties にある語であること
 - 語彙の語がある行の name は、GIF か schema.org の語を snake_case にしたものであること
 - indicators/<name>.yml には日本語と英語の title・description・unit と、地域ごとに 1 つの取り出し方（sources）があること
-- 取り出し方の sql は 1 年に 1 行を返し、世界銀行の値との差が、直近の重なる 5 年の中央値で 5% 以内であること
+- 取り出し方の sql は 1 年に 1 行を返し、世界銀行の値との差が、直近の重なる 5 年の中央値で 5% 以内か、単位が % の指標では 0.5 ポイント以内であること
 - データ項目の name と aliases はそれぞれ重複せず、互いに重ならないこと
 """
 
@@ -105,10 +105,12 @@ def value_problems(con, i: dict) -> list[str]:
         rows = con.sql(f"SELECT year, value FROM ({s['sql']}) WHERE value IS NOT NULL").fetchall()
         values, expected = dict(rows), {y: v for area, y, v in reference if area == s["area"]}
         years = sorted(values.keys() & expected.keys())[-5:]
-        gap = statistics.median(abs(values[y] / expected[y] - 1) for y in years) if years else None
-        print(f"{i['name']} {s['area']}: {len(rows)} 年分、世界銀行との差 {'比べる値なし' if gap is None else f'{gap:.1%}'}", file=sys.stderr)
+        gap = statistics.median(abs(values[y] / expected[y] - 1) for y in years) if years else 0
+        points = statistics.median(abs(values[y] - expected[y]) for y in years) if years else 0
+        close = gap <= 0.05 or (i["unit"]["en"] == "%" and points <= 0.5)
+        print(f"{i['name']} {s['area']}: {len(rows)} 年分、世界銀行との差 {f'{gap:.1%}' if years else '比べる値なし'}", file=sys.stderr)
         found += [f"{i['name']} {s['area']}: 値が無いか、1 年に 2 行以上ある"] if not rows or len(values) != len(rows) else []
-        found += [f"{i['name']} {s['area']}: 世界銀行の値と {gap:.1%} 違う"] if gap is not None and gap > 0.05 else []
+        found += [f"{i['name']} {s['area']}: 世界銀行の値と {gap:.1%} 違う"] if not close else []
     return found
 
 

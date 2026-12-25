@@ -1,0 +1,29 @@
+name: employment_rate
+title: { ja: "就業率", en: "Employment rate" }
+description:
+  ja: "その年齢の人口に占める、働いている人の割合。年の平均"
+  en: "Employed people as a share of the population of the ages covered, averaged over the year"
+unit: { ja: "%", en: "%" }
+same_as:
+  worldbank: SL.EMP.TOTL.SP.ZS
+sources:
+  - area: JP
+    note: { ja: "15 歳以上。月ごとの原数値の平均", en: "Ages 15 and over, average of the monthly unadjusted rates" }
+    sql: |
+      SELECT year, avg(value) AS value
+      FROM e_stat.labor.employment_indicators_by_age
+      WHERE indicator = '就業率' AND frequency = '月次' AND area_code = '00000' AND sex_code = '0' AND age_class_code = '00'
+      GROUP BY year
+      HAVING count(*) = 12
+  - area: US
+    note: { ja: "16 歳以上", en: "Ages 16 and over" }
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM bls.time_series.observations
+      WHERE series_id = 'LNU02300000' AND frequency = 'annual'
+  - area: GB
+    note: { ja: "16 歳以上。季節調整値", en: "Ages 16 and over, seasonally adjusted" }
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM ons.time_series.observations
+      WHERE dataset_id = 'lms' AND series_id = 'MGSR' AND frequency = 'annual'
