@@ -19,6 +19,10 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 - indicators/<name>.yml には日本語と英語の title・description・unit と、地域ごとに 1 つの取り出し方（sources）があること
 - 取り出し方の sql は 1 年に 1 行を返し、世界銀行の値との差が、直近の重なる 5 年の中央値で 5% 以内か、単位が % の指標では 0.5 ポイント以内であること
 - データ項目の name と aliases はそれぞれ重複せず、互いに重ならないこと
+- links/<実体>.yml のファイル名は entities/ にある実体で、各項目には重複しない name、日本語と英語の title・description・unit、table・key・order・example・sql があること
+- links の table は sql に出てきて、key の列には Queria のカタログでその実体の印（entity）が付いていること
+- links の sql は id の列と order・amount の列を返し、example の ID で 1 行以上を返すこと
+- uses/<用途>.yml には日本語と英語の title・description があり、entity は entities/ にある実体、links はその実体の links/ にある name であること
 """
 
 import csv
@@ -48,6 +52,19 @@ def read_indicators() -> list[dict]:
     import yaml
 
     return [{**yaml.safe_load(p.read_text(encoding="utf-8")), "file": p.stem} for p in sorted((ROOT / "indicators").glob("*.yml"))]
+
+
+def read_links() -> list[dict]:
+    """links/<実体>.yml の項目。各項目に entity（ファイル名）を足す。"""
+    import yaml
+
+    return [{**link, "entity": p.stem} for p in sorted((ROOT / "links").glob("*.yml")) for link in yaml.safe_load(p.read_text(encoding="utf-8"))]
+
+
+def read_uses() -> list[dict]:
+    import yaml
+
+    return [{**yaml.safe_load(p.read_text(encoding="utf-8")), "file": p.stem} for p in sorted((ROOT / "uses").glob("*.yml"))]
 
 
 def prefixed(e: dict) -> bool:
@@ -114,6 +131,53 @@ def value_problems(con, i: dict) -> list[str]:
     return found
 
 
+LINK_KEYS = ("table", "key", "order", "example", "sql")
+
+
+def link_problems(link: dict, entity_names: list[str]) -> list[str]:
+    label = f"{link['entity']}.{link.get('name')}"
+    return [
+        *([f"{label}: links/ のファイル名が entities/ に無い"] if link["entity"] not in entity_names else []),
+        *([f"{label}: title・description・unit に ja と en が無い"] if not texts(link, ("title", "description", "unit")) else []),
+        *(f"{label}: {k} が無い" for k in LINK_KEYS if not link.get(k)),
+        *([f"{label}: table が sql に出てこない"] if str(link.get("table")) not in str(link.get("sql")) else []),
+        *(f"{label}: caveats に ja と en が無い" for c in link.get("caveats") or [] if not (c.get("ja") and c.get("en"))),
+    ]
+
+
+def use_problems(use: dict, entity_names: list[str], links: list[dict]) -> list[str]:
+    known = {link["name"] for link in links if link["entity"] == use.get("entity")}
+    return [
+        *([f"{use['file']}: name がファイル名と違う"] if use.get("name") != use["file"] else []),
+        *([f"{use['file']}: title と description に ja と en が無い"] if not texts(use) else []),
+        *([f"{use['file']}: entity の {use.get('entity')} が entities/ に無い"] if use.get("entity") not in entity_names else []),
+        *([f"{use['file']}: links が無い"] if not use.get("links") else []),
+        *(f"{use['file']}: links の {n} が links/{use.get('entity')}.yml に無い" for n in use.get("links") or [] if n not in known),
+        *(f"{use['file']}: links の {n} が重複している" for n in duplicates(use.get("links") or [])),
+    ]
+
+
+def link_fact_problems(connect, link: dict, key_entity: str | None) -> list[str]:
+    """key の列の実体の印を確かめ、sql を example の ID で実行する。データセットごとに読むバージョンが違うので、項目ごとに接続する。"""
+    label = f"{link['entity']}.{link['name']}"
+    example = str(link["example"]).replace("'", "''")
+    columns = ", ".join(f"count({c})" for c in ("id", link.get("amount")) if c)
+    rows = connect().sql(f"SELECT {columns} FROM (SELECT * FROM ({link['sql']}) WHERE id = '{example}' ORDER BY {link['order']})").fetchone()[0]
+    print(f"{label}: {link['example']} で {rows} 行", file=sys.stderr)
+    return [
+        *([f"{label}: {link['table']} の {link['key']} に entity: {link['entity']} が付いていない"] if key_entity != link["entity"] else []),
+        *([f"{label}: example の {link['example']} で 1 行も返らない"] if not rows else []),
+    ]
+
+
+def key_entity(link: dict) -> str | None:
+    """Queria のカタログで、key の列に付いている実体の名前。"""
+    import queria
+
+    dataset, schema, table = link["table"].split(".")
+    return next((c.get("entity") for c in queria.columns(dataset, table) if c["schema_name"] == schema and c["name"] == link["key"]), None)
+
+
 def snake(term: str) -> str:
     # gif.vocabulary.terms・schemaorg.vocabulary.properties の snake_case_name と同じ規則（height_CMT → height_cmt）
     return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", term).lower()
@@ -157,12 +221,20 @@ def vocabularies(con) -> tuple[set[tuple[str, str]], set[str]]:
 if __name__ == "__main__":
     import queria
 
-    con = queria.connect(token=os.environ.get("QUERIA_TOKEN") or None)
-    indicators = read_indicators()
+    connect = lambda: queria.connect(token=os.environ.get("QUERIA_TOKEN") or None)
+    con = connect()
+    indicators, entities, links, uses = read_indicators(), read_entities(), read_links(), read_uses()
+    entity_names = [e["name"] for e in entities]
     shape = [p for i in indicators for p in indicator_problems(i)]
+    link_shape = [
+        *(p for link in links for p in link_problems(link, entity_names)),
+        *(f"{n}: links の name が重複している" for n in duplicates([f"{link['entity']}.{link.get('name')}" for link in links])),
+        *(p for use in uses for p in use_problems(use, entity_names, links)),
+    ]
     found = [
-        *problems(read_entities(), read("data_elements.csv"), *vocabularies(con)),
+        *problems(entities, read("data_elements.csv"), *vocabularies(con)),
         *(shape or [p for i in indicators for p in value_problems(con, i)]),
+        *(link_shape or [p for link in links for p in link_fact_problems(connect, link, key_entity(link))]),
     ]
     print("\n".join(found) or "ok", file=sys.stderr)
     sys.exit(1 if found else 0)
