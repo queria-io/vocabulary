@@ -106,6 +106,7 @@ def indicator_problems(i: dict) -> list[str]:
         *(f"{i['file']}: area の {a} が大文字 2 文字の国コードでない" for a in areas if not re.fullmatch("[A-Z]{2}", str(a))),
         *(f"{i['file']}: area の {a} が重複している" for a in duplicates([str(a) for a in areas])),
         *(f"{i['file']} {s.get('area')}: note に ja と en が無い" for s in i.get("sources") or [] if not texts(s, ("note",))),
+        *(f"{i['file']} {s.get('area')}: comparable が true か false でない" for s in i.get("sources") or [] if not isinstance(s.get("comparable", True), bool)),
     ]
 
 

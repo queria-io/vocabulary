@@ -26,6 +26,7 @@ sources:
       FROM ons.time_series.observations
       WHERE dataset_id = 'mm23' AND series_id = 'L55O' AND frequency = 'annual'
   - area: EU
+    comparable: false
     note: { ja: "HICP。持ち家の住居費を含まない。2020 年 2 月以降の 27 か国", en: "HICP, without the housing costs of homeowners, the 27 member states since February 2020" }
     sql: |
       SELECT year, value
