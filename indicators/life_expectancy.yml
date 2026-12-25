@@ -1,0 +1,33 @@
+name: life_expectancy
+title: { ja: "平均寿命", en: "Life expectancy at birth" }
+description:
+  ja: "その年の年齢ごとの死亡率が続くとしたときに、0 歳の子どもが平均して生きる年数。男女計"
+  en: "Average number of years a newborn would live if the death rates by age of that year stayed the same, both sexes"
+unit: { ja: "年", en: "years" }
+same_as:
+  worldbank: SP.DYN.LE00.IN
+sources:
+  - area: JP
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.JPN._Z.LFEXP.Y0._T.Y'
+  - area: US
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.USA._Z.LFEXP.Y0._T.Y'
+  - area: GB
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.GBR._Z.LFEXP.Y0._T.Y'
+  - area: EU
+    note: { ja: "2020 年 2 月以降の 27 か国", en: "The 27 member states since February 2020" }
+    sql: |
+      SELECT year, value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'demo_mlexpec' AND series_key = 'A.YR.T.Y_LT1.EU27_2020'

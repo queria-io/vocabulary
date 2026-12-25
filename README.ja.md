@@ -98,7 +98,7 @@ JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
   `data_commons` は Data Commons の StatisticalVariable
 - `sources`: 地域ごとの取り出し方
   - `area`: 国・地域。ISO 3166-1 alpha-2 の大文字のコード。欧州連合は `EU`
-  - `sql`: `year`（年）と `value`（値）を 1 年に 1 行返す SQL。Queria の公開データセットを、その国の統計機関の表から読む
+  - `sql`: `year`（年）と `value`（値）を 1 年に 1 行返す SQL。Queria の公開データセットから、その国の統計機関の表を読む。無いときは OECD などの国際機関の表を読み、`note` に書く
   - `note`: 時点や対象の年齢など、ほかの地域と定義が違うところ
 
 国を並べるときは、`sql` を `UNION ALL` でつなぐ。

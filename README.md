@@ -101,7 +101,7 @@ Each file in `indicators/` holds one indicator:
 - `sources`: how to get it for each area
   - `area`: the country or area, as an upper-case ISO 3166-1 alpha-2 code. The European Union is `EU`
   - `sql`: a query that returns `year` and `value`, one row per year. It reads the national statistics office's tables from
-    public datasets on Queria
+    public datasets on Queria. When there is none, it reads an international organization such as the OECD and says so in `note`
   - `note`: where the definition differs from other areas, such as the reference date or the ages covered
 
 To put countries side by side, join the queries with `UNION ALL`:

@@ -1,0 +1,27 @@
+name: greenhouse_gas_emissions
+title: { ja: "温室効果ガスの排出量", en: "Greenhouse gas emissions" }
+description:
+  ja: "国・地域の中で 1 年間に出た温室効果ガスを、二酸化炭素の量に換算した合計。森林や土地利用による排出と吸収は含まない"
+  en: "Greenhouse gases emitted in the country or area in a year, in CO2 equivalent, excluding land use, land-use change and forestry"
+unit: { ja: "百万トン（CO2 換算）", en: "million tonnes of CO2 equivalent" }
+same_as:
+  worldbank: EN.GHG.ALL.MT.CE.AR5
+sources:
+  - area: JP
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value / 1000 AS value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ENV.EPI:DSD_AIR_GHG@DF_AIR_GHG' AND series_key = 'JPN.A.GHG._T.T_CO2E'
+  - area: GB
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value / 1000 AS value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ENV.EPI:DSD_AIR_GHG@DF_AIR_GHG' AND series_key = 'GBR.A.GHG._T.T_CO2E'
+  - area: EU
+    note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
+    sql: |
+      SELECT year, value / 1000 AS value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ENV.EPI:DSD_AIR_GHG@DF_AIR_GHG' AND series_key = 'EU27_2020.A.GHG._T.T_CO2E'
