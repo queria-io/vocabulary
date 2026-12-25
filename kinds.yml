@@ -32,3 +32,31 @@
   description:
     ja: "郵便の配達のための区域"
     en: "An area drawn for mail delivery"
+
+- name: place
+  title: { ja: "施設・駅", en: "Place" }
+  description:
+    ja: "学校・病院・駅など、決まった場所にある施設"
+    en: "A facility at a fixed location, such as a school, a hospital or a station"
+  schema_org: Place
+
+- name: product
+  title: { ja: "産物・製品", en: "Product" }
+  description:
+    ja: "農産物など、作って売るものの品目"
+    en: "A kind of goods grown or made for sale, such as a crop"
+  schema_org: Product
+
+- name: legislation
+  title: { ja: "法令", en: "Legislation" }
+  description:
+    ja: "法律・政令・省令など、国や自治体が定めた決まり"
+    en: "An act, an order or another rule set by a government"
+  schema_org: Legislation
+
+- name: project
+  title: { ja: "事業", en: "Project" }
+  description:
+    ja: "国や自治体が予算を付けて行う事業"
+    en: "A project that a government carries out with its own budget"
+  schema_org: Project

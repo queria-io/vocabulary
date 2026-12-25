@@ -41,12 +41,12 @@ Each entity in `entities/<country>.yml` has:
 
 - `name`: the name a column uses to say it holds this entity. It starts with the country code (ISO 3166-1 alpha-2, in lower case) and a dot, as in `jp.city` and `us.cik`. Only `country` in `world.yml`, which belongs to no country, has no country code
 - `former_names` (optional): earlier names. `jp.city` used to be `city`. Some columns may still use an earlier name, so treat it as the current one when you read them. Do not use it on new columns
-- `kind`: the kind that all countries share, one `name` in `kinds.yml` (`country`, `area`, `organization`, `grid` or `postal_code`)
+- `kind`: the kind that all countries share, one `name` in `kinds.yml` (`country`, `area`, `organization`, `place`, `product`, `legislation`, `project`, `grid` or `postal_code`)
 - `level`: the rank of an area by size. The country is 0, the areas directly under it are 1, those under them are 2, and so on. Two ways of dividing the same area can have the same level (`jp.town` and `jp.small_area`). The same level in two countries does not mean a similar size or population
 - `title`, `description`: in Japanese (`ja`) and English (`en`)
 - `aliases`: other names for the entity, used to find it by search
 - `url`: where the code system is defined
-- `forms`: the shapes of its codes. A form has a `title` and either `digits` or, for codes made of letters, `letters`. `starts_with` says that its first digits are a
+- `forms`: the shapes of its codes. A form has a `title` and one of `digits`, `letters` (for codes made of letters) or `pattern` (a regular expression that matches the whole value, for codes that mix letters and digits or vary in length). `starts_with` says that its first digits are a
   code of that many digits (the 6-digit `jp.city` code starts with the 5-digit one), so columns in different forms join on those digits
 - `relations` (optional): how the entity relates to another one. A relation has `property`, the name of a relation in `relations.yml`, and
   `entity`, the entity it points to. It says only that the two are related. Join them with a table that holds both codes for
@@ -76,6 +76,9 @@ graph LR
   jp.legal_entity -->|location| jp.city
   jp.town -->|containedInPlace| jp.city
   jp.small_area -->|containedInPlace| jp.city
+  jp.school -->|containedInPlace| jp.city
+  jp.station -->|containedInPlace| jp.city
+  jp.medical_institution -->|containedInPlace| jp.city
   jp.city -->|containedInPlace| jp.prefecture
 ```
 
@@ -111,7 +114,7 @@ Each relation in `relations.yml` has:
 - `same_as`: terms with the same meaning: `schema_org`, `dcterms`, `org`, and the Wikidata property (`wikidata`, or `wikidata_inverse` for the other direction)
 - `reason` (optional): why the name is not from schema.org. Required when no standard has the term
 - `sources`: how to get the relation. When two sources cover the same kinds of ends, the first one is authoritative, and later ones fill in what it lacks
-  - `subject`, `objects`: the two ends, as the `name` of an entity in `entities/`. Facilities, stations and other things without an entity yet are written as `wikidata`, and their ID is the Wikidata item ID (`Q` and a number)
+  - `subject`, `objects`: the two ends, as the `name` of an entity in `entities/`. Facilities, stations and other things whose `jp.school`, `jp.station` or `jp.medical_institution` ID is not known are written as `wikidata`, and their ID is the Wikidata item ID (`Q` and a number)
   - `dataset`: the Queria dataset that holds the original data
   - `license`: the terms of the original data, as one of the license IDs of `dataset`
   - `source`, `note`: same as in the `sources` of an indicator

@@ -158,3 +158,93 @@
   relations:
     # 登記上の本店の所在地。事業所や店舗の場所ではない
     - { property: location, entity: jp.city }
+
+- name: jp.school
+  kind: place
+  title: { ja: "学校", en: "School" }
+  description:
+    ja: "文部科学省の学校コード（13 桁）で学校を識別する列。幼稚園から大学、専修学校・各種学校まで。学校種・都道府県・設置区分が変わると新しいコードになる。文部科学省の一覧に移行後のコードがある"
+    en: "Identifies a school by its 13-character school code from the Ministry of Education, from kindergartens to universities and vocational schools. A school gets a new code when its type, prefecture or establisher changes, and the ministry's list gives the code that follows"
+  aliases: ["学校コード", "school code", "小学校", "中学校", "高校", "大学"]
+  url: https://www.mext.go.jp/b_menu/toukei/mext_01087.html
+  forms:
+    - pattern: "[A-H][12][0-9]{11}"
+      title:
+        ja: "学校コード。学校種（英字と数字）、都道府県番号 2 桁、設置区分 1 桁、学校番号 7 桁、検査数字。東京大学は `F113110102700`"
+        en: "School code: the school type (a letter and a digit), a 2-digit prefecture number, a 1-digit establisher, a 7-digit school number and a check digit. The University of Tokyo is F113110102700"
+  relations:
+    - { property: containedInPlace, entity: jp.city }
+
+- name: jp.station
+  kind: place
+  title: { ja: "駅", en: "Railway station" }
+  description:
+    ja: "国土数値情報（鉄道 N02）のグループコード（6 桁）で駅を識別する列。300 m 以内にある同じ名前の駅を 1 つの駅とするので、離れた乗り場は別の駅になることがある（東京駅は 2 つ）。路線ごとに分かれる駅コード（N02_005c）の列には付けない。名前の違う乗換駅は別の駅になる"
+    en: "Identifies a railway station by the 6-digit group code in the National Land Numerical Information railway data (N02). Stations with the same name within 300 m count as one, so platforms farther apart can be separate stations (Tokyo has two). Do not put it on the station code (N02_005c), which is separate for each line. Interchange stations with different names are separate stations"
+  aliases: ["駅グループコード", "鉄道駅", "railway station", "train station"]
+  url: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html
+  forms:
+    - digits: 6
+      title:
+        ja: "グループコード（N02_005g）。グループの重心に最も近い駅の駅コード"
+        en: "Group code (N02_005g): the station code of the station nearest to the centre of the group"
+  relations:
+    - { property: containedInPlace, entity: jp.city }
+
+- name: jp.medical_institution
+  kind: place
+  title: { ja: "医療機関", en: "Medical institution" }
+  description:
+    ja: "医療機関コード（10 桁）で、健康保険が使える病院・診療所・歯科診療所・薬局を識別する列。医科と歯科の両方の指定を受けた病院は、コードを 2 つ持つ。医療情報ネットの施設の番号と、7 桁の医療機関番号の列には付けない"
+    en: "Identifies a hospital, clinic, dental clinic or pharmacy covered by health insurance by its 10-digit medical institution code. A hospital designated for both medical and dental care has two codes. Do not put it on the facility numbers of the Medical Information Net or on 7-digit institution numbers"
+  aliases: ["医療機関コード", "保険医療機関", "病院", "診療所", "薬局", "hospital", "clinic", "pharmacy"]
+  url: https://kouseikyoku.mhlw.go.jp/kantoshinetsu/chousa/shitei.html
+  forms:
+    - digits: 10
+      title:
+        ja: "医療機関コード。都道府県コード 2 桁、点数表 1 桁（1 が医科、3 が歯科、4 が調剤）、医療機関番号 7 桁"
+        en: "Medical institution code: the 2-digit prefecture code, 1 digit for the fee schedule (1 medical, 3 dental, 4 pharmacy) and the 7-digit institution number"
+  relations:
+    - { property: containedInPlace, entity: jp.city }
+
+- name: jp.law
+  kind: legislation
+  title: { ja: "法令", en: "Law" }
+  description:
+    ja: "e-Gov 法令検索の法令 ID（15 文字）で、憲法・法律・政令・府省令・規則を識別する列。改正しても変わらない。告示・通達・条例には付かない。改正ごとの法令履歴 ID の列には付けない"
+    en: "Identifies the constitution, an act, a cabinet order, a ministerial ordinance or a rule by its 15-character law ID in e-Gov Law Search. The ID stays the same when the law is amended. Public notices, circulars and local ordinances have none. Do not put it on revision IDs, which differ for each amendment"
+  aliases: ["法令ID", "法律", "政令", "省令", "law ID", "legislation", "act"]
+  url: https://laws.e-gov.go.jp/
+  forms:
+    - pattern: "[1-5][0-9]{2}[0-9A-Z]{12}"
+      title:
+        ja: "法令 ID。元号 1 桁（1 が明治、5 が令和）と年 2 桁に、法令の種別と番号を表す 12 文字が続く。地方自治法は `322AC0000000067`"
+        en: "Law ID: 1 digit for the era (1 Meiji to 5 Reiwa), the 2-digit year and 12 characters for the type and number of the law. The Local Autonomy Act is 322AC0000000067"
+
+- name: jp.budget_project
+  kind: project
+  title: { ja: "国の事業", en: "National budget project" }
+  description:
+    ja: "行政事業レビューの予算事業 ID で、国の府省庁の事業を識別する列。多くの事業は年度をまたいで同じ ID。事業名は年度によって変わることがある。RS システムより前の事業番号の列には付けない"
+    en: "Identifies a project of a national ministry or agency by its budget project ID in the Administrative Project Review. Most projects keep the ID from year to year, while the name can change. Do not put it on the project numbers used before the RS system"
+  aliases: ["予算事業ID", "予算事業", "行政事業レビュー", "budget project"]
+  url: https://rssystem.go.jp/
+  forms:
+    - pattern: "[1-9][0-9]{0,4}"
+      title:
+        ja: "予算事業 ID。1〜5 桁の数字で、左を 0 で埋めない"
+        en: "Budget project ID: 1 to 5 digits without leading zeros"
+
+- name: jp.crop
+  kind: product
+  title: { ja: "農作物", en: "Crop" }
+  description:
+    ja: "農作物語彙体系（CVO）の ID で農作物を識別する列。品目だけでなく、作型や利用する部位で分けたものにも ID がある。統計の品目とは、名前で対応させて使う"
+    en: "Identifies a crop by its ID in the Crop Vocabulary (CVO) of Japan. It has IDs for items split by growing method or the part used as well as for whole crops. Match items in statistics to it by name"
+  aliases: ["農作物語彙体系", "農産物", "野菜", "果物", "CVO", "vegetable", "fruit"]
+  url: https://cavoc.org/cvo/
+  forms:
+    - pattern: "C[0-9]{1,4}"
+      title:
+        ja: "CVO の ID。`C` と 1〜4 桁の数字。キャベツは `C85`"
+        en: "CVO ID: C and 1 to 4 digits. Cabbage is C85"
