@@ -16,12 +16,15 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 - gif_term は gif.vocabulary.terms の同じ class にある語であること
 - schema_org は schemaorg.vocabulary.properties にある語であること
 - 語彙の語がある行の name は、GIF か schema.org の語を snake_case にしたものであること
+- indicators/<name>.yml には日本語と英語の title・description・unit と、地域ごとに 1 つの取り出し方（sources）があること
+- 取り出し方の sql は 1 年に 1 行を返し、世界銀行の値との差が、直近の重なる 5 年の中央値で 5% 以内であること
 - データ項目の name と aliases はそれぞれ重複せず、互いに重ならないこと
 """
 
 import csv
 import os
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -41,12 +44,18 @@ def read_entities() -> list[dict]:
     return [{**e, "country": p.stem} for p in files for e in yaml.safe_load(p.read_text(encoding="utf-8"))]
 
 
+def read_indicators() -> list[dict]:
+    import yaml
+
+    return [{**yaml.safe_load(p.read_text(encoding="utf-8")), "file": p.stem} for p in sorted((ROOT / "indicators").glob("*.yml"))]
+
+
 def prefixed(e: dict) -> bool:
     return e["name"].startswith(f"{e['country']}.") if e["country"] != "jp" else "." not in e["name"]
 
 
-def texts(e: dict) -> bool:
-    return all(isinstance(e.get(k), dict) and e[k].get("ja") and e[k].get("en") for k in ("title", "description"))
+def texts(e: dict, keys: tuple[str, ...] = ("title", "description")) -> bool:
+    return all(isinstance(e.get(k), dict) and e[k].get("ja") and e[k].get("en") for k in keys)
 
 
 def form_problems(e: dict) -> list[str]:
@@ -68,6 +77,38 @@ def relation_problems(e: dict, entity_names: list[str], schemaorg: set[str]) -> 
         *(f"{e['name']}: relations の {r.get('entity')} が entities/ に無いか、自分を指している" for r in relations if r.get("entity") not in entity_names or r["entity"] == e["name"]),
         *(f"{e['name']}: relations の {p} が重複している" for p in duplicates([f"{r.get('property')} {r.get('entity')}" for r in relations])),
     ]
+
+
+def indicator_problems(i: dict) -> list[str]:
+    areas = [s.get("area") for s in i.get("sources") or []]
+    return [
+        *([f"{i['file']}: name がファイル名と違う"] if i.get("name") != i["file"] else []),
+        *([f"{i['file']}: title・description・unit に ja と en が無い"] if not texts(i, ("title", "description", "unit")) else []),
+        *([f"{i['file']}: sources が無い"] if not areas else []),
+        *(f"{i['file']}: area の {a} が大文字 2 文字の国コードでない" for a in areas if not re.fullmatch("[A-Z]{2}", str(a))),
+        *(f"{i['file']}: area の {a} が重複している" for a in duplicates([str(a) for a in areas])),
+        *(f"{i['file']} {s.get('area')}: note に ja と en が無い" for s in i.get("sources") or [] if not texts(s, ("note",))),
+    ]
+
+
+def value_problems(con, i: dict) -> list[str]:
+    """sql を実行し、世界銀行の値と比べる。世界銀行に値が無い地域は比べない。"""
+    indicator_id = (i.get("same_as") or {}).get("worldbank", "").replace("'", "''")
+    reference = con.sql(
+        f"""SELECT c.iso2_code, o.year, o.value
+        FROM worldbank.wdi.observations o JOIN worldbank.ppp.countries c USING (country_code)
+        WHERE o.indicator_id = '{indicator_id}' AND o.value <> 0"""
+    ).fetchall()
+    found = []
+    for s in i["sources"]:
+        rows = con.sql(f"SELECT year, value FROM ({s['sql']}) WHERE value IS NOT NULL").fetchall()
+        values, expected = dict(rows), {y: v for area, y, v in reference if area == s["area"]}
+        years = sorted(values.keys() & expected.keys())[-5:]
+        gap = statistics.median(abs(values[y] / expected[y] - 1) for y in years) if years else None
+        print(f"{i['name']} {s['area']}: {len(rows)} 年分、世界銀行との差 {'比べる値なし' if gap is None else f'{gap:.1%}'}", file=sys.stderr)
+        found += [f"{i['name']} {s['area']}: 値が無いか、1 年に 2 行以上ある"] if not rows or len(values) != len(rows) else []
+        found += [f"{i['name']} {s['area']}: 世界銀行の値と {gap:.1%} 違う"] if gap is not None and gap > 0.05 else []
+    return found
 
 
 def snake(term: str) -> str:
@@ -104,18 +145,21 @@ def problems(entities: list[dict], elements: list[dict], gif: set[tuple[str, str
     ]
 
 
-def vocabularies() -> tuple[set[tuple[str, str]], set[str]]:
-    import queria
-
-    con = queria.connect(token=os.environ.get("QUERIA_TOKEN") or None)
+def vocabularies(con) -> tuple[set[tuple[str, str]], set[str]]:
     gif = {tuple(r) for r in con.sql("SELECT class_name, term_en FROM gif.vocabulary.terms").fetchall()}
     schemaorg = {r[0] for r in con.sql("SELECT name FROM schemaorg.vocabulary.properties").fetchall()}
     return gif, schemaorg
 
 
 if __name__ == "__main__":
+    import queria
+
+    con = queria.connect(token=os.environ.get("QUERIA_TOKEN") or None)
+    indicators = read_indicators()
+    shape = [p for i in indicators for p in indicator_problems(i)]
     found = [
-        *problems(read_entities(), read("data_elements.csv"), *vocabularies()),
+        *problems(read_entities(), read("data_elements.csv"), *vocabularies(con)),
+        *(shape or [p for i in indicators for p in value_problems(con, i)]),
     ]
     print("\n".join(found) or "ok", file=sys.stderr)
     sys.exit(1 if found else 0)

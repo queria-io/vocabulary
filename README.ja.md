@@ -13,6 +13,7 @@ Queria がここを読む。国・自治体・企業の誰でも PR で提案で
   識別する実体が同じ列どうしは、コードの形（桁数）が違っても結合できる。実体は結合のキーになるコードの列に付け、名前の列には付けない
 - `data_elements.csv`: データ項目の語彙。列が「何を表すか」と、その標準の名前。
   ISO/IEC 11179 のデータ項目（data element）にあたる
+- `indicators/<指標>.yml`: 指標の語彙。人口や失業率など、国ごとに表も単位も違う統計を、同じ指標として取り出す方法
 
 例えば `prefecture_code`（都道府県コード）の実体は `prefecture`。`prefecture`（都道府県名）は名前の列なので実体を持たない。
 
@@ -77,6 +78,38 @@ graph LR
 
 読む側は、日本を先に、ほかの国を国コードの順に並べる。
 
+## 指標
+
+`indicators/<指標>.yml` は 1 ファイルに 1 指標を書く。
+
+- `name`: 指標の名前。ファイル名と同じ
+- `title`・`description`・`unit`: 日本語（`ja`）と英語（`en`）。`unit` は取り出した後の単位
+- `same_as`（任意）: 同じ指標を指す、ほかの一覧の ID。`worldbank` は World Development Indicators、
+  `data_commons` は Data Commons の StatisticalVariable
+- `sources`: 地域ごとの取り出し方
+  - `area`: 国・地域。ISO 3166-1 alpha-2 の大文字のコード。欧州連合は `EU`
+  - `sql`: `year`（年）と `value`（値）を 1 年に 1 行返す SQL。Queria の公開データセットを、その国の統計機関の表から読む
+  - `note`: 時点や対象の年齢など、ほかの地域と定義が違うところ
+
+国を並べるときは、`sql` を `UNION ALL` でつなぐ。
+
+```sql
+SELECT 'US' AS area, year, value FROM (
+  SELECT year(period_start) AS year, value
+  FROM bls.time_series.observations
+  WHERE series_id = 'LNU04000000' AND frequency = 'annual'
+)
+UNION ALL
+SELECT 'EU', year, value FROM (
+  SELECT year, value
+  FROM eurostat.statistics.observations
+  WHERE dataset_code = 'une_rt_a' AND series_key = 'A.Y15-74.PC_ACT.T.EU27_2020'
+)
+```
+
+書くのは取り出し方だけで、値は写さない。対応は人が確かめてここに書く。
+配布元が公表している分類やコードの一覧は、ここに写さず、配布元のデータセットの表を使う。
+
 ## 名前の基準
 
 - 一般のデータ（地図・施設・海外由来など）: schema.org の語を snake_case にする
@@ -119,7 +152,7 @@ uv run scripts/check.py
 ```
 
 実体名の重複と国ごとのファイルの名前の付け方、実体に title・description・`url`・形があること、つながりの語が schema.org にあり相手の実体が `entities/` にあること、データ項目の `entity` が `entities/` にあること、GIF・schema.org の語が実在すること、
-`name` がそれらの snake_case であること、`aliases` が重複しないことを確かめる。PR ごとに CI が回す。
+`name` がそれらの snake_case であること、`aliases` が重複しないこと、指標の `sql` が 1 年に 1 行を返し、世界銀行の値から 5% を超えて離れないことを確かめる。PR ごとに CI が回す。
 
 ## ライセンス
 

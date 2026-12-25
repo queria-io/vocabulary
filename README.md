@@ -13,6 +13,8 @@ other tools can too. Anyone can propose a change by pull request.
   when their code formats (number of digits) differ. An entity goes on a code column that is a join key, not on a name column
 - `data_elements.csv`: what a column represents, and its standard name. These are data elements
   in the sense of ISO/IEC 11179
+- `indicators/<indicator>.yml`: how to get the same statistic, such as population or unemployment, from each country's own
+  tables, which differ in layout and unit
 
 For example, the entity of `prefecture_code` is `prefecture`. `prefecture` (the name) is a name column and has no entity.
 
@@ -78,6 +80,39 @@ to `city`, because a grid square can cross municipal borders.
 
 Readers take Japan first, then the other countries in the order of their codes.
 
+## Indicators
+
+Each file in `indicators/` holds one indicator:
+
+- `name`: the name of the indicator, same as the file name
+- `title`, `description`, `unit`: in Japanese (`ja`) and English (`en`). `unit` is the unit of the values the SQL returns
+- `same_as` (optional): the ID of the same indicator in other lists. `worldbank` is World Development Indicators and
+  `data_commons` is a Data Commons StatisticalVariable
+- `sources`: how to get it for each area
+  - `area`: the country or area, as an upper-case ISO 3166-1 alpha-2 code. The European Union is `EU`
+  - `sql`: a query that returns `year` and `value`, one row per year. It reads the national statistics office's tables from
+    public datasets on Queria
+  - `note`: where the definition differs from other areas, such as the reference date or the ages covered
+
+To put countries side by side, join the queries with `UNION ALL`:
+
+```sql
+SELECT 'US' AS area, year, value FROM (
+  SELECT year(period_start) AS year, value
+  FROM bls.time_series.observations
+  WHERE series_id = 'LNU04000000' AND frequency = 'annual'
+)
+UNION ALL
+SELECT 'EU', year, value FROM (
+  SELECT year, value
+  FROM eurostat.statistics.observations
+  WHERE dataset_code = 'une_rt_a' AND series_key = 'A.Y15-74.PC_ACT.T.EU27_2020'
+)
+```
+
+The files hold queries, not values. The mapping itself is written by hand here. Classifications
+and code lists that a publisher does provide stay in that publisher's dataset and are not copied here.
+
 ## Naming
 
 - General data (maps, places, data from outside Japan): schema.org terms in snake_case
@@ -121,7 +156,7 @@ uv run scripts/check.py
 
 Checks that entity names are unique and follow their country's file, that each entity has its titles, descriptions, `url` and
 forms, that each relation uses a schema.org property and points to an existing entity, that every `entity` in `data_elements.csv` exists in `entities/`, that
-the GIF and schema.org terms exist, that `name` is their snake_case form, and that `aliases` do not collide. CI runs it on every pull request.
+the GIF and schema.org terms exist, that `name` is their snake_case form, that `aliases` do not collide, and that the SQL of each indicator returns one row per year and stays within 5% of the World Bank value. CI runs it on every pull request.
 
 ## License
 
