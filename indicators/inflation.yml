@@ -9,18 +9,27 @@ same_as:
 sources:
   - area: JP
     note: { ja: "総合指数。持ち家の家賃相当額を含む", en: "All items, including imputed rent of homeowners" }
+    source:
+      title: { ja: "総務省統計局「消費者物価指数」", en: "Statistics Bureau of Japan, Consumer Price Index" }
+      url: https://www.stat.go.jp/data/cpi/
     sql: |
       SELECT year, value
       FROM e_stat.cpi.price_indexes_by_item
       WHERE item_code = '0001' AND area_code = '00000' AND tab = '2' AND time = year || '000000'
   - area: US
     note: { ja: "都市部の全消費者（CPI-U）。持ち家の家賃相当額を含む", en: "All urban consumers (CPI-U), including imputed rent of homeowners" }
+    source:
+      title: { ja: "米国労働統計局「消費者物価指数」", en: "U.S. Bureau of Labor Statistics, Consumer Price Index" }
+      url: https://data.bls.gov/timeseries/CUUR0000SA0
     sql: |
       SELECT year(period_start) AS year, (value / lag(value) OVER (ORDER BY period_start) - 1) * 100 AS value
       FROM bls.time_series.observations
       WHERE series_id = 'CUUR0000SA0' AND frequency = 'annual'
   - area: GB
     note: { ja: "CPIH。持ち家の住居費を含む。含まない CPI は series_id が D7G7", en: "CPIH, including the housing costs of homeowners. CPI, which leaves them out, is series_id D7G7" }
+    source:
+      title: { ja: "英国国家統計局「消費者物価」", en: "Office for National Statistics, Consumer price inflation" }
+      url: https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/consumerpriceindices
     sql: |
       SELECT year(period_start) AS year, value
       FROM ons.time_series.observations
@@ -28,6 +37,9 @@ sources:
   - area: EU
     comparable: false
     note: { ja: "HICP。持ち家の住居費を含まない。2020 年 2 月以降の 27 か国", en: "HICP, without the housing costs of homeowners, the 27 member states since February 2020" }
+    source:
+      title: { ja: "Eurostat「消費者物価指数（HICP）」", en: "Eurostat, Harmonised index of consumer prices" }
+      url: https://ec.europa.eu/eurostat/databrowser/product/view/prc_hicp_ainr
     sql: |
       SELECT year, value
       FROM eurostat.statistics.observations

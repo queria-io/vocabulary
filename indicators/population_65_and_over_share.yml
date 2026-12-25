@@ -9,24 +9,36 @@ same_as:
 sources:
   - area: JP
     note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「地域の人口統計」", en: "OECD, Regional demography statistics" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEMO&df[ag]=OECD.CFE.EDS
     sql: |
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.JPN._Z.POP.Y_GE65._T.PT_POP'
   - area: US
     note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「地域の人口統計」", en: "OECD, Regional demography statistics" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEMO&df[ag]=OECD.CFE.EDS
     sql: |
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.USA._Z.POP.Y_GE65._T.PT_POP'
   - area: GB
     note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「地域の人口統計」", en: "OECD, Regional demography statistics" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEMO&df[ag]=OECD.CFE.EDS
     sql: |
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.GBR._Z.POP.Y_GE65._T.PT_POP'
   - area: EU
     note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
+    source:
+      title: { ja: "OECD「地域の人口統計」", en: "OECD, Regional demography statistics" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEMO&df[ag]=OECD.CFE.EDS
     sql: |
       SELECT year, value
       FROM oecd.timeseries.observations

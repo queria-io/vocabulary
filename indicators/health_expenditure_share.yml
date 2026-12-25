@@ -9,24 +9,36 @@ same_as:
 sources:
   - area: JP
     note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「保健医療支出と財源」", en: "OECD, Health expenditure and financing" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SHA%40DF_SHA&df[ag]=OECD.ELS.HD
     sql: |
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA' AND series_key = 'JPN.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
   - area: US
     note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「保健医療支出と財源」", en: "OECD, Health expenditure and financing" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SHA%40DF_SHA&df[ag]=OECD.ELS.HD
     sql: |
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA' AND series_key = 'USA.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
   - area: GB
     note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「保健医療支出と財源」", en: "OECD, Health expenditure and financing" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SHA%40DF_SHA&df[ag]=OECD.ELS.HD
     sql: |
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA' AND series_key = 'GBR.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
   - area: EU
     note: { ja: "2020 年 2 月以降の 27 か国", en: "The 27 member states since February 2020" }
+    source:
+      title: { ja: "Eurostat「財源別の保健医療支出」", en: "Eurostat, Health care expenditure by financing scheme" }
+      url: https://ec.europa.eu/eurostat/databrowser/product/view/hlth_sha11_hf
     sql: |
       SELECT year, value
       FROM eurostat.statistics.observations

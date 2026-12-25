@@ -9,6 +9,9 @@ same_as:
 sources:
   - area: JP
     note: { ja: "円。10 月 1 日の人口で割って計算", en: "In yen, calculated with the population on 1 October" }
+    source:
+      title: { ja: "内閣府「国民経済計算」、総務省統計局「人口推計」", en: "Cabinet Office of Japan, National Accounts, and Statistics Bureau of Japan, Population Estimates" }
+      url: https://www.esri.cao.go.jp/jp/sna/menu.html
     sql: |
       SELECT g.year, g.value * 1e9 / (p.population * 1000) AS value
       FROM cao.national_accounts.gdp_expenditure_quarterly g
@@ -17,18 +20,27 @@ sources:
         AND p.area_code = '00000' AND p.sex_code = '000' AND p.population_type = '総人口'
   - area: US
     note: { ja: "ドル", en: "In US dollars" }
+    source:
+      title: { ja: "米国経済分析局「国民所得・生産勘定」", en: "U.S. Bureau of Economic Analysis, National Income and Product Accounts" }
+      url: https://www.bea.gov/itable/national-gdp-and-personal-income
     sql: |
       SELECT year(period_start) AS year, value
       FROM bea.national.nipa_observations
       WHERE series_code = 'A939RC' AND frequency = 'annual'
   - area: GB
     note: { ja: "ポンド", en: "In pounds sterling" }
+    source:
+      title: { ja: "英国国家統計局「四半期国民経済計算」", en: "Office for National Statistics, GDP quarterly national accounts" }
+      url: https://www.ons.gov.uk/economy/grossdomesticproductgdp/datasets/quarterlynationalaccounts
     sql: |
       SELECT year(period_start) AS year, value
       FROM ons.time_series.observations
       WHERE dataset_id = 'qna' AND series_id = 'IHXT' AND frequency = 'annual'
   - area: EU
     note: { ja: "ユーロ。2020 年 2 月以降の 27 か国", en: "In euros, the 27 member states since February 2020" }
+    source:
+      title: { ja: "Eurostat「1 人あたりの国内総生産」", en: "Eurostat, GDP and main components per capita" }
+      url: https://ec.europa.eu/eurostat/databrowser/product/view/nama_10_pc
     sql: |
       SELECT year, value
       FROM eurostat.statistics.observations

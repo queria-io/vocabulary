@@ -10,24 +10,36 @@ same_as:
 sources:
   - area: JP
     note: { ja: "10 月 1 日。千人単位で公表", en: "1 October, published in thousands" }
+    source:
+      title: { ja: "総務省統計局「人口推計」", en: "Statistics Bureau of Japan, Population Estimates" }
+      url: https://www.stat.go.jp/data/jinsui/
     sql: |
       SELECT year, population * 1000 AS value
       FROM e_stat.population_estimates.population_by_prefecture_annual
       WHERE area_code = '00000' AND sex_code = '000' AND population_type = '総人口'
   - area: US
     note: { ja: "年の平均。千人単位で公表", en: "Average over the year, published in thousands" }
+    source:
+      title: { ja: "米国経済分析局「国民所得・生産勘定」", en: "U.S. Bureau of Economic Analysis, National Income and Product Accounts" }
+      url: https://www.bea.gov/itable/national-gdp-and-personal-income
     sql: |
       SELECT year(period_start) AS year, value * 1000 AS value
       FROM bea.national.nipa_observations
       WHERE series_code = 'B230RC' AND frequency = 'annual'
   - area: GB
     note: { ja: "6 月 30 日", en: "30 June" }
+    source:
+      title: { ja: "英国国家統計局「推計人口」", en: "Office for National Statistics, Population estimates" }
+      url: https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatestimeseriesdataset
     sql: |
       SELECT year(period_start) AS year, value
       FROM ons.time_series.observations
       WHERE dataset_id = 'pop' AND series_id = 'UKPOP' AND frequency = 'annual'
   - area: EU
     note: { ja: "1 月 1 日。2020 年 2 月以降の 27 か国", en: "1 January, the 27 member states since February 2020" }
+    source:
+      title: { ja: "Eurostat「1 月 1 日の人口」", en: "Eurostat, Population on 1 January" }
+      url: https://ec.europa.eu/eurostat/databrowser/product/view/demo_pjan
     sql: |
       SELECT year, value
       FROM eurostat.statistics.observations

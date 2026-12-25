@@ -9,6 +9,9 @@ same_as:
 sources:
   - area: JP
     note: { ja: "15 歳以上。月ごとの原数値の平均", en: "Ages 15 and over, average of the monthly unadjusted rates" }
+    source:
+      title: { ja: "総務省統計局「労働力調査」", en: "Statistics Bureau of Japan, Labour Force Survey" }
+      url: https://www.stat.go.jp/data/roudou/
     sql: |
       SELECT year, avg(value) AS value
       FROM e_stat.labor.employment_indicators_by_age
@@ -17,12 +20,18 @@ sources:
       HAVING count(*) = 12
   - area: US
     note: { ja: "16 歳以上", en: "Ages 16 and over" }
+    source:
+      title: { ja: "米国労働統計局「現在人口調査（CPS）」", en: "U.S. Bureau of Labor Statistics, Current Population Survey" }
+      url: https://data.bls.gov/timeseries/LNU02300000
     sql: |
       SELECT year(period_start) AS year, value
       FROM bls.time_series.observations
       WHERE series_id = 'LNU02300000' AND frequency = 'annual'
   - area: GB
     note: { ja: "16 歳以上。季節調整値", en: "Ages 16 and over, seasonally adjusted" }
+    source:
+      title: { ja: "英国国家統計局「労働市場統計」", en: "Office for National Statistics, Labour market statistics" }
+      url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/datasets/labourmarketstatistics
     sql: |
       SELECT year(period_start) AS year, value
       FROM ons.time_series.observations
