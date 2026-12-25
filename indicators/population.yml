@@ -98,3 +98,31 @@ sources:
       SELECT year, value
       FROM eurostat.statistics.observations
       WHERE dataset_code = 'demo_pjan' AND series_key = 'A.NR.TOTAL.T.EU27_2020'
+entities:
+  - entity: city
+    source:
+      title: { ja: "総務省統計局「令和7年国勢調査」", en: "Statistics Bureau of Japan, 2025 Population Census" }
+      url: https://www.stat.go.jp/data/kokusei/2025/
+    note: { ja: "10 月 1 日。5 年ごと。2020 年の値は 2025 年の区域に組み替えたもの", en: "1 October, every five years. The 2020 values are for the 2025 boundaries" }
+    reason:
+      ja: "実際に住んでいる人の数で、市区町村の合計が都道府県と国の値に一致する"
+      en: "Counts the people who actually live there, and municipalities add up to the prefecture and national figures"
+    sql: |
+      SELECT area_code AS id, DATE '2025-10-01' AS date, population AS value
+      FROM e_stat.census.population_and_households_by_city_2025
+      WHERE area_level IN ('city', 'town_village', 'ward')
+      UNION ALL
+      SELECT area_code, DATE '2020-10-01', population_2020
+      FROM e_stat.census.population_and_households_by_city_2025
+      WHERE area_level IN ('city', 'town_village', 'ward')
+    others:
+      - source:
+          title: { ja: "総務省「住民基本台帳に基づく人口、人口動態及び世帯数」", en: "Ministry of Internal Affairs and Communications, Population based on the Basic Resident Register" }
+          url: https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html
+        difference:
+          ja: "住民票のある人の数。住民票を移さずに引っ越した人は元の市区町村に数える。毎年 1 月 1 日の値がある"
+          en: "Counts registered residents, so people who moved without updating their registration are counted at their old address. Published every year as of 1 January"
+        sql: |
+          SELECT area_code AS id, reference_date AS date, population_total AS value
+          FROM e_stat.resident_registry.population_by_city_annual
+          WHERE resident_kind = 'total' AND area_level = 'municipality'

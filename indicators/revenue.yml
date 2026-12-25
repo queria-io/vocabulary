@@ -1,0 +1,42 @@
+name: revenue
+title: { ja: "売上高", en: "Revenue" }
+description:
+  ja: "会社が 1 決算期に商品やサービスの提供で得た収入。営業収益や売上収益、銀行などの経常収益を含む"
+  en: "Income a company earned from its goods and services in a fiscal period, including operating revenue and, for banks, ordinary income"
+unit: { ja: "円", en: "yen" }
+entities:
+  - entity: legal_entity
+    source:
+      title: { ja: "金融庁「EDINET」有価証券報告書", en: "Financial Services Agency of Japan, EDINET annual securities reports" }
+      url: https://disclosure2.edinet-fsa.go.jp/
+    note: { ja: "連結の値。連結財務諸表が無い会社は単体の値。訂正があれば最後に提出された値", en: "Consolidated, or non-consolidated when the company has no consolidated statements. The last filed value when it was amended" }
+    reason:
+      ja: "子会社を含めた会社全体の規模を表し、会社が訂正した後の値で比べられる"
+      en: "Shows the size of the whole company including subsidiaries, after the company's own corrections"
+    sql: |
+      SELECT legal_entity_number AS id, period_end AS date, revenue AS value
+      FROM edinet.filings.company_financials
+      WHERE legal_entity_number IS NOT NULL
+    others:
+      - source:
+          title: { ja: "経済産業省「gBizINFO」財務情報", en: "Ministry of Economy, Trade and Industry, gBizINFO financial information" }
+          url: https://info.gbiz.go.jp/
+        difference:
+          ja: "子会社を含まない単体の値"
+          en: "Non-consolidated, excluding subsidiaries"
+        sql: |
+          SELECT legal_entity_number AS id, latest_period_end AS date,
+                 coalesce(net_sales, operating_revenue, operating_receipts, gross_operating_revenue, ordinary_revenue) AS value
+          FROM gbizinfo.corporate_activities.finances
+          WHERE period_number = 0 AND latest_period_end IS NOT NULL
+      - source:
+          title: { ja: "金融庁「EDINET」有価証券報告書（最初に提出された値）", en: "Financial Services Agency of Japan, EDINET annual securities reports as first filed" }
+          url: https://disclosure2.edinet-fsa.go.jp/
+        difference:
+          ja: "後の訂正を反映しない、公表された時点の値"
+          en: "The value as first published, before any amendment"
+        sql: |
+          SELECT legal_entity_number AS id, period_end AS date, min_by(revenue, disclosed_at) AS value
+          FROM edinet.filings.company_financial_history
+          WHERE legal_entity_number IS NOT NULL AND revenue IS NOT NULL
+          GROUP BY legal_entity_number, period_end

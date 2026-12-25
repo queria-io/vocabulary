@@ -16,7 +16,9 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 - gif_term は gif.vocabulary.terms の同じ class にある語であること
 - schema_org は schemaorg.vocabulary.properties にある語であること
 - 語彙の語がある行の name は、GIF か schema.org の語を snake_case にしたものであること
-- indicators/<name>.yml には日本語と英語の title・description・unit と、地域ごとに 1 つの取り出し方（sources）があること
+- indicators/<name>.yml には日本語と英語の title・description・unit と、国ごとに 1 つの取り出し方（sources）か、実体ごとに 1 つの取り出し方（entities）があること
+- entities の項目には entities/ にある実体、出典、日本語と英語の note・reason があり、others には出典と、日本語と英語の difference があること
+- entities と others の sql は id・date・value を返し、id と date の組が重複せず、id の桁数が実体の形のどれかに合うこと
 - 取り出し方の sql は 1 年に 1 行を返し、世界銀行の値との差が、直近の重なる 5 年の中央値で 5% 以内か、単位が % の指標では 0.5 ポイント以内であること
 - データ項目の name と aliases はそれぞれ重複せず、互いに重ならないこと
 - links/<実体>.yml のファイル名は entities/ にある実体で、各項目には重複しない name、日本語と英語の title・description・unit、table・key・order・example・sql があること
@@ -97,16 +99,50 @@ def relation_problems(e: dict, entity_names: list[str], schemaorg: set[str]) -> 
     ]
 
 
+def cited(s: dict) -> bool:
+    source = s.get("source") or {}
+    return texts(source, ("title",)) and str(source.get("url", "")).startswith("https://")
+
+
+def entity_source_problems(i: dict, entity_names: list[str]) -> list[str]:
+    items = i.get("entities") or []
+    others = [(e.get("entity"), o) for e in items for o in e.get("others") or []]
+    return [
+        *(f"{i['file']}: entities の {e.get('entity')} が entities/ に無い" for e in items if e.get("entity") not in entity_names),
+        *(f"{i['file']}: entities の {n} が重複している" for n in duplicates([str(e.get("entity")) for e in items])),
+        *(f"{i['file']} {e.get('entity')}: note・reason に ja と en が無い" for e in items if not texts(e, ("note", "reason"))),
+        *(f"{i['file']} {n}: others の difference に ja と en が無い" for n, o in others if not texts(o, ("difference",))),
+        *(f"{i['file']} {n}: source に title の ja と en、https の url が無い" for n, s in [*((e.get("entity"), e) for e in items), *others] if not cited(s)),
+        *(f"{i['file']} {n}: sql が無い" for n, s in [*((e.get("entity"), e) for e in items), *others] if not s.get("sql")),
+    ]
+
+
+def entity_value_problems(connect, i: dict, entities: list[dict]) -> list[str]:
+    """entities と others の sql を実行する。データセットごとに読むバージョンが違うので、項目ごとに接続する。"""
+    digits = {e["name"]: [f["digits"] for f in e["forms"] if "digits" in f] for e in entities}
+    found = []
+    for e in i.get("entities") or []:
+        for s in [e, *(e.get("others") or [])]:
+            label = f"{i['name']} {e['entity']} {s['source']['title']['ja']}"
+            rows, ids, keys, lengths = connect().sql(
+                f"SELECT count(*), count(DISTINCT id), count(DISTINCT id || ' ' || date), list(DISTINCT length(id)) FROM ({s['sql']}) WHERE value IS NOT NULL"
+            ).fetchall()[0]
+            print(f"{label}: {ids} 件、{rows} 行", file=sys.stderr)
+            found += [f"{label}: 値が無いか、id と date の組が重複している"] if not rows or keys != rows else []
+            found += [f"{label}: id の桁数 {sorted(lengths)} が {e['entity']} の形に無い"] if not set(lengths or []) <= set(digits[e["entity"]]) else []
+    return found
+
+
 def indicator_problems(i: dict) -> list[str]:
     areas = [s.get("area") for s in i.get("sources") or []]
     return [
         *([f"{i['file']}: name がファイル名と違う"] if i.get("name") != i["file"] else []),
         *([f"{i['file']}: title・description・unit に ja と en が無い"] if not texts(i, ("title", "description", "unit")) else []),
-        *([f"{i['file']}: sources が無い"] if not areas else []),
+        *([f"{i['file']}: sources と entities がどちらも無い"] if not areas and not i.get("entities") else []),
         *(f"{i['file']}: area の {a} が大文字 2 文字の国コードでない" for a in areas if not re.fullmatch("[A-Z]{2}", str(a))),
         *(f"{i['file']}: area の {a} が重複している" for a in duplicates([str(a) for a in areas])),
         *(f"{i['file']} {s.get('area')}: note に ja と en が無い" for s in i.get("sources") or [] if not texts(s, ("note",))),
-        *(f"{i['file']} {s.get('area')}: source に title の ja と en、https の url が無い" for s in i.get("sources") or [] if not texts(s.get("source") or {}, ("title",)) or not str(s["source"].get("url", "")).startswith("https://")),
+        *(f"{i['file']} {s.get('area')}: source に title の ja と en、https の url が無い" for s in i.get("sources") or [] if not cited(s)),
         *(f"{i['file']} {s.get('area')}: comparable が true か false でない" for s in i.get("sources") or [] if not isinstance(s.get("comparable", True), bool)),
     ]
 
@@ -120,7 +156,7 @@ def value_problems(con, i: dict) -> list[str]:
         WHERE o.indicator_id = '{indicator_id}' AND o.value <> 0"""
     ).fetchall()
     found = []
-    for s in i["sources"]:
+    for s in i.get("sources") or []:
         rows = con.sql(f"SELECT year, value FROM ({s['sql']}) WHERE value IS NOT NULL").fetchall()
         values, expected = dict(rows), {y: v for area, y, v in reference if area == s["area"]}
         years = sorted(values.keys() & expected.keys())[-5:]
@@ -227,7 +263,7 @@ if __name__ == "__main__":
     con = connect()
     indicators, entities, links, uses = read_indicators(), read_entities(), read_links(), read_uses()
     entity_names = [e["name"] for e in entities]
-    shape = [p for i in indicators for p in indicator_problems(i)]
+    shape = [p for i in indicators for p in [*indicator_problems(i), *entity_source_problems(i, entity_names)]]
     link_shape = [
         *(p for link in links for p in link_problems(link, entity_names)),
         *(f"{n}: links の name が重複している" for n in duplicates([f"{link['entity']}.{link.get('name')}" for link in links])),
@@ -235,7 +271,7 @@ if __name__ == "__main__":
     ]
     found = [
         *problems(entities, read("data_elements.csv"), *vocabularies(con)),
-        *(shape or [p for i in indicators for p in value_problems(con, i)]),
+        *(shape or [p for i in indicators for p in [*value_problems(con, i), *entity_value_problems(connect, i, entities)]]),
         *(link_shape or [p for link in links for p in link_fact_problems(connect, link, key_entity(link))]),
     ]
     print("\n".join(found) or "ok", file=sys.stderr)
