@@ -8,7 +8,11 @@
 
 GIF と schema.org の語は Queria の公開データセット（gif・schemaorg）から引く。
 
-- entities/ の name は重複せず、日本（jp.yml）と世界共通（world.yml）は接頭辞なし、ほかの国は「国コード.」で始まること
+- entities/ の name は重複せず、「国コード.」で始まること。世界共通（world.yml）は接頭辞なし
+- former_names（前の名前）は重複せず、今の name とも重ならないこと
+- kind は kinds.yml にある種類であること。level は country が 0、area が 1 以上の整数で、ほかの種類には無いこと
+- 地域が別の地域に含まれる（containedInPlace）とき、相手の level のほうが小さいこと
+- kinds.yml の種類は name が重複せず、日本語と英語の title・description を持ち、schema_org は schema.org の型であること
 - 実体には日本語と英語の title・description、https の url、1 つ以上の形（forms）があること
 - 形は digits（桁数）か letters（英字の文字数）のどちらか一方を持ち、正の整数で実体の中で重複せず、starts_with は digits より小さいこと
 - 実体の relations の property は relations.yml にある名前、entity は entities/ にある別の実体であること
@@ -27,7 +31,7 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 - 指標の aliases（ほかの呼び名）は、ほかの指標の title・aliases と重ならないこと
 - データ項目の name と aliases はそれぞれ重複せず、互いに重ならないこと
 - links/<実体>.yml のファイル名は entities/ にある実体で、各項目には重複しない name、日本語と英語の title・description・unit、table・key・order・example・sql があること
-- links の table は sql に出てきて、key の列には Queria のカタログでその実体の印（entity）が付いていること
+- links の table は sql に出てきて、key の列には Queria のカタログでその実体の name か former_names の印（entity）が付いていること
 - links の sql は id の列と order・amount の列を返し、example の ID で 1 行以上を返すこと
 - uses/<用途>.yml には日本語と英語の title・description があり、entity は entities/ にある実体、links はその実体の links/ にある name であること
 """
@@ -80,8 +84,35 @@ def read_uses() -> list[dict]:
     return [{**yaml.safe_load(p.read_text(encoding="utf-8")), "file": p.stem} for p in sorted((ROOT / "uses").glob("*.yml"))]
 
 
+def read_kinds() -> list[dict]:
+    import yaml
+
+    return yaml.safe_load((ROOT / "kinds.yml").read_text(encoding="utf-8"))
+
+
 def prefixed(e: dict) -> bool:
-    return e["name"].startswith(f"{e['country']}.") if e["country"] not in ("jp", "world") else "." not in e["name"]
+    return e["name"].startswith(f"{e['country']}.") if e["country"] != "world" else "." not in e["name"]
+
+
+def kind_problems(entities: list[dict], kinds: list[dict], types: set[str]) -> list[str]:
+    names = [k.get("name") for k in kinds]
+    former = [n for e in entities for n in e.get("former_names") or []]
+    levels = {e["name"]: e.get("level") for e in entities if e.get("kind") == "area"}
+    ranked = lambda e: {"country": e.get("level") == 0, "area": isinstance(e.get("level"), int) and e["level"] >= 1}.get(e.get("kind"), "level" not in e)
+    return [
+        *(f"kinds.yml: {n} が重複している" for n in duplicates([str(n) for n in names])),
+        *(f"kinds.yml: {k.get('name')} の title と description に ja と en が無い" for k in kinds if not texts(k)),
+        *(f"kinds.yml: schema.org の型に {k['schema_org']} が無い" for k in kinds if "schema_org" in k and k["schema_org"] not in types),
+        *(f"{e['name']}: kinds.yml に {e.get('kind')} が無い" for e in entities if e.get("kind") not in names),
+        *(f"{e['name']}: level が kind の {e.get('kind')} に合わない" for e in entities if not ranked(e)),
+        *(f"{n}: former_names が重複しているか、今の name と重なる" for n in {*duplicates(former), *({*former} & {e["name"] for e in entities})}),
+        *(
+            f"{e['name']}: 含まれる先の {r['entity']} の level が小さくない"
+            for e in entities
+            for r in e.get("relations") or []
+            if r.get("property") == "containedInPlace" and r.get("entity") in levels and e["name"] in levels and ranked(e) and not levels[r["entity"]] < e["level"]
+        ),
+    ]
 
 
 def texts(e: dict, keys: tuple[str, ...] = ("title", "description")) -> bool:
@@ -263,7 +294,7 @@ def use_problems(use: dict, entity_names: list[str], links: list[dict]) -> list[
     ]
 
 
-def link_fact_problems(connect, link: dict, key_entity: str | None) -> list[str]:
+def link_fact_problems(connect, link: dict, key_entity: str | None, names: list[str]) -> list[str]:
     """key の列の実体の印を確かめ、sql を example の ID で実行する。データセットごとに読むバージョンが違うので、項目ごとに接続する。"""
     label = f"{link['entity']}.{link['name']}"
     example = str(link["example"]).replace("'", "''")
@@ -271,7 +302,7 @@ def link_fact_problems(connect, link: dict, key_entity: str | None) -> list[str]
     rows = connect().sql(f"SELECT {columns} FROM (SELECT * FROM ({link['sql']}) WHERE id = '{example}' ORDER BY {link['order']})").fetchall()[0][0]
     print(f"{label}: {link['example']} で {rows} 行", file=sys.stderr)
     return [
-        *([f"{label}: {link['table']} の {link['key']} に entity: {link['entity']} が付いていない"] if key_entity != link["entity"] else []),
+        *([f"{label}: {link['table']} の {link['key']} に entity: {link['entity']} が付いていない"] if key_entity not in names else []),
         *([f"{label}: example の {link['example']} で 1 行も返らない"] if not rows else []),
     ]
 
@@ -338,10 +369,12 @@ if __name__ == "__main__":
 
     connect = lambda: queria.connect(token=os.environ.get("QUERIA_TOKEN") or None)
     con = connect()
+    types = {r[0] for r in con.sql("SELECT name FROM schemaorg.vocabulary.types").fetchall()}
     indicators, entities, links, uses, relations = read_indicators(), read_entities(), read_links(), read_uses(), read_relations()
     gif, schemaorg = vocabularies(con)
     relation_names = [str(r.get("name")) for r in relations]
     entity_names = [e["name"] for e in entities]
+    names_of = {e["name"]: [e["name"], *(e.get("former_names") or [])] for e in entities}
     shape = [*alias_problems(indicators), *(p for i in indicators for p in [*indicator_problems(i), *entity_source_problems(i, entity_names)])]
     link_shape = [
         *(p for link in links for p in link_problems(link, entity_names)),
@@ -353,10 +386,11 @@ if __name__ == "__main__":
         *(p for r in relations for p in vocabulary_relation_problems(r, entity_names, schemaorg)),
     ]
     found = [
+        *kind_problems(entities, read_kinds(), types),
         *problems(entities, relation_names, read("data_elements.csv"), gif, schemaorg),
         *(relation_shape or [p for r in relations for p in relation_value_problems(connect, r, entities)]),
         *(shape or [p for i in indicators for p in [*value_problems(con, i), *entity_value_problems(connect, i, entities)]]),
-        *(link_shape or [p for link in links for p in link_fact_problems(connect, link, key_entity(link))]),
+        *(link_shape or [p for link in links for p in link_fact_problems(connect, link, key_entity(link), names_of[link["entity"]])]),
     ]
     print("\n".join(found) or "ok", file=sys.stderr)
     sys.exit(1 if found else 0)

@@ -12,6 +12,7 @@ Queria がここを読む。国・自治体・企業の誰でも PR で提案で
   国ごとに ISO 3166-1 alpha-2 のコードでファイルを分ける（`jp.yml`・`au.yml`）。
   識別する実体が同じ列どうしは、コードの形（桁数）が違っても結合できる。実体は結合のキーになるコードの列に付け、名前の列には付けない
 - `entities/world.yml`: 特定の国に属さない実体の語彙（国・地域）
+- `kinds.yml`: 国をまたいで共通の種類（国・地域・会社など）。実体は `kind` にどれか 1 つを書く
 - `data_elements.csv`: データ項目の語彙。列が「何を表すか」と、その標準の名前。
   ISO/IEC 11179 のデータ項目（data element）にあたる
 - `indicators/<指標>.yml`: 指標の語彙。人口や失業率など、国ごとに表も単位も違う統計を、同じ指標として取り出す方法
@@ -19,7 +20,7 @@ Queria がここを読む。国・自治体・企業の誰でも PR で提案で
 - `links/<実体>.yml`: 実体についての事実の語彙。「法人が決算を開示している」のように、実体とテーブルを結ぶ
 - `uses/<用途>.yml`: 用途の語彙。ある用途で見る事実を、`links/` から選んで並べたもの
 
-例えば `prefecture_code`（都道府県コード）の実体は `prefecture`。`prefecture`（都道府県名）は名前の列なので実体を持たない。
+例えば `prefecture_code`（都道府県コード）の実体は `jp.prefecture`。`prefecture`（都道府県名）は名前の列なので実体を持たない。
 
 ## data_elements.csv の列
 
@@ -37,18 +38,23 @@ Queria がここを読む。国・自治体・企業の誰でも PR で提案で
 
 `entities/<国コード>.yml` の実体は次を持つ。
 
-- `name`: 列がこの実体を持つと示すときに書く名前
+- `name`: 列がこの実体を持つと示すときに書く名前。国コード（ISO 3166-1 の 2 文字、小文字）とドットで始める（`jp.city`・`us.cik`）。国に属さない実体（`world.yml` の `country`）だけ、国コードを付けない
+- `former_names`（任意）: 前の名前。`jp.city` は `city` だった。列の印に前の名前が残っていることがあるので、読む側は今の名前と同じものとして扱う。新しい列には書かない
+- `kind`: 国をまたいで共通の種類。`kinds.yml` の `name` から選ぶ（`country`・`area`・`organization`・`grid`・`postal_code`）
+- `level`: 地域（`area`）の広さの順。国を 0 とし、国の直下を 1、その下を 2 と数える。区切り方が違う 2 つが同じ数になることがある（`jp.town` と `jp.small_area`）。国が違えば、同じ数でも広さや人口の規模は同じとは限らない
 - `title`・`description`: 日本語（`ja`）と英語（`en`）
 - `aliases`: 実体のほかの呼び名。検索で見つけるのに使う
 - `url`: コード体系を定めているページ
 - `forms`: コードの形。`title` と、`digits`（桁数）か、英字のコードなら `letters`（文字数）を持つ。`starts_with` は、先頭の桁がその桁数のコードであることを示す
-  （6 桁の `city` のコードの先頭 5 桁は 5 桁のコード）。形の違う列は、その桁数で結合できる
+  （6 桁の `jp.city` のコードの先頭 5 桁は 5 桁のコード）。形の違う列は、その桁数で結合できる
 - `relations`（任意）: ほかの実体とのつながり。`property` に `relations.yml` の関係の名前、`entity` に相手の実体を書く。
   書くのはつながりがあることだけ。合併や区の再編でコードは変わるので、結合はコードの先頭の桁を切り出さず、
   使う時点の両方のコードを持つ表で行う
 
 ```yaml
-- name: postal_code
+- name: jp.postal_code
+  former_names: [postal_code]
+  kind: postal_code
   title: { ja: "郵便番号", en: "Postal code" }
   description:
     ja: "7 桁の郵便番号で区域を識別する列"
@@ -66,18 +72,18 @@ Queria がここを読む。国・自治体・企業の誰でも PR で提案で
 
 ```mermaid
 graph LR
-  legal_entity -->|location| city
-  town -->|containedInPlace| city
-  small_area -->|containedInPlace| city
-  city -->|containedInPlace| prefecture
+  jp.legal_entity -->|location| jp.city
+  jp.town -->|containedInPlace| jp.city
+  jp.small_area -->|containedInPlace| jp.city
+  jp.city -->|containedInPlace| jp.prefecture
 ```
 
-`legal_entity` の `location` は登記上の本店の所在地で、店舗や工場の場所ではない。`mesh` は市区町村の境をまたぐので、`city` とのつながりを持たない。
+`jp.legal_entity` の `location` は登記上の本店の所在地で、店舗や工場の場所ではない。`jp.mesh` は市区町村の境をまたぐので、`jp.city` とのつながりを持たない。
 
 ```yaml
-- name: small_area
+- name: jp.small_area
   relations:
-    - { property: containedInPlace, entity: city }
+    - { property: containedInPlace, entity: jp.city }
 ```
 
 `country` の 2 文字と 3 文字のコードは、先頭の文字がそろうとは限らない（`DK` と `DNK`）。形の違う列は、両方のコードを持つ表で結合する。
@@ -90,6 +96,8 @@ JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
 ```
 
 読む側は、日本を先に、ほかのファイルを名前の順に並べる。
+
+コードの値は、実体の名前と組にして使う。日本の `jp.city` にも、ほかの国の地域のコードにも 5 桁のものがあり、値だけでは区別できない。
 
 ## 関係
 
@@ -120,7 +128,7 @@ JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
 -- 病院や駅などを運営する法人を、出典とライセンスつきで取り出す
 SELECT r.*, 'operator' AS relation, 'Wikidata' AS source, 'CC0-1.0' AS license
 FROM (/* relations.yml の operator の sql */) AS r
-WHERE r.object = 'legal_entity'
+WHERE r.object = 'jp.legal_entity'
 ```
 
 業種・上場市場などの分類と、創業者・代表者など個人とのつながりは、関係として書かない。
@@ -175,7 +183,7 @@ SELECT 'EU', year, value FROM (
 - 日本の公的データ（自治体・国の統計や台帳）: GIF の英語名を snake_case にする。ただし GIF の
   語が schema.org の語に修飾を足しただけのとき（`latitudeOfRepresentativePoint`）は短い方を使う
 - どの語彙にも無い項目は、複数のデータセットで使うときだけ語彙の欄を空にして足す
-- 海外の実体は、国の ISO 3166-1 alpha-2 コードを小文字にして `.` でつないだ名前にし（`au.sa1`）、その国のファイルに書く。日本の実体と `world.yml` の実体には接頭辞を付けない
+- 実体は、国の ISO 3166-1 alpha-2 コードを小文字にして `.` でつないだ名前にし（`jp.city`・`au.sa1`）、その国のファイルに書く。`world.yml` の実体だけ接頭辞を付けない
 
 `lat` や `pref_code` のような既存の省略形は `aliases` に入れる。
 
@@ -186,7 +194,7 @@ SELECT 'EU', year, value FROM (
 ```yaml
 columns:
   - name: postal_code
-    entity: postal_code
+    entity: jp.postal_code
 ```
 
 列名は、日本の公的データなら `data_elements.csv` の `name` に、一般のデータなら `schema_org` を snake_case にしたもの（空なら `name`）に揃える。`entity` は `entities/` の `name` に揃える。
@@ -213,7 +221,7 @@ columns:
 uv run scripts/check.py
 ```
 
-実体名の重複と国ごとのファイルの名前の付け方、実体に title・description・`url`・形があること、つながりの語が schema.org にあり相手の実体が `entities/` にあること、データ項目の `entity` が `entities/` にあること、GIF・schema.org の語が実在すること、
+実体名の重複と国ごとのファイルの名前の付け方、実体に title・description・`url`・形があること、`kind` が `kinds.yml` にあり `level` が種類に合うこと、つながりの語が `relations.yml` にあり相手の実体が `entities/` にあること、データ項目の `entity` が `entities/` にあること、GIF・schema.org の語が実在すること、
 `name` がそれらの snake_case であること、`aliases` が重複しないこと、指標の `sql` が 1 年に 1 行を返し、世界銀行の値との差が 5% 以内（単位が % の指標は 0.5 ポイント以内でもよい）であること、`entities` の `sql` が `id` と `date` の組で 1 行を返し、`id` の桁数か文字数が実体の形に合うことを確かめる。PR ごとに CI が回す。
 
 ## ライセンス

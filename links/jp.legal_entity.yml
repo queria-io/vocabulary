@@ -1,4 +1,4 @@
-# 法人（legal_entity）についての事実。sql の id 列が法人番号。
+# 法人（jp.legal_entity）についての事実。sql の id 列が法人番号。
 
 - name: financial_statements
   title: { ja: "決算を開示している", en: "Files financial statements" }

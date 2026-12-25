@@ -6,7 +6,7 @@ description:
   en: "Income a company earned from its goods and services in a fiscal period, including operating revenue and, for banks, ordinary income"
 unit: { ja: "円", en: "yen" }
 entities:
-  - entity: legal_entity
+  - entity: jp.legal_entity
     source:
       title: { ja: "金融庁「EDINET」有価証券報告書", en: "Financial Services Agency of Japan, EDINET annual securities reports" }
       url: https://disclosure2.edinet-fsa.go.jp/

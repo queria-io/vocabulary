@@ -12,7 +12,7 @@
     wikidata_inverse: P150
   sources:
     - subject: wikidata
-      objects: [city, prefecture]
+      objects: [jp.city, jp.prefecture]
       dataset: wikidata
       license: CC0-1.0
       source:
@@ -23,7 +23,7 @@
         en: "Facilities, temples, stations, schools, roads, mountains and so on. Roads and mountains can span several municipalities. Items without a municipality have only the prefecture, and items placed only in a historical province or a county are left out"
       sql: |
         WITH codes AS (
-          SELECT id, value AS object_id, if(substr(value, 3, 3) = '000', 'prefecture', 'city') AS object
+          SELECT id, value AS object_id, if(substr(value, 3, 3) = '000', 'jp.prefecture', 'jp.city') AS object
           FROM wikidata.items.external_ids
           WHERE property = 'P429' AND rank <> 'deprecated'
         )
@@ -49,7 +49,7 @@
     en: "schema.org's provider applies to services and events, not to places, and neither W3C ORG nor Dublin Core has a term, so the name follows the English label in Wikidata"
   sources:
     - subject: wikidata
-      objects: [legal_entity, city, prefecture]
+      objects: [jp.legal_entity, jp.city, jp.prefecture]
       dataset: wikidata
       license: CC0-1.0
       source:
@@ -62,7 +62,7 @@
         WITH codes AS (
           -- 地方公共団体は法人番号も持つので、団体コード（P429）を優先する
           SELECT id, value AS object_id,
-                 CASE WHEN property = 'P3225' THEN 'legal_entity' WHEN substr(value, 3, 3) = '000' THEN 'prefecture' ELSE 'city' END AS object
+                 CASE WHEN property = 'P3225' THEN 'jp.legal_entity' WHEN substr(value, 3, 3) = '000' THEN 'jp.prefecture' ELSE 'jp.city' END AS object
           FROM wikidata.items.external_ids
           WHERE property IN ('P429', 'P3225') AND rank <> 'deprecated'
           QUALIFY property = max(property) OVER (PARTITION BY id)
@@ -89,7 +89,7 @@
     en: "schema.org's maintainer applies to datasets and software, not to places, and neither W3C ORG nor Dublin Core has a term, so the name follows the English label in Wikidata"
   sources:
     - subject: wikidata
-      objects: [city, prefecture, legal_entity]
+      objects: [jp.city, jp.prefecture, jp.legal_entity]
       dataset: wikidata
       license: CC0-1.0
       source:
@@ -102,7 +102,7 @@
         WITH codes AS (
           -- 地方公共団体は法人番号も持つので、団体コード（P429）を優先する
           SELECT id, value AS object_id,
-                 CASE WHEN property = 'P3225' THEN 'legal_entity' WHEN substr(value, 3, 3) = '000' THEN 'prefecture' ELSE 'city' END AS object
+                 CASE WHEN property = 'P3225' THEN 'jp.legal_entity' WHEN substr(value, 3, 3) = '000' THEN 'jp.prefecture' ELSE 'jp.city' END AS object
           FROM wikidata.items.external_ids
           WHERE property IN ('P429', 'P3225') AND rank <> 'deprecated'
           QUALIFY property = max(property) OVER (PARTITION BY id)
@@ -131,8 +131,8 @@
     ja: "schema.org の successorOf は商品の型番、supersededBy は語彙の語に使う語なので、ダブリンコアの語を使う"
     en: "In schema.org, successorOf applies to product models and supersededBy to vocabulary terms, so the name comes from Dublin Core"
   sources:
-    - subject: city
-      objects: [city]
+    - subject: jp.city
+      objects: [jp.city]
       dataset: geocoder
       license: JP-GOV-STD-2.0
       source:
@@ -142,12 +142,12 @@
         ja: "1970 年 4 月以降に使われなくなったコードと、今のコード。途中の合併を飛ばして今の市区町村を指す。区域が 2 つ以上に分かれた市区町村と、政令指定都市の区は入らない"
         en: "Codes retired since April 1970 and the current code. It points to today's municipality, skipping intermediate mergers. Municipalities split into several, and wards of designated cities, are left out"
       sql: |
-        SELECT local_government_code AS subject_id, 'city' AS object, current_local_government_code AS object_id,
+        SELECT local_government_code AS subject_id, 'jp.city' AS object, current_local_government_code AS object_id,
                valid_to AS valid_from, NULL::DATE AS as_of, 'https://www.e-stat.go.jp/municipalities/cities' AS source_url
         FROM geocoder.code.city_histories
         WHERE valid_to IS NOT NULL AND city_kind <> 'ward' AND local_government_code <> current_local_government_code
-    - subject: legal_entity
-      objects: [legal_entity]
+    - subject: jp.legal_entity
+      objects: [jp.legal_entity]
       dataset: houjin_bangou
       license: JP-PDL-1.0
       source:
@@ -157,7 +157,7 @@
         ja: "合併などで閉鎖した法人と、その承継先。承継先がさらに合併していることがある。改称は法人番号が変わらないので入らない"
         en: "Corporations closed by a merger or similar and their successor, which may itself have merged since. A renamed corporation keeps its number, so renamings are left out"
       sql: |
-        SELECT legal_entity_number AS subject_id, 'legal_entity' AS object, successor_legal_entity_number AS object_id,
+        SELECT legal_entity_number AS subject_id, 'jp.legal_entity' AS object, successor_legal_entity_number AS object_id,
                close_date AS valid_from, update_date AS as_of, 'https://www.houjin-bangou.nta.go.jp/' AS source_url
         FROM houjin_bangou.legal_entities.legal_entity_numbers
         WHERE successor_legal_entity_number IS NOT NULL
@@ -197,7 +197,7 @@
     schema_org: sameAs
   sources:
     - subject: wikidata
-      objects: [legal_entity, city, prefecture]
+      objects: [jp.legal_entity, jp.city, jp.prefecture]
       dataset: wikidata
       license: CC0-1.0
       source:
@@ -208,7 +208,7 @@
         en: "Corporate numbers (P3225) and local government codes (P429) written on Wikidata items. A corporation can have several items, such as a company and a school it runs"
       sql: |
         SELECT DISTINCT e.id AS subject_id,
-               CASE WHEN e.property = 'P3225' THEN 'legal_entity' WHEN substr(e.value, 3, 3) = '000' THEN 'prefecture' ELSE 'city' END AS object,
+               CASE WHEN e.property = 'P3225' THEN 'jp.legal_entity' WHEN substr(e.value, 3, 3) = '000' THEN 'jp.prefecture' ELSE 'jp.city' END AS object,
                e.value AS object_id, NULL::DATE AS valid_from, i.modified_at::DATE AS as_of, i.source_url
         FROM wikidata.items.external_ids AS e
         JOIN wikidata.items.items AS i ON i.id = e.id
@@ -226,8 +226,8 @@
     wikidata: P749
     wikidata_inverse: P355
   sources:
-    - subject: legal_entity
-      objects: [legal_entity]
+    - subject: jp.legal_entity
+      objects: [jp.legal_entity]
       dataset: edinet
       license: JP-FSA-EDINET
       source:
@@ -237,13 +237,13 @@
         ja: "関係会社の状況に書かれた親会社と子会社。孫会社も親会社の子会社として書かれるので、1 つの会社に 2 つ以上の親会社がある。持分法適用会社と大株主は入らない"
         en: "Parents and subsidiaries listed in the filings. A second-tier subsidiary is also listed under the ultimate parent, so a company can have several parents. Equity-method affiliates and major shareholders are left out"
       sql: |
-        SELECT investee_legal_entity_number AS subject_id, 'legal_entity' AS object, holder_legal_entity_number AS object_id,
+        SELECT investee_legal_entity_number AS subject_id, 'jp.legal_entity' AS object, holder_legal_entity_number AS object_id,
                NULL::DATE AS valid_from, period_end AS as_of,
                'https://disclosure2.edinet-fsa.go.jp/WZEK0040.aspx?' || coalesce(holder_document_id, investee_document_id) AS source_url
         FROM company_profile.profile.company_relations
         WHERE relation = 'subsidiary' AND holder_legal_entity_number IS NOT NULL AND investee_legal_entity_number IS NOT NULL
-    - subject: legal_entity
-      objects: [legal_entity]
+    - subject: jp.legal_entity
+      objects: [jp.legal_entity]
       dataset: wikidata
       license: CC0-1.0
       source:
@@ -262,7 +262,7 @@
           FROM wikidata.items.statements AS s
           WHERE s.property = 'P355' AND s.rank <> 'deprecated' AND s.snak_type = 'value'
         )
-        SELECT a.value AS subject_id, 'legal_entity' AS object, b.value AS object_id, NULL::DATE AS valid_from,
+        SELECT a.value AS subject_id, 'jp.legal_entity' AS object, b.value AS object_id, NULL::DATE AS valid_from,
                max(i.modified_at)::DATE AS as_of, min(i.source_url) AS source_url
         FROM pairs AS s
         JOIN wikidata.items.external_ids AS a ON a.id = s.subject_item AND a.property = 'P3225' AND a.rank <> 'deprecated'
@@ -283,8 +283,8 @@
   same_as:
     schema_org: location
   sources:
-    - subject: legal_entity
-      objects: [city]
+    - subject: jp.legal_entity
+      objects: [jp.city]
       dataset: houjin_bangou
       license: JP-PDL-1.0
       source:
@@ -292,7 +292,7 @@
         url: https://www.houjin-bangou.nta.go.jp/
       note: { ja: "閉鎖した法人と、本店が国外の法人は入らない", en: "Closed corporations and those with a head office abroad are left out" }
       sql: |
-        SELECT legal_entity_number AS subject_id, 'city' AS object, local_government_code AS object_id,
+        SELECT legal_entity_number AS subject_id, 'jp.city' AS object, local_government_code AS object_id,
                NULL::DATE AS valid_from, update_date AS as_of, 'https://www.houjin-bangou.nta.go.jp/' AS source_url
         FROM houjin_bangou.legal_entities.legal_entity_numbers
         WHERE NOT is_closed AND local_government_code IS NOT NULL

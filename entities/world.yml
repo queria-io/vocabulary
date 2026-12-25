@@ -1,6 +1,8 @@
 # 特定の国に属さない実体。名前に接頭辞を付けない。
 
 - name: country
+  kind: country
+  level: 0
   title: { ja: "国・地域", en: "Country or territory" }
   description:
     ja: "ISO 3166-1 のコードで国・地域を識別する列。世界や所得区分などの集計の行が混ざる列は、除き方を説明に書く"
