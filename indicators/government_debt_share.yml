@@ -1,0 +1,31 @@
+name: government_debt_share
+title: { ja: "政府債務の対 GDP 比", en: "General government gross debt, share of GDP" }
+description:
+  ja: "国・地方・社会保障基金を合わせた一般政府の、資産を差し引く前の債務残高が GDP に占める割合"
+  en: "Gross debt of central, state and local governments and social security funds, before deducting assets, as a share of gross domestic product"
+unit: { ja: "%", en: "%" }
+sources:
+  - area: JP
+    note: { ja: "OECD の経済見通しの値。最近の年は推計を含む", en: "From the OECD Economic Outlook, with estimates for recent years" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'JPN.GGFLQ.A' AND year < year(current_date)
+  - area: US
+    note: { ja: "OECD の経済見通しの値。最近の年は推計を含む", en: "From the OECD Economic Outlook, with estimates for recent years" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'USA.GGFLQ.A' AND year < year(current_date)
+  - area: GB
+    note: { ja: "OECD の経済見通しの値。最近の年は推計を含む", en: "From the OECD Economic Outlook, with estimates for recent years" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'GBR.GGFLQ.A' AND year < year(current_date)
+  - area: EU
+    note: { ja: "2020 年 2 月以降の 27 か国。EU の財政の基準による額面の債務で、OECD の値より狭い", en: "The 27 member states since February 2020. Face-value debt under the EU fiscal rules, narrower than the OECD figure" }
+    sql: |
+      SELECT year, value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'gov_10dd_edpt1' AND series_key = 'A.PC_GDP.S13.GD.EU27_2020'
