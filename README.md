@@ -12,14 +12,16 @@ other tools can too. Anyone can propose a change by pull request.
   country by its ISO 3166-1 alpha-2 code (`jp.yml`, `au.yml`). Columns that identify the same entity can be joined, even
   when their code formats (number of digits) differ. An entity goes on a code column that is a join key, not on a name column
 - `entities/world.yml`: entities that belong to no single country, such as `country`
+- `kinds.yml`: the kinds that all countries share, such as country, area and organization. Each entity names one as its `kind`
 - `data_elements.csv`: what a column represents, and its standard name. These are data elements
   in the sense of ISO/IEC 11179
 - `indicators/<indicator>.yml`: how to get the same statistic, such as population or unemployment, from each country's own
   tables, which differ in layout and unit, and which source to use for each municipality or company
+- `relations.yml`: how entities relate to each other, such as "a facility is in a municipality" or "a company has a parent": the name of each relation, the SQL that returns it, its source and its license
 - `links/<entity>.yml`: facts about an entity. Each one ties the entity to a table, such as "a corporation files financial statements"
 - `uses/<use>.yml`: the facts to read for one purpose, picked from `links/` and put in order
 
-For example, the entity of `prefecture_code` is `prefecture`. `prefecture` (the name) is a name column and has no entity.
+For example, the entity of `prefecture_code` is `jp.prefecture`. `prefecture` (the name) is a name column and has no entity.
 
 ## Columns of data_elements.csv
 
@@ -37,18 +39,23 @@ For example, the entity of `prefecture_code` is `prefecture`. `prefecture` (the 
 
 Each entity in `entities/<country>.yml` has:
 
-- `name`: the name a column uses to say it holds this entity
+- `name`: the name a column uses to say it holds this entity. It starts with the country code (ISO 3166-1 alpha-2, in lower case) and a dot, as in `jp.city` and `us.cik`. Only `country` in `world.yml`, which belongs to no country, has no country code
+- `former_names` (optional): earlier names. `jp.city` used to be `city`. Some columns may still use an earlier name, so treat it as the current one when you read them. Do not use it on new columns
+- `kind`: the kind that all countries share, one `name` in `kinds.yml` (`country`, `area`, `organization`, `grid` or `postal_code`)
+- `level`: the rank of an area by size. The country is 0, the areas directly under it are 1, those under them are 2, and so on. Two ways of dividing the same area can have the same level (`jp.town` and `jp.small_area`). The same level in two countries does not mean a similar size or population
 - `title`, `description`: in Japanese (`ja`) and English (`en`)
 - `aliases`: other names for the entity, used to find it by search
 - `url`: where the code system is defined
 - `forms`: the shapes of its codes. A form has a `title` and either `digits` or, for codes made of letters, `letters`. `starts_with` says that its first digits are a
-  code of that many digits (the 6-digit `city` code starts with the 5-digit one), so columns in different forms join on those digits
-- `relations` (optional): how the entity relates to another one. A relation has `property`, a schema.org property, and
+  code of that many digits (the 6-digit `jp.city` code starts with the 5-digit one), so columns in different forms join on those digits
+- `relations` (optional): how the entity relates to another one. A relation has `property`, the name of a relation in `relations.yml`, and
   `entity`, the entity it points to. It says only that the two are related. Join them with a table that holds both codes for
   the date you need, not by cutting the code, because mergers and reorganized wards change codes
 
 ```yaml
-- name: postal_code
+- name: jp.postal_code
+  former_names: [postal_code]
+  kind: postal_code
   title: { ja: "郵便番号", en: "Postal code" }
   description:
     ja: "7 桁の郵便番号で区域を識別する列"
@@ -66,19 +73,19 @@ The relations of the entities of Japan:
 
 ```mermaid
 graph LR
-  legal_entity -->|location| city
-  town -->|containedInPlace| city
-  small_area -->|containedInPlace| city
-  city -->|containedInPlace| prefecture
+  jp.legal_entity -->|location| jp.city
+  jp.town -->|containedInPlace| jp.city
+  jp.small_area -->|containedInPlace| jp.city
+  jp.city -->|containedInPlace| jp.prefecture
 ```
 
-The `location` of a `legal_entity` is its registered head office, not where it has shops or factories. `mesh` has no relation
-to `city`, because a grid square can cross municipal borders.
+The `location` of a `jp.legal_entity` is its registered head office, not where it has shops or factories. `jp.mesh` has no relation
+to `jp.city`, because a grid square can cross municipal borders.
 
 ```yaml
-- name: small_area
+- name: jp.small_area
   relations:
-    - { property: containedInPlace, entity: city }
+    - { property: containedInPlace, entity: jp.city }
 ```
 
 The two forms of `country` do not start with each other (`DK` and `DNK`), so join columns in different forms through a
@@ -91,6 +98,42 @@ JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
 ```
 
 Readers take Japan first, then the other files in the order of their names.
+
+Always use a code together with the name of its entity. `jp.city` has 5-digit codes, and so do areas of other countries, so the value alone does not tell them apart.
+
+## Relations
+
+Each relation in `relations.yml` has:
+
+- `name`: a term with the right meaning from schema.org, Dublin Core (`dcterms`) or the W3C [Organization Ontology](https://www.w3.org/TR/vocab-org/) (`org`), tried in that order. Only when none of them has one, the English label of the Wikidata property in lowerCamelCase
+- `inverse` (optional): the name of the relation in the other direction
+- `title`, `description`: in Japanese (`ja`) and English (`en`)
+- `same_as`: terms with the same meaning: `schema_org`, `dcterms`, `org`, and the Wikidata property (`wikidata`, or `wikidata_inverse` for the other direction)
+- `reason` (optional): why the name is not from schema.org. Required when no standard has the term
+- `sources`: how to get the relation. When two sources cover the same kinds of ends, the first one is authoritative, and later ones fill in what it lacks
+  - `subject`, `objects`: the two ends, as the `name` of an entity in `entities/`. Facilities, stations and other things without an entity yet are written as `wikidata`, and their ID is the Wikidata item ID (`Q` and a number)
+  - `dataset`: the Queria dataset that holds the original data
+  - `license`: the terms of the original data, as one of the license IDs of `dataset`
+  - `source`, `note`: same as in the `sources` of an indicator
+  - `sql`: a query that returns the relations still in force, one row each
+
+The query returns these columns:
+
+- `subject_id`, `object`, `object_id`: the ID of the subject, the entity name of the other end, and its ID. One row per combination
+- `valid_from`: the day the relation began. For `isReplacedBy`, the day it was replaced. NULL when unknown
+- `as_of`: the date of the document that states the relation. NULL when unknown
+- `source_url`: the page that states the relation, or the publisher's page when there is no page for each relation
+
+The source and the license are written once per entry in `sources`, not on every row. When you combine sources, keep track of which one each row came from:
+
+```sql
+-- Corporations that operate hospitals, stations and so on, with the source and the license
+SELECT r.*, 'operator' AS relation, 'Wikidata' AS source, 'CC0-1.0' AS license
+FROM (/* the sql of operator in relations.yml */) AS r
+WHERE r.object = 'jp.legal_entity'
+```
+
+Classifications such as industries and stock markets, and ties to individuals such as founders and representatives, are not relations here.
 
 ## Indicators
 
@@ -143,7 +186,7 @@ and code lists that a publisher does provide stay in that publisher's dataset an
 - Japanese public data (national and local statistics and registers): GIF English terms in snake_case,
   except where the GIF term only qualifies a schema.org term (`latitudeOfRepresentativePoint`), in which case the shorter one wins
 - Elements found in no vocabulary are added with the vocabulary columns left empty, and only when more than one dataset uses them
-- Entities of another country start with its ISO 3166-1 alpha-2 code in lower case and a dot (`au.sa1`) and go in that country's file. Entities of Japan and those in `world.yml` have no prefix
+- Entities start with the ISO 3166-1 alpha-2 code of their country in lower case and a dot (`jp.city`, `au.sa1`) and go in that country's file. Only those in `world.yml` have no prefix
 
 Existing abbreviations such as `lat` or `pref_code` go in `aliases`.
 
@@ -154,7 +197,7 @@ In a [tabledoc](https://tabledoc.queria.io/) table file, a column says which ent
 ```yaml
 columns:
   - name: postal_code
-    entity: postal_code
+    entity: jp.postal_code
 ```
 
 The column name follows `name` in `data_elements.csv` for Japanese public data, and the `schema_org` term in snake_case for general data (`name` when it is empty). `entity` follows `name` in `entities/`.
@@ -167,6 +210,9 @@ These read the entities from here, so add a new entity here first:
 ## Sources
 
 - schema.org: [schema.org](https://schema.org/) (CC BY-SA 3.0)
+- Dublin Core: [DCMI Metadata Terms](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/)
+- ORG: [The Organization Ontology](https://www.w3.org/TR/vocab-org/) (W3C)
+- Wikidata: [Wikidata](https://www.wikidata.org/) (CC0 1.0)
 - GIF: [digital-go-jp/GIF](https://github.com/digital-go-jp/GIF) (Digital Agency)
 - IMI: [Infrastructure for Multilayer Interoperability core vocabulary 2.4.2](https://imi.go.jp/core/core242/) (CC0 1.0)
 
@@ -179,7 +225,7 @@ uv run scripts/check.py
 ```
 
 Checks that entity names are unique and follow their country's file, that each entity has its titles, descriptions, `url` and
-forms, that each relation uses a schema.org property and points to an existing entity, that every `entity` in `data_elements.csv` exists in `entities/`, that
+forms, that each `kind` is in `kinds.yml` with a `level` that fits it, that each relation is in `relations.yml` and points to an existing entity, that every `entity` in `data_elements.csv` exists in `entities/`, that
 the GIF and schema.org terms exist, that `name` is their snake_case form, that `aliases` do not collide, and that the SQL of each indicator returns one row per year and stays within 5% of the World Bank value, or within 0.5 points when the unit is %, and that the SQL under `entities` returns one row per `id` and `date` with IDs in one of the entity's forms. CI runs it on every pull request.
 
 ## License

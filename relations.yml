@@ -1,0 +1,298 @@
+# 実体と実体の関係の語彙。よく使うものから並べる。書き方は README.ja.md の「関係」を読む。
+
+- name: containedInPlace
+  title: { ja: "ある場所", en: "Contained in" }
+  inverse: containsPlace
+  description:
+    ja: "施設や地域が、どの市区町村・都道府県にあるか"
+    en: "The municipality or prefecture that a facility or an area is in"
+  same_as:
+    schema_org: containedInPlace
+    wikidata: P131
+    wikidata_inverse: P150
+  sources:
+    - subject: wikidata
+      objects: [jp.city, jp.prefecture]
+      dataset: wikidata
+      license: CC0-1.0
+      source:
+        title: { ja: "Wikidata", en: "Wikidata" }
+        url: https://www.wikidata.org/
+      note:
+        ja: "施設・寺社・駅・学校・道路・山など。道路や山は 2 つ以上の市区町村にまたがることがある。市区町村が書かれていない項目は都道府県だけ、旧国名や郡だけの項目は入らない"
+        en: "Facilities, temples, stations, schools, roads, mountains and so on. Roads and mountains can span several municipalities. Items without a municipality have only the prefecture, and items placed only in a historical province or a county are left out"
+      sql: |
+        WITH codes AS (
+          SELECT id, value AS object_id, if(substr(value, 3, 3) = '000', 'jp.prefecture', 'jp.city') AS object
+          FROM wikidata.items.external_ids
+          WHERE property = 'P429' AND rank <> 'deprecated'
+        )
+        SELECT DISTINCT s.id AS subject_id, c.object, c.object_id, NULL::DATE AS valid_from, i.modified_at::DATE AS as_of, i.source_url
+        FROM wikidata.items.statements AS s
+        JOIN codes AS c ON c.id = s.value
+        JOIN wikidata.items.items AS i ON i.id = s.id
+        WHERE s.property = 'P131' AND s.rank <> 'deprecated' AND s.id LIKE 'Q%'
+          AND NOT EXISTS (
+            FROM wikidata.items.qualifiers AS q
+            WHERE q.statement_id = s.statement_id AND q.property = 'P582' AND q.snak_type <> 'novalue'
+          )
+
+- name: operator
+  title: { ja: "運営者", en: "Operator" }
+  description:
+    ja: "駅・路線・病院・施設などを運営する法人か地方公共団体"
+    en: "The corporation or local government that operates a station, railway line, hospital or facility"
+  same_as:
+    wikidata: P137
+  reason:
+    ja: "schema.org の provider はサービスや催しの提供者で、場所の運営者には使えない。W3C の ORG とダブリンコアにも語が無いので、Wikidata の英語名を使う"
+    en: "schema.org's provider applies to services and events, not to places, and neither W3C ORG nor Dublin Core has a term, so the name follows the English label in Wikidata"
+  sources:
+    - subject: wikidata
+      objects: [jp.legal_entity, jp.city, jp.prefecture]
+      dataset: wikidata
+      license: CC0-1.0
+      source:
+        title: { ja: "Wikidata", en: "Wikidata" }
+        url: https://www.wikidata.org/
+      note:
+        ja: "運営者が地方公共団体なら団体コード、そのほかは法人番号。法人番号の無い昔の事業者は入らない"
+        en: "Local governments are identified by local government code and others by corporate number. Former operators without a corporate number are left out"
+      sql: |
+        WITH codes AS (
+          -- 地方公共団体は法人番号も持つので、団体コード（P429）を優先する
+          SELECT id, value AS object_id,
+                 CASE WHEN property = 'P3225' THEN 'jp.legal_entity' WHEN substr(value, 3, 3) = '000' THEN 'jp.prefecture' ELSE 'jp.city' END AS object
+          FROM wikidata.items.external_ids
+          WHERE property IN ('P429', 'P3225') AND rank <> 'deprecated'
+          QUALIFY property = max(property) OVER (PARTITION BY id)
+        )
+        SELECT DISTINCT s.id AS subject_id, c.object, c.object_id, NULL::DATE AS valid_from, i.modified_at::DATE AS as_of, i.source_url
+        FROM wikidata.items.statements AS s
+        JOIN codes AS c ON c.id = s.value
+        JOIN wikidata.items.items AS i ON i.id = s.id
+        WHERE s.property = 'P137' AND s.rank <> 'deprecated' AND s.id LIKE 'Q%'
+          AND NOT EXISTS (
+            FROM wikidata.items.qualifiers AS q
+            WHERE q.statement_id = s.statement_id AND q.property = 'P582' AND q.snak_type <> 'novalue'
+          )
+
+- name: maintainedBy
+  title: { ja: "管理者", en: "Maintained by" }
+  description:
+    ja: "道路・公園・橋などの維持管理をする法人か地方公共団体"
+    en: "The corporation or local government that maintains a road, park, bridge or similar"
+  same_as:
+    wikidata: P126
+  reason:
+    ja: "schema.org の maintainer はデータやソフトウェアの管理者で、場所の管理者には使えない。W3C の ORG とダブリンコアにも語が無いので、Wikidata の英語名を使う"
+    en: "schema.org's maintainer applies to datasets and software, not to places, and neither W3C ORG nor Dublin Core has a term, so the name follows the English label in Wikidata"
+  sources:
+    - subject: wikidata
+      objects: [jp.city, jp.prefecture, jp.legal_entity]
+      dataset: wikidata
+      license: CC0-1.0
+      source:
+        title: { ja: "Wikidata", en: "Wikidata" }
+        url: https://www.wikidata.org/
+      note:
+        ja: "管理者が地方公共団体なら団体コード、そのほかは法人番号"
+        en: "Local governments are identified by local government code and others by corporate number"
+      sql: |
+        WITH codes AS (
+          -- 地方公共団体は法人番号も持つので、団体コード（P429）を優先する
+          SELECT id, value AS object_id,
+                 CASE WHEN property = 'P3225' THEN 'jp.legal_entity' WHEN substr(value, 3, 3) = '000' THEN 'jp.prefecture' ELSE 'jp.city' END AS object
+          FROM wikidata.items.external_ids
+          WHERE property IN ('P429', 'P3225') AND rank <> 'deprecated'
+          QUALIFY property = max(property) OVER (PARTITION BY id)
+        )
+        SELECT DISTINCT s.id AS subject_id, c.object, c.object_id, NULL::DATE AS valid_from, i.modified_at::DATE AS as_of, i.source_url
+        FROM wikidata.items.statements AS s
+        JOIN codes AS c ON c.id = s.value
+        JOIN wikidata.items.items AS i ON i.id = s.id
+        WHERE s.property = 'P126' AND s.rank <> 'deprecated' AND s.id LIKE 'Q%'
+          AND NOT EXISTS (
+            FROM wikidata.items.qualifiers AS q
+            WHERE q.statement_id = s.statement_id AND q.property = 'P582' AND q.snak_type <> 'novalue'
+          )
+
+- name: isReplacedBy
+  title: { ja: "引き継ぎ先", en: "Replaced by" }
+  inverse: replaces
+  description:
+    ja: "合併・改称・廃止の後に、前のものを引き継いだもの"
+    en: "What took over after a merger, renaming or closure"
+  same_as:
+    dcterms: isReplacedBy
+    wikidata: P1366
+    wikidata_inverse: P1365
+  reason:
+    ja: "schema.org の successorOf は商品の型番、supersededBy は語彙の語に使う語なので、ダブリンコアの語を使う"
+    en: "In schema.org, successorOf applies to product models and supersededBy to vocabulary terms, so the name comes from Dublin Core"
+  sources:
+    - subject: jp.city
+      objects: [jp.city]
+      dataset: geocoder
+      license: JP-GOV-STD-2.0
+      source:
+        title: { ja: "総務省統計局「e-Stat」市区町村を探す", en: "Statistics Bureau of Japan, e-Stat municipality search" }
+        url: https://www.e-stat.go.jp/municipalities/cities
+      note:
+        ja: "1970 年 4 月以降に使われなくなったコードと、今のコード。途中の合併を飛ばして今の市区町村を指す。区域が 2 つ以上に分かれた市区町村と、政令指定都市の区は入らない"
+        en: "Codes retired since April 1970 and the current code. It points to today's municipality, skipping intermediate mergers. Municipalities split into several, and wards of designated cities, are left out"
+      sql: |
+        SELECT local_government_code AS subject_id, 'jp.city' AS object, current_local_government_code AS object_id,
+               valid_to AS valid_from, NULL::DATE AS as_of, 'https://www.e-stat.go.jp/municipalities/cities' AS source_url
+        FROM geocoder.code.city_histories
+        WHERE valid_to IS NOT NULL AND city_kind <> 'ward' AND local_government_code <> current_local_government_code
+    - subject: jp.legal_entity
+      objects: [jp.legal_entity]
+      dataset: houjin_bangou
+      license: JP-PDL-1.0
+      source:
+        title: { ja: "国税庁「法人番号公表サイト」", en: "National Tax Agency of Japan, Corporate Number Publication Site" }
+        url: https://www.houjin-bangou.nta.go.jp/
+      note:
+        ja: "合併などで閉鎖した法人と、その承継先。承継先がさらに合併していることがある。改称は法人番号が変わらないので入らない"
+        en: "Corporations closed by a merger or similar and their successor, which may itself have merged since. A renamed corporation keeps its number, so renamings are left out"
+      sql: |
+        SELECT legal_entity_number AS subject_id, 'jp.legal_entity' AS object, successor_legal_entity_number AS object_id,
+               close_date AS valid_from, update_date AS as_of, 'https://www.houjin-bangou.nta.go.jp/' AS source_url
+        FROM houjin_bangou.legal_entities.legal_entity_numbers
+        WHERE successor_legal_entity_number IS NOT NULL
+    - subject: wikidata
+      objects: [wikidata]
+      dataset: wikidata
+      license: CC0-1.0
+      source:
+        title: { ja: "Wikidata", en: "Wikidata" }
+        url: https://www.wikidata.org/
+      note:
+        ja: "台帳に無い学校・施設・組織と、1970 年より前の市町村を補う。人の書いた関係なので、台帳にある市区町村と法人には使わない"
+        en: "Fills in schools, facilities and organizations that have no register, and municipalities before 1970. Written by volunteers, so do not use it for the municipalities and corporations in the registers above"
+      sql: |
+        WITH pairs AS (
+          SELECT s.id AS subject_item, s.value AS object_item, s.statement_id, s.id AS stated_in
+          FROM wikidata.items.statements AS s
+          WHERE s.property = 'P1366' AND s.rank <> 'deprecated' AND s.snak_type = 'value'
+          UNION ALL
+          SELECT s.value, s.id, s.statement_id, s.id
+          FROM wikidata.items.statements AS s
+          WHERE s.property = 'P1365' AND s.rank <> 'deprecated' AND s.snak_type = 'value'
+        )
+        SELECT s.subject_item AS subject_id, 'wikidata' AS object, s.object_item AS object_id, NULL::DATE AS valid_from,
+               max(i.modified_at)::DATE AS as_of, min(i.source_url) AS source_url
+        FROM pairs AS s
+        JOIN wikidata.items.items AS i ON i.id = s.stated_in
+        WHERE s.subject_item <> s.object_item
+        GROUP BY ALL
+
+- name: sameAs
+  title: { ja: "同じもの", en: "Same as" }
+  description:
+    ja: "ほかの一覧で同じものを指す ID"
+    en: "The ID of the same thing in another list"
+  same_as:
+    schema_org: sameAs
+  sources:
+    - subject: wikidata
+      objects: [jp.legal_entity, jp.city, jp.prefecture]
+      dataset: wikidata
+      license: CC0-1.0
+      source:
+        title: { ja: "Wikidata", en: "Wikidata" }
+        url: https://www.wikidata.org/
+      note:
+        ja: "Wikidata の項目に書かれた法人番号（P3225）と団体コード（P429）。1 つの法人に 2 つ以上の項目があることがある（会社と、会社が持つ学校など）"
+        en: "Corporate numbers (P3225) and local government codes (P429) written on Wikidata items. A corporation can have several items, such as a company and a school it runs"
+      sql: |
+        SELECT DISTINCT e.id AS subject_id,
+               CASE WHEN e.property = 'P3225' THEN 'jp.legal_entity' WHEN substr(e.value, 3, 3) = '000' THEN 'jp.prefecture' ELSE 'jp.city' END AS object,
+               e.value AS object_id, NULL::DATE AS valid_from, i.modified_at::DATE AS as_of, i.source_url
+        FROM wikidata.items.external_ids AS e
+        JOIN wikidata.items.items AS i ON i.id = e.id
+        WHERE e.property IN ('P3225', 'P429') AND e.rank <> 'deprecated'
+
+- name: parentOrganization
+  title: { ja: "親会社・上部組織", en: "Parent organization" }
+  inverse: subOrganization
+  description:
+    ja: "会社の親会社、団体の上部組織"
+    en: "The parent of a company, or the organization a body belongs to"
+  same_as:
+    schema_org: parentOrganization
+    org: subOrganizationOf
+    wikidata: P749
+    wikidata_inverse: P355
+  sources:
+    - subject: jp.legal_entity
+      objects: [jp.legal_entity]
+      dataset: edinet
+      license: JP-FSA-EDINET
+      source:
+        title: { ja: "金融庁「EDINET」有価証券報告書", en: "Financial Services Agency of Japan, EDINET annual securities reports" }
+        url: https://disclosure2.edinet-fsa.go.jp/
+      note:
+        ja: "関係会社の状況に書かれた親会社と子会社。孫会社も親会社の子会社として書かれるので、1 つの会社に 2 つ以上の親会社がある。持分法適用会社と大株主は入らない"
+        en: "Parents and subsidiaries listed in the filings. A second-tier subsidiary is also listed under the ultimate parent, so a company can have several parents. Equity-method affiliates and major shareholders are left out"
+      sql: |
+        SELECT investee_legal_entity_number AS subject_id, 'jp.legal_entity' AS object, holder_legal_entity_number AS object_id,
+               NULL::DATE AS valid_from, period_end AS as_of,
+               'https://disclosure2.edinet-fsa.go.jp/WZEK0040.aspx?' || coalesce(holder_document_id, investee_document_id) AS source_url
+        FROM company_profile.profile.company_relations
+        WHERE relation = 'subsidiary' AND holder_legal_entity_number IS NOT NULL AND investee_legal_entity_number IS NOT NULL
+    - subject: jp.legal_entity
+      objects: [jp.legal_entity]
+      dataset: wikidata
+      license: CC0-1.0
+      source:
+        title: { ja: "Wikidata", en: "Wikidata" }
+        url: https://www.wikidata.org/
+      note:
+        ja: "有価証券報告書を出さない会社と、独立行政法人・寺社・業界団体などを補う。上部の団体に加盟しているだけの関係も混ざるので、出資の関係として数えない"
+        en: "Fills in companies that file no securities report, and bodies such as agencies, temples and industry associations. Some only belong to an umbrella body, so do not count these as shareholdings"
+      sql: |
+        WITH pairs AS (
+          SELECT s.id AS subject_item, s.value AS object_item, s.statement_id, s.id AS stated_in
+          FROM wikidata.items.statements AS s
+          WHERE s.property = 'P749' AND s.rank <> 'deprecated' AND s.snak_type = 'value'
+          UNION ALL
+          SELECT s.value, s.id, s.statement_id, s.id
+          FROM wikidata.items.statements AS s
+          WHERE s.property = 'P355' AND s.rank <> 'deprecated' AND s.snak_type = 'value'
+        )
+        SELECT a.value AS subject_id, 'jp.legal_entity' AS object, b.value AS object_id, NULL::DATE AS valid_from,
+               max(i.modified_at)::DATE AS as_of, min(i.source_url) AS source_url
+        FROM pairs AS s
+        JOIN wikidata.items.external_ids AS a ON a.id = s.subject_item AND a.property = 'P3225' AND a.rank <> 'deprecated'
+        JOIN wikidata.items.external_ids AS b ON b.id = s.object_item AND b.property = 'P3225' AND b.rank <> 'deprecated'
+        JOIN wikidata.items.items AS i ON i.id = s.stated_in
+        WHERE a.value <> b.value
+          AND NOT EXISTS (
+            FROM wikidata.items.qualifiers AS q
+            WHERE q.statement_id = s.statement_id AND q.property = 'P582' AND q.snak_type <> 'novalue'
+          )
+        GROUP BY ALL
+
+- name: location
+  title: { ja: "所在地", en: "Location" }
+  description:
+    ja: "法人の登記上の本店がある市区町村。店舗や工場の場所ではない"
+    en: "The municipality of a corporation's registered head office, not of its shops or factories"
+  same_as:
+    schema_org: location
+  sources:
+    - subject: jp.legal_entity
+      objects: [jp.city]
+      dataset: houjin_bangou
+      license: JP-PDL-1.0
+      source:
+        title: { ja: "国税庁「法人番号公表サイト」", en: "National Tax Agency of Japan, Corporate Number Publication Site" }
+        url: https://www.houjin-bangou.nta.go.jp/
+      note: { ja: "閉鎖した法人と、本店が国外の法人は入らない", en: "Closed corporations and those with a head office abroad are left out" }
+      sql: |
+        SELECT legal_entity_number AS subject_id, 'jp.city' AS object, local_government_code AS object_id,
+               NULL::DATE AS valid_from, update_date AS as_of, 'https://www.houjin-bangou.nta.go.jp/' AS source_url
+        FROM houjin_bangou.legal_entities.legal_entity_numbers
+        WHERE NOT is_closed AND local_government_code IS NOT NULL

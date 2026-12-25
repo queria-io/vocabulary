@@ -3,7 +3,7 @@ title: { ja: "会社を調べる", en: "Researching a company" }
 description:
   ja: "1 つの会社について、決算・株主・公的なお金・排出量を続けて見る"
   en: "Read a company's financials, shareholders, public funding and emissions in one pass"
-entity: legal_entity
+entity: jp.legal_entity
 links:
   - financial_statements
   - segments

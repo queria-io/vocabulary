@@ -1,6 +1,9 @@
-# 日本の地域コードなどの実体。名前に国の接頭辞を付けない。
+# 日本の地域コードなどの実体。名前は jp. で始める。
 
-- name: prefecture
+- name: jp.prefecture
+  former_names: [prefecture]
+  kind: area
+  level: 1
   title: { ja: "都道府県", en: "Prefecture" }
   description:
     ja: "都道府県コード（2 桁）で都道府県を識別する列"
@@ -23,7 +26,10 @@
         ja: "都道府県の団体コード。都道府県コード、`000`、検査数字"
         en: "Local government code of the prefecture: the prefecture code, 000 and a check digit"
 
-- name: city
+- name: jp.city
+  former_names: [city]
+  kind: area
+  level: 2
   title: { ja: "市区町村", en: "Municipality" }
   description:
     ja: "全国地方公共団体コード（5 桁または検査数字付きの 6 桁）で市区町村を識別する列"
@@ -41,9 +47,12 @@
         ja: "団体コード。標準地域コードと検査数字"
         en: "Local government code: the standard area code and a check digit"
   relations:
-    - { property: containedInPlace, entity: prefecture }
+    - { property: containedInPlace, entity: jp.prefecture }
 
-- name: town
+- name: jp.town
+  former_names: [town]
+  kind: area
+  level: 3
   title: { ja: "町字", en: "Town (machiaza)" }
   description:
     ja: "アドレス・ベース・レジストリの町字 ID で町字を識別する列。町字 ID は全国地方公共団体コードとの組で一意になる"
@@ -56,9 +65,12 @@
         ja: "町字 ID。市区町村の中で一意で、6 桁の団体コードと組で町字を識別します"
         en: "Machiaza ID, unique within a municipality: it identifies a town together with the 6-digit local government code"
   relations:
-    - { property: containedInPlace, entity: city }
+    - { property: containedInPlace, entity: jp.city }
 
-- name: small_area
+- name: jp.small_area
+  former_names: [small_area]
+  kind: area
+  level: 3
   title: { ja: "町丁・字等", en: "Small area (chō-chōme / aza)" }
   description:
     ja: "国勢調査の小地域コード（KEY_CODE）で町丁・字を識別する列"
@@ -77,9 +89,11 @@
         ja: "町丁・字等の内訳。9 桁のコードと 2 桁"
         en: "Part of a town or district: the 9-digit code and two digits"
   relations:
-    - { property: containedInPlace, entity: city }
+    - { property: containedInPlace, entity: jp.city }
 
-- name: mesh
+- name: jp.mesh
+  former_names: [mesh]
+  kind: grid
   title: { ja: "地域メッシュ", en: "Grid square (mesh)" }
   description:
     ja: "標準地域メッシュのコードで区画を識別する列。次数（1 次〜細分メッシュ）は説明に書く"
@@ -112,7 +126,9 @@
         ja: "4 分の 1 地域メッシュ (約 250 m)"
         en: "Quarter grid square, about 250 m"
 
-- name: postal_code
+- name: jp.postal_code
+  former_names: [postal_code]
+  kind: postal_code
   title: { ja: "郵便番号", en: "Postal code" }
   description:
     ja: "7 桁の郵便番号で区域を識別する列"
@@ -125,7 +141,9 @@
         ja: "ハイフンなしの郵便番号"
         en: "Postal code without the hyphen"
 
-- name: legal_entity
+- name: jp.legal_entity
+  former_names: [legal_entity]
+  kind: organization
   title: { ja: "法人", en: "Legal entity" }
   description:
     ja: "国税庁が指定する 13 桁の法人番号で法人を識別する列"
@@ -139,4 +157,4 @@
         en: "Corporate number"
   relations:
     # 登記上の本店の所在地。事業所や店舗の場所ではない
-    - { property: location, entity: city }
+    - { property: location, entity: jp.city }

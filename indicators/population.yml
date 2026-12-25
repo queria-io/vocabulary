@@ -100,7 +100,7 @@ sources:
       FROM eurostat.statistics.observations
       WHERE dataset_code = 'demo_pjan' AND series_key = 'A.NR.TOTAL.T.EU27_2020'
 entities:
-  - entity: city
+  - entity: jp.city
     source:
       title: { ja: "総務省統計局「令和7年国勢調査」", en: "Statistics Bureau of Japan, 2025 Population Census" }
       url: https://www.stat.go.jp/data/kokusei/2025/

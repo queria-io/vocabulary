@@ -1,0 +1,15 @@
+# 米国の実体。名前は us. で始める。
+
+- name: us.cik
+  kind: organization
+  title: { ja: "米国 SEC の提出者（CIK）", en: "SEC filer of the United States (CIK)" }
+  description:
+    ja: "米国証券取引委員会（SEC）が書類の提出者に付ける CIK（10 桁）で会社を識別する列。米国の外の会社や、投資信託、個人にも付く"
+    en: "Identifies a company by the 10-digit Central Index Key (CIK) that the U.S. Securities and Exchange Commission assigns to those who file with it. Companies outside the United States, funds and individuals also have one"
+  aliases: ["CIK", "Central Index Key"]
+  url: https://www.sec.gov/search-filings/cik-lookup
+  forms:
+    - digits: 10
+      title:
+        ja: "CIK。左を 0 で埋めた 10 桁"
+        en: "CIK padded with zeros on the left to 10 digits"

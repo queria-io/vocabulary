@@ -1,6 +1,8 @@
 # オーストラリアの実体。名前は au. で始める。
 
 - name: au.state
+  kind: area
+  level: 1
   title: { ja: "オーストラリアの州・特別地域", en: "State or territory of Australia" }
   description:
     ja: "ABS の地理基準（ASGS）の州・特別地域コード（1 桁）で州・特別地域を識別する列"
@@ -14,6 +16,8 @@
         en: "State or territory code: 1 New South Wales to 8 Australian Capital Territory, 9 Other Territories"
 
 - name: au.sa4
+  kind: area
+  level: 2
   title: { ja: "オーストラリアの SA4", en: "Statistical Area Level 4 of Australia" }
   description:
     ja: "ASGS の SA4 コード（3 桁）で統計地域を識別する列"
@@ -29,6 +33,8 @@
     - { property: containedInPlace, entity: au.state }
 
 - name: au.sa3
+  kind: area
+  level: 3
   title: { ja: "オーストラリアの SA3", en: "Statistical Area Level 3 of Australia" }
   description:
     ja: "ASGS の SA3 コード（5 桁）で統計地域を識別する列"
@@ -44,6 +50,8 @@
     - { property: containedInPlace, entity: au.sa4 }
 
 - name: au.sa2
+  kind: area
+  level: 4
   title: { ja: "オーストラリアの SA2", en: "Statistical Area Level 2 of Australia" }
   description:
     ja: "ASGS の SA2 コード（9 桁）で統計地域を識別する列"
@@ -59,6 +67,8 @@
     - { property: containedInPlace, entity: au.sa3 }
 
 - name: au.sa1
+  kind: area
+  level: 5
   title: { ja: "オーストラリアの SA1", en: "Statistical Area Level 1 of Australia" }
   description:
     ja: "ASGS の SA1 コード（11 桁）で統計地域を識別する列。国勢調査の多くの表が最も細かく集計する単位"
@@ -74,6 +84,8 @@
     - { property: containedInPlace, entity: au.sa2 }
 
 - name: au.mb
+  kind: area
+  level: 6
   title: { ja: "オーストラリアのメッシュブロック", en: "Mesh Block of Australia" }
   description:
     ja: "ASGS のメッシュブロックコード（11 桁）で ABS の最小の地域を識別する列"
@@ -89,6 +101,7 @@
     - { property: containedInPlace, entity: au.state }
 
 - name: au.postal_code
+  kind: postal_code
   title: { ja: "オーストラリアの郵便番号", en: "Postcode of Australia" }
   description:
     ja: "4 桁の郵便番号（postcode）で区域を識別する列"

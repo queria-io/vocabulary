@@ -8,10 +8,18 @@
 
 GIF と schema.org の語は Queria の公開データセット（gif・schemaorg）から引く。
 
-- entities/ の name は重複せず、日本（jp.yml）と世界共通（world.yml）は接頭辞なし、ほかの国は「国コード.」で始まること
+- entities/ の name は重複せず、「国コード.」で始まること。世界共通（world.yml）は接頭辞なし
+- former_names（前の名前）は重複せず、今の name とも重ならないこと
+- kind は kinds.yml にある種類であること。level は country が 0、area が 1 以上の整数で、ほかの種類には無いこと
+- 地域が別の地域に含まれる（containedInPlace）とき、相手の level のほうが小さいこと
+- kinds.yml の種類は name が重複せず、日本語と英語の title・description を持ち、schema_org は schema.org の型であること
 - 実体には日本語と英語の title・description、https の url、1 つ以上の形（forms）があること
 - 形は digits（桁数）か letters（英字の文字数）のどちらか一方を持ち、正の整数で実体の中で重複せず、starts_with は digits より小さいこと
-- relations の property は schemaorg.vocabulary.properties にある語、entity は entities/ にある別の実体であること
+- 実体の relations の property は relations.yml にある名前、entity は entities/ にある別の実体であること
+- relations.yml の関係には日本語と英語の title・description、同じ意味の語（same_as）があり、name は schema.org・ダブリンコア・W3C の ORG の語のどれかであること。
+  どれにも無い名前は same_as の wikidata と、日本語と英語の reason を持つこと。same_as と inverse の schema.org の語は schemaorg.vocabulary.properties にあること
+- 関係の sources には entities/ にある実体か wikidata の subject と objects、出典、日本語と英語の note があり、license は dataset のライセンスの 1 つであること
+- 関係の sql は subject_id・object・object_id・valid_from・as_of・source_url を返し、subject_id・object・object_id の組が重複せず、ID の形が実体に合い、両端が同じでないこと
 - data_elements.csv の entity は entities/ にある名前であること
 - gif_term は gif.vocabulary.terms の同じ class にある語であること
 - schema_org は schemaorg.vocabulary.properties にある語であること
@@ -23,7 +31,7 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 - 指標の aliases（ほかの呼び名）は、ほかの指標の title・aliases と重ならないこと
 - データ項目の name と aliases はそれぞれ重複せず、互いに重ならないこと
 - links/<実体>.yml のファイル名は entities/ にある実体で、各項目には重複しない name、日本語と英語の title・description・unit、table・key・order・example・sql があること
-- links の table は sql に出てきて、key の列には Queria のカタログでその実体の印（entity）が付いていること
+- links の table は sql に出てきて、key の列には Queria のカタログでその実体の name か former_names の印（entity）が付いていること
 - links の sql は id の列と order・amount の列を返し、example の ID で 1 行以上を返すこと
 - uses/<用途>.yml には日本語と英語の title・description があり、entity は entities/ にある実体、links はその実体の links/ にある name であること
 """
@@ -64,14 +72,47 @@ def read_links() -> list[dict]:
     return [{**link, "entity": p.stem} for p in sorted((ROOT / "links").glob("*.yml")) for link in yaml.safe_load(p.read_text(encoding="utf-8"))]
 
 
+def read_relations() -> list[dict]:
+    import yaml
+
+    return yaml.safe_load((ROOT / "relations.yml").read_text(encoding="utf-8"))
+
+
 def read_uses() -> list[dict]:
     import yaml
 
     return [{**yaml.safe_load(p.read_text(encoding="utf-8")), "file": p.stem} for p in sorted((ROOT / "uses").glob("*.yml"))]
 
 
+def read_kinds() -> list[dict]:
+    import yaml
+
+    return yaml.safe_load((ROOT / "kinds.yml").read_text(encoding="utf-8"))
+
+
 def prefixed(e: dict) -> bool:
-    return e["name"].startswith(f"{e['country']}.") if e["country"] not in ("jp", "world") else "." not in e["name"]
+    return e["name"].startswith(f"{e['country']}.") if e["country"] != "world" else "." not in e["name"]
+
+
+def kind_problems(entities: list[dict], kinds: list[dict], types: set[str]) -> list[str]:
+    names = [k.get("name") for k in kinds]
+    former = [n for e in entities for n in e.get("former_names") or []]
+    levels = {e["name"]: e.get("level") for e in entities if e.get("kind") == "area"}
+    ranked = lambda e: {"country": e.get("level") == 0, "area": isinstance(e.get("level"), int) and e["level"] >= 1}.get(e.get("kind"), "level" not in e)
+    return [
+        *(f"kinds.yml: {n} が重複している" for n in duplicates([str(n) for n in names])),
+        *(f"kinds.yml: {k.get('name')} の title と description に ja と en が無い" for k in kinds if not texts(k)),
+        *(f"kinds.yml: schema.org の型に {k['schema_org']} が無い" for k in kinds if "schema_org" in k and k["schema_org"] not in types),
+        *(f"{e['name']}: kinds.yml に {e.get('kind')} が無い" for e in entities if e.get("kind") not in names),
+        *(f"{e['name']}: level が kind の {e.get('kind')} に合わない" for e in entities if not ranked(e)),
+        *(f"{n}: former_names が重複しているか、今の name と重なる" for n in {*duplicates(former), *({*former} & {e["name"] for e in entities})}),
+        *(
+            f"{e['name']}: 含まれる先の {r['entity']} の level が小さくない"
+            for e in entities
+            for r in e.get("relations") or []
+            if r.get("property") == "containedInPlace" and r.get("entity") in levels and e["name"] in levels and ranked(e) and not levels[r["entity"]] < e["level"]
+        ),
+    ]
 
 
 def texts(e: dict, keys: tuple[str, ...] = ("title", "description")) -> bool:
@@ -91,13 +132,70 @@ def form_problems(e: dict) -> list[str]:
     ]
 
 
-def relation_problems(e: dict, entity_names: list[str], schemaorg: set[str]) -> list[str]:
+def relation_problems(e: dict, entity_names: list[str], relation_names: list[str]) -> list[str]:
     relations = e.get("relations") or []
     return [
-        *(f"{e['name']}: schema.org に {r.get('property')} が無い" for r in relations if r.get("property") not in schemaorg),
+        *(f"{e['name']}: relations.yml に {r.get('property')} が無い" for r in relations if r.get("property") not in relation_names),
         *(f"{e['name']}: relations の {r.get('entity')} が entities/ に無いか、自分を指している" for r in relations if r.get("entity") not in entity_names or r["entity"] == e["name"]),
         *(f"{e['name']}: relations の {p} が重複している" for p in duplicates([f"{r.get('property')} {r.get('entity')}" for r in relations])),
     ]
+
+
+SAME_AS = ("schema_org", "dcterms", "org", "wikidata", "wikidata_inverse")
+RELATION_COLUMNS = ["subject_id", "object", "object_id", "valid_from", "as_of", "source_url"]
+
+
+def vocabulary_relation_problems(r: dict, entity_names: list[str], schemaorg: set[str]) -> list[str]:
+    name, same, sources = r.get("name"), r.get("same_as") or {}, r.get("sources") or []
+    ends = {*entity_names, "wikidata"}
+    standard = name in [same.get(k) for k in ("schema_org", "dcterms", "org")]
+    terms = [t for t in (same.get("schema_org"), r.get("inverse") if same.get("schema_org") == name else None) if t]
+    return [
+        *([f"{name}: title と description に ja と en が無い"] if not texts(r) else []),
+        *([f"{name}: same_as が無い"] if not same else []),
+        *(f"{name}: same_as に {k} は書けない" for k in same if k not in SAME_AS),
+        *(f"{name}: schema.org に {t} が無い" for t in terms if t not in schemaorg),
+        *(f"{name}: {same[k]} が Wikidata のプロパティの形でない" for k in ("wikidata", "wikidata_inverse") if k in same and not re.fullmatch(r"P\d+", str(same[k]))),
+        *([f"{name}: 標準の語に無い名前なので、same_as の wikidata と、ja と en の reason が要る"] if not standard and not ("wikidata" in same and texts(r, ("reason",))) else []),
+        *([f"{name}: sources が無い"] if not sources else []),
+        *(f"{name}: sources の {n} が entities/ に無い" for s in sources for n in [s.get("subject"), *(s.get("objects") or [None])] if n not in ends),
+        *(f"{name} {s.get('subject')}: note に ja と en が無い" for s in sources if not texts(s, ("note",))),
+        *(f"{name} {s.get('subject')}: source に title の ja と en、https の url が無い" for s in sources if not cited(s)),
+        *(f"{name} {s.get('subject')}: {k} が無い" for s in sources for k in ("dataset", "license", "sql") if not s.get(k)),
+    ]
+
+
+def licenses(dataset: str) -> list[str]:
+    import queria
+
+    return [entry["id"] for entry in queria.info(dataset)["dataset"]["licenses"]]
+
+
+def relation_value_problems(connect, r: dict, entities: list[dict]) -> list[str]:
+    """関係の sql を実行する。両端の ID の形は、実体なら forms の桁数、Wikidata の項目なら Q と数字。"""
+    digits = {e["name"]: [f["digits"] for f in e["forms"] if "digits" in f] for e in entities}
+    shape = lambda n: "Q[0-9]+" if n == "wikidata" else "|".join(f"[0-9]{{{d}}}" for d in digits[n])
+    found = []
+    for s in r["sources"]:
+        label = f"{r['name']} {s['subject']} {s['dataset']}"
+        known = " OR ".join(f"(object = '{n}' AND regexp_full_match(object_id, '{shape(n)}'))" for n in s["objects"])
+        result = connect().sql(f"CREATE TEMP TABLE pairs AS {s['sql']}; FROM pairs")
+        columns = result.columns
+        found += [f"{label}: 列が {', '.join(RELATION_COLUMNS)} でない"] if columns != RELATION_COLUMNS else []
+        if columns != RELATION_COLUMNS:
+            continue
+        rows, subjects, pairs, bad, loops, uncited = result.aggregate(
+            f"""count(*), count(DISTINCT subject_id), count(DISTINCT (subject_id, object, object_id)),
+            count(*) FILTER (NOT coalesce(regexp_full_match(subject_id, '{shape(s['subject'])}') AND ({known}), false)),
+            count(*) FILTER (subject_id = object_id), count(*) FILTER (source_url IS NULL OR source_url NOT LIKE 'https://%')"""
+        ).fetchall()[0]
+        print(f"{label}: {subjects} 件から {rows} 本", file=sys.stderr)
+        found += [f"{label}: 1 行も無いか、両端の組が重複している"] if not rows or pairs != rows else []
+        found += [f"{label}: ID の形が合わない行が {bad} 行ある"] if bad else []
+        found += [f"{label}: 両端が同じ行が {loops} 行ある"] if loops else []
+        found += [f"{label}: source_url が無い行が {uncited} 行ある"] if uncited else []
+        found += [f"{label}: {s['dataset']} のライセンスに {s['license']} が無い"] if s["license"] not in licenses(s["dataset"]) else []
+    return found
 
 
 def cited(s: dict) -> bool:
@@ -196,7 +294,7 @@ def use_problems(use: dict, entity_names: list[str], links: list[dict]) -> list[
     ]
 
 
-def link_fact_problems(connect, link: dict, key_entity: str | None) -> list[str]:
+def link_fact_problems(connect, link: dict, key_entity: str | None, names: list[str]) -> list[str]:
     """key の列の実体の印を確かめ、sql を example の ID で実行する。データセットごとに読むバージョンが違うので、項目ごとに接続する。"""
     label = f"{link['entity']}.{link['name']}"
     example = str(link["example"]).replace("'", "''")
@@ -204,7 +302,7 @@ def link_fact_problems(connect, link: dict, key_entity: str | None) -> list[str]
     rows = connect().sql(f"SELECT {columns} FROM (SELECT * FROM ({link['sql']}) WHERE id = '{example}' ORDER BY {link['order']})").fetchall()[0][0]
     print(f"{label}: {link['example']} で {rows} 行", file=sys.stderr)
     return [
-        *([f"{label}: {link['table']} の {link['key']} に entity: {link['entity']} が付いていない"] if key_entity != link["entity"] else []),
+        *([f"{label}: {link['table']} の {link['key']} に entity: {link['entity']} が付いていない"] if key_entity not in names else []),
         *([f"{label}: example の {link['example']} で 1 行も返らない"] if not rows else []),
     ]
 
@@ -239,7 +337,7 @@ def alias_problems(indicators: list[dict]) -> list[str]:
     return [f"indicators: 「{n}」が 2 つ以上の指標の title か aliases にある" for n in duplicates([n for i in indicators for n in indicator_names(i)])]
 
 
-def problems(entities: list[dict], elements: list[dict], gif: set[tuple[str, str]], schemaorg: set[str]) -> list[str]:
+def problems(entities: list[dict], relation_names: list[str], elements: list[dict], gif: set[tuple[str, str]], schemaorg: set[str]) -> list[str]:
     entity_names = [e["name"] for e in entities]
     names = [e["name"] for e in elements]
     aliases = [a for e in elements for a in e["aliases"].split(";") if a]
@@ -249,7 +347,7 @@ def problems(entities: list[dict], elements: list[dict], gif: set[tuple[str, str
         *(f"{e['name']}: title と description に ja と en が無い" for e in entities if not texts(e)),
         *(f"{e['name']}: url が https でない" for e in entities if not str(e.get("url", "")).startswith("https://")),
         *(p for e in entities for p in form_problems(e)),
-        *(p for e in entities for p in relation_problems(e, entity_names, schemaorg)),
+        *(p for e in entities for p in relation_problems(e, entity_names, relation_names)),
         *(f"{e['name']}: entity の {e['entity']} が entities/ に無い" for e in elements if e["entity"] and e["entity"] not in entity_names),
         *(f"{e['name']}: GIF の {e['gif_class']} に {e['gif_term']} が無い" for e in elements if e["gif_term"] and (e["gif_class"], e["gif_term"]) not in gif),
         *(f"{e['name']}: schema.org に {e['schema_org']} が無い" for e in elements if e["schema_org"] and e["schema_org"] not in schemaorg),
@@ -271,18 +369,28 @@ if __name__ == "__main__":
 
     connect = lambda: queria.connect(token=os.environ.get("QUERIA_TOKEN") or None)
     con = connect()
-    indicators, entities, links, uses = read_indicators(), read_entities(), read_links(), read_uses()
+    types = {r[0] for r in con.sql("SELECT name FROM schemaorg.vocabulary.types").fetchall()}
+    indicators, entities, links, uses, relations = read_indicators(), read_entities(), read_links(), read_uses(), read_relations()
+    gif, schemaorg = vocabularies(con)
+    relation_names = [str(r.get("name")) for r in relations]
     entity_names = [e["name"] for e in entities]
+    names_of = {e["name"]: [e["name"], *(e.get("former_names") or [])] for e in entities}
     shape = [*alias_problems(indicators), *(p for i in indicators for p in [*indicator_problems(i), *entity_source_problems(i, entity_names)])]
     link_shape = [
         *(p for link in links for p in link_problems(link, entity_names)),
         *(f"{n}: links の name が重複している" for n in duplicates([f"{link['entity']}.{link.get('name')}" for link in links])),
         *(p for use in uses for p in use_problems(use, entity_names, links)),
     ]
+    relation_shape = [
+        *(f"{n}: relations.yml の name が重複している" for n in duplicates(relation_names)),
+        *(p for r in relations for p in vocabulary_relation_problems(r, entity_names, schemaorg)),
+    ]
     found = [
-        *problems(entities, read("data_elements.csv"), *vocabularies(con)),
+        *kind_problems(entities, read_kinds(), types),
+        *problems(entities, relation_names, read("data_elements.csv"), gif, schemaorg),
+        *(relation_shape or [p for r in relations for p in relation_value_problems(connect, r, entities)]),
         *(shape or [p for i in indicators for p in [*value_problems(con, i), *entity_value_problems(connect, i, entities)]]),
-        *(link_shape or [p for link in links for p in link_fact_problems(connect, link, key_entity(link))]),
+        *(link_shape or [p for link in links for p in link_fact_problems(connect, link, key_entity(link), names_of[link["entity"]])]),
     ]
     print("\n".join(found) or "ok", file=sys.stderr)
     sys.exit(1 if found else 0)

@@ -1,0 +1,34 @@
+# 国をまたいで共通の種類。entities/ の実体は、kind にこの name を 1 つ書く。
+
+- name: country
+  title: { ja: "国", en: "Country" }
+  description:
+    ja: "国と、国に準じる地域"
+    en: "A country or a territory treated like one"
+  schema_org: Country
+
+- name: area
+  title: { ja: "地域", en: "Area" }
+  description:
+    ja: "国の中を分けた行政区画と、統計のための地域。広さの順を level で示す"
+    en: "An administrative division of a country, or an area drawn for statistics. The level gives its rank by size"
+  schema_org: AdministrativeArea
+
+- name: organization
+  title: { ja: "会社・団体", en: "Organization" }
+  description:
+    ja: "会社、官公庁などの法人と団体"
+    en: "A company, a public body or another organization"
+  schema_org: Organization
+
+- name: grid
+  title: { ja: "メッシュ", en: "Grid square" }
+  description:
+    ja: "緯度と経度で等間隔に分けた区画。行政区画の境に沿わない"
+    en: "A square cut at regular steps of latitude and longitude. It does not follow administrative borders"
+
+- name: postal_code
+  title: { ja: "郵便番号", en: "Postal code" }
+  description:
+    ja: "郵便の配達のための区域"
+    en: "An area drawn for mail delivery"
