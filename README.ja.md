@@ -104,7 +104,7 @@ JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
   - `source`: 出典。`title` は配布元と統計の名前、`url` は配布元のサイトのページ
   - `note`: 時点や対象の年齢など、ほかの地域と定義が違うところ
   - `comparable`（任意）: 定義の違いが大きく、ほかの地域と同じ図に並べられないときに `false`
-- `entities`: 国より細かい地域や会社についての、実体ごとの取り出し方。1 つの実体に、基準にする出典を 1 つ決めて書く
+- `entities`: 国・市区町村・会社など、同じ種類の実体をまとめて引く取り出し方。1 つの実体に、基準にする出典を 1 つ決めて書く
   - `entity`: `entities/` の実体の `name`
   - `sql`: `id`（実体の ID）・`date`（時点か決算期の末日）・`value`（値）を返す SQL。`id` と `date` の組で 1 行
   - `source`・`note`: `sources` と同じ
@@ -175,7 +175,7 @@ uv run scripts/check.py
 ```
 
 実体名の重複と国ごとのファイルの名前の付け方、実体に title・description・`url`・形があること、つながりの語が schema.org にあり相手の実体が `entities/` にあること、データ項目の `entity` が `entities/` にあること、GIF・schema.org の語が実在すること、
-`name` がそれらの snake_case であること、`aliases` が重複しないこと、指標の `sql` が 1 年に 1 行を返し、世界銀行の値との差が 5% 以内（単位が % の指標は 0.5 ポイント以内でもよい）であること、`entities` の `sql` が `id` と `date` の組で 1 行を返し、`id` の桁数が実体の形に合うことを確かめる。PR ごとに CI が回す。
+`name` がそれらの snake_case であること、`aliases` が重複しないこと、指標の `sql` が 1 年に 1 行を返し、世界銀行の値との差が 5% 以内（単位が % の指標は 0.5 ポイント以内でもよい）であること、`entities` の `sql` が `id` と `date` の組で 1 行を返し、`id` の桁数か文字数が実体の形に合うことを確かめる。PR ごとに CI が回す。
 
 ## ライセンス
 

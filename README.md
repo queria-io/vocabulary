@@ -107,7 +107,7 @@ Each file in `indicators/` holds one indicator:
   - `source`: what to cite. `title` is the publisher and the statistic, and `url` is its page on the publisher's website
   - `note`: where the definition differs from other areas, such as the reference date or the ages covered
   - `comparable` (optional): `false` when the definition differs too much to be shown on the same chart as other areas
-- `entities`: how to get it for entities smaller than a country, such as municipalities or companies. Each entity has one source chosen as the default
+- `entities`: how to get it for each entity of one kind, such as every country, municipality or company. Each entity has one source chosen as the default
   - `entity`: the `name` of an entity in `entities/`
   - `sql`: a query that returns `id` (the entity's ID), `date` (the reference date or the end of the fiscal period) and `value`, one row per `id` and `date`
   - `source`, `note`: same as in `sources`
