@@ -1,0 +1,27 @@
+name: net_migration
+title: { ja: "純移動（移入と移出の差）", en: "Net migration" }
+description:
+  ja: "1 年間に国外から移り住んだ人の数から、国外へ移り住んだ人の数を引いたもの。国籍は問わない"
+  en: "People moving into the country from abroad minus people moving out in a year, regardless of nationality"
+unit: { ja: "人", en: "people" }
+same_as:
+  worldbank: SM.POP.NETM
+sources:
+  - area: JP
+    note: { ja: "国連の世界人口推計の推計値。2023 年まで", en: "Estimates from the UN World Population Prospects, up to 2023" }
+    sql: |
+      SELECT year, net_migration * 1000 AS value
+      FROM un_population.prospects.indicators
+      WHERE country_code = 'JPN' AND variant = 'Medium' AND year <= 2023
+  - area: US
+    note: { ja: "国連の世界人口推計の推計値。2023 年まで", en: "Estimates from the UN World Population Prospects, up to 2023" }
+    sql: |
+      SELECT year, net_migration * 1000 AS value
+      FROM un_population.prospects.indicators
+      WHERE country_code = 'USA' AND variant = 'Medium' AND year <= 2023
+  - area: GB
+    note: { ja: "国連の世界人口推計の推計値。2023 年まで", en: "Estimates from the UN World Population Prospects, up to 2023" }
+    sql: |
+      SELECT year, net_migration * 1000 AS value
+      FROM un_population.prospects.indicators
+      WHERE country_code = 'GBR' AND variant = 'Medium' AND year <= 2023
