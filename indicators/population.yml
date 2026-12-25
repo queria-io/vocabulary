@@ -35,6 +35,15 @@ sources:
       SELECT year(period_start) AS year, value
       FROM ons.time_series.observations
       WHERE dataset_id = 'pop' AND series_id = 'UKPOP' AND frequency = 'annual'
+  - area: CA
+    note: { ja: "7 月 1 日", en: "1 July" }
+    source:
+      title: { ja: "カナダ統計局「推計人口」", en: "Statistics Canada, Population estimates" }
+      url: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710000501
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM statcan.time_series.observations
+      WHERE table_id = '17100005' AND series_id = 'v466668'
   - area: EU
     note: { ja: "1 月 1 日。2020 年 2 月以降の 27 か国", en: "1 January, the 27 member states since February 2020" }
     source:

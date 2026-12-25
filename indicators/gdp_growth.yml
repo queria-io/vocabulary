@@ -34,6 +34,20 @@ sources:
       SELECT year(period_start) AS year, value
       FROM ons.time_series.observations
       WHERE dataset_id = 'qna' AND series_id = 'IHYP' AND frequency = 'annual'
+  - area: CA
+    note: { ja: "暦年。四半期の実額から計算", en: "Calendar year, calculated from the quarterly real values" }
+    source:
+      title: { ja: "カナダ統計局「支出側の国内総生産」", en: "Statistics Canada, Gross domestic product, expenditure-based" }
+      url: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610010401
+    sql: |
+      SELECT year, (value / lag(value) OVER (ORDER BY year) - 1) * 100 AS value
+      FROM (
+        SELECT year(period_start) AS year, avg(value) AS value
+        FROM statcan.time_series.observations
+        WHERE table_id = '36100104' AND series_id = 'v62305752'
+        GROUP BY 1
+        HAVING count(value) = 4
+      )
   - area: EU
     note: { ja: "2020 年 2 月以降の 27 か国", en: "The 27 member states since February 2020" }
     source:

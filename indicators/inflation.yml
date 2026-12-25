@@ -34,6 +34,20 @@ sources:
       SELECT year(period_start) AS year, value
       FROM ons.time_series.observations
       WHERE dataset_id = 'mm23' AND series_id = 'L55O' AND frequency = 'annual'
+  - area: CA
+    note: { ja: "総合指数。持ち家の住宅ローンの利息や維持費を含む", en: "All-items index, including mortgage interest and upkeep costs of homeowners" }
+    source:
+      title: { ja: "カナダ統計局「消費者物価指数」", en: "Statistics Canada, Consumer Price Index" }
+      url: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401
+    sql: |
+      SELECT year, (value / lag(value) OVER (ORDER BY year) - 1) * 100 AS value
+      FROM (
+        SELECT year(period_start) AS year, avg(value) AS value
+        FROM statcan.time_series.observations
+        WHERE table_id = '18100004' AND series_id = 'v41690973'
+        GROUP BY 1
+        HAVING count(value) = 12
+      )
   - area: EU
     comparable: false
     note: { ja: "HICP。持ち家の住居費を含まない。2020 年 2 月以降の 27 か国", en: "HICP, without the housing costs of homeowners, the 27 member states since February 2020" }
