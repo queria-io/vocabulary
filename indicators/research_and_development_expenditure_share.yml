@@ -43,6 +43,51 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.STI.STP:DSD_MSTI@DF_MSTI' AND series_key = 'CAN.A.G.PT_B1GQ._Z._Z'
+  - area: DE
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「主要科学技術指標（MSTI）」", en: "OECD, Main Science and Technology Indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_MSTI%40DF_MSTI&df[ag]=OECD.STI.STP
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.STI.STP:DSD_MSTI@DF_MSTI' AND series_key = 'DEU.A.G.PT_B1GQ._Z._Z'
+  - area: FR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「主要科学技術指標（MSTI）」", en: "OECD, Main Science and Technology Indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_MSTI%40DF_MSTI&df[ag]=OECD.STI.STP
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.STI.STP:DSD_MSTI@DF_MSTI' AND series_key = 'FRA.A.G.PT_B1GQ._Z._Z'
+  - area: IT
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「主要科学技術指標（MSTI）」", en: "OECD, Main Science and Technology Indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_MSTI%40DF_MSTI&df[ag]=OECD.STI.STP
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.STI.STP:DSD_MSTI@DF_MSTI' AND series_key = 'ITA.A.G.PT_B1GQ._Z._Z'
+  - area: KR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「主要科学技術指標（MSTI）」", en: "OECD, Main Science and Technology Indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_MSTI%40DF_MSTI&df[ag]=OECD.STI.STP
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.STI.STP:DSD_MSTI@DF_MSTI' AND series_key = 'KOR.A.G.PT_B1GQ._Z._Z'
+  - area: AU
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「主要科学技術指標（MSTI）」", en: "OECD, Main Science and Technology Indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_MSTI%40DF_MSTI&df[ag]=OECD.STI.STP
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.STI.STP:DSD_MSTI@DF_MSTI' AND series_key = 'AUS.A.G.PT_B1GQ._Z._Z'
   - area: EU
     note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
     source:

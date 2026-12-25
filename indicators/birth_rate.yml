@@ -43,6 +43,51 @@ sources:
       SELECT year(period_start) AS year, value
       FROM statcan.time_series.observations
       WHERE table_id = '13100418' AND series_id = 'v21400975'
+  - area: DE
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「地域の人口統計」", en: "OECD, Regional demography statistics" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEMO&df[ag]=OECD.CFE.EDS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.DEU._Z.LIVE_BIRTHS.Y0._T.10P3HB'
+  - area: FR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「地域の人口統計」", en: "OECD, Regional demography statistics" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEMO&df[ag]=OECD.CFE.EDS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.FRA._Z.LIVE_BIRTHS.Y0._T.10P3HB'
+  - area: IT
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「地域の人口統計」", en: "OECD, Regional demography statistics" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEMO&df[ag]=OECD.CFE.EDS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.ITA._Z.LIVE_BIRTHS.Y0._T.10P3HB'
+  - area: KR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「地域の人口統計」", en: "OECD, Regional demography statistics" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEMO&df[ag]=OECD.CFE.EDS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.KOR._Z.LIVE_BIRTHS.Y0._T.10P3HB'
+  - area: AU
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「地域の人口統計」", en: "OECD, Regional demography statistics" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEMO&df[ag]=OECD.CFE.EDS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.AUS._Z.LIVE_BIRTHS.Y0._T.10P3HB'
   - area: EU
     note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
     source:

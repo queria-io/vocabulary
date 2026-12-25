@@ -43,6 +43,51 @@ sources:
       SELECT year(period_start) AS year, value
       FROM statcan.time_series.observations
       WHERE table_id = '13100418' AND series_id = 'v21400976'
+  - area: DE
+    note: { ja: "Eurostat の値", en: "From Eurostat" }
+    source:
+      title: { ja: "Eurostat「出生の指標」", en: "Eurostat, Fertility indicators" }
+      url: https://ec.europa.eu/eurostat/databrowser/product/view/demo_find
+    sql: |
+      SELECT year, value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'demo_find' AND series_key = 'A.TOTFERRT.DE'
+  - area: FR
+    note: { ja: "Eurostat の値", en: "From Eurostat" }
+    source:
+      title: { ja: "Eurostat「出生の指標」", en: "Eurostat, Fertility indicators" }
+      url: https://ec.europa.eu/eurostat/databrowser/product/view/demo_find
+    sql: |
+      SELECT year, value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'demo_find' AND series_key = 'A.TOTFERRT.FR'
+  - area: IT
+    note: { ja: "Eurostat の値", en: "From Eurostat" }
+    source:
+      title: { ja: "Eurostat「出生の指標」", en: "Eurostat, Fertility indicators" }
+      url: https://ec.europa.eu/eurostat/databrowser/product/view/demo_find
+    sql: |
+      SELECT year, value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'demo_find' AND series_key = 'A.TOTFERRT.IT'
+  - area: KR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「地域の人口統計」", en: "OECD, Regional demography statistics" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEMO&df[ag]=OECD.CFE.EDS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.KOR._Z.FERT_RATIO._T.F.BR_L_W'
+  - area: AU
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「地域の人口統計」", en: "OECD, Regional demography statistics" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEMO&df[ag]=OECD.CFE.EDS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.AUS._Z.FERT_RATIO._T.F.BR_L_W'
   - area: EU
     note: { ja: "2020 年 2 月以降の 27 か国", en: "The 27 member states since February 2020" }
     source:

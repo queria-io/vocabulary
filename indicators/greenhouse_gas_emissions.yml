@@ -25,6 +25,42 @@ sources:
       SELECT year, value / 1000 AS value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.ENV.EPI:DSD_AIR_GHG@DF_AIR_GHG' AND series_key = 'GBR.A.GHG._T.T_CO2E'
+  - area: DE
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「温室効果ガスの排出目録」", en: "OECD, Greenhouse gas emissions inventories" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AIR_GHG%40DF_AIR_GHG&df[ag]=OECD.ENV.EPI
+    sql: |
+      SELECT year, value / 1000 AS value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ENV.EPI:DSD_AIR_GHG@DF_AIR_GHG' AND series_key = 'DEU.A.GHG._T.T_CO2E'
+  - area: FR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「温室効果ガスの排出目録」", en: "OECD, Greenhouse gas emissions inventories" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AIR_GHG%40DF_AIR_GHG&df[ag]=OECD.ENV.EPI
+    sql: |
+      SELECT year, value / 1000 AS value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ENV.EPI:DSD_AIR_GHG@DF_AIR_GHG' AND series_key = 'FRA.A.GHG._T.T_CO2E'
+  - area: IT
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「温室効果ガスの排出目録」", en: "OECD, Greenhouse gas emissions inventories" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AIR_GHG%40DF_AIR_GHG&df[ag]=OECD.ENV.EPI
+    sql: |
+      SELECT year, value / 1000 AS value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ENV.EPI:DSD_AIR_GHG@DF_AIR_GHG' AND series_key = 'ITA.A.GHG._T.T_CO2E'
+  - area: KR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「温室効果ガスの排出目録」", en: "OECD, Greenhouse gas emissions inventories" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AIR_GHG%40DF_AIR_GHG&df[ag]=OECD.ENV.EPI
+    sql: |
+      SELECT year, value / 1000 AS value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ENV.EPI:DSD_AIR_GHG@DF_AIR_GHG' AND series_key = 'KOR.A.GHG._T.T_CO2E'
   - area: EU
     note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
     source:

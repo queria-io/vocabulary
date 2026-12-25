@@ -43,6 +43,51 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA' AND series_key = 'CAN.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
+  - area: DE
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「保健医療支出と財源」", en: "OECD, Health expenditure and financing" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SHA%40DF_SHA&df[ag]=OECD.ELS.HD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA' AND series_key = 'DEU.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
+  - area: FR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「保健医療支出と財源」", en: "OECD, Health expenditure and financing" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SHA%40DF_SHA&df[ag]=OECD.ELS.HD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA' AND series_key = 'FRA.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
+  - area: IT
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「保健医療支出と財源」", en: "OECD, Health expenditure and financing" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SHA%40DF_SHA&df[ag]=OECD.ELS.HD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA' AND series_key = 'ITA.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
+  - area: KR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「保健医療支出と財源」", en: "OECD, Health expenditure and financing" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SHA%40DF_SHA&df[ag]=OECD.ELS.HD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA' AND series_key = 'KOR.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
+  - area: AU
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「保健医療支出と財源」", en: "OECD, Health expenditure and financing" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SHA%40DF_SHA&df[ag]=OECD.ELS.HD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA' AND series_key = 'AUS.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
   - area: EU
     note: { ja: "2020 年 2 月以降の 27 か国", en: "The 27 member states since February 2020" }
     source:

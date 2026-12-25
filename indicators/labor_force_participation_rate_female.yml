@@ -47,3 +47,53 @@ sources:
       WHERE table_id = '14100287' AND series_id = 'v2064913'
       GROUP BY 1
       HAVING count(value) = 12
+  - area: DE
+    note: { ja: "15 歳以上。国際労働機関のモデル推計", en: "Ages 15 and over, ILO modelled estimates" }
+    source:
+      title: { ja: "国際労働機関「モデル推計」", en: "International Labour Organization, ILO modelled estimates" }
+      url: https://ilostat.ilo.org/methods/concepts-and-definitions/ilo-modelled-estimates/
+    sql: |
+      SELECT year, value
+      FROM ilo.ilostat.observations
+      WHERE indicator_id = 'EAP_2WAP_SEX_AGE_RT' AND area_code = 'DEU' AND sex_code = 'SEX_F'
+        AND classification1_code = 'AGE_YTHADULT_YGE15' AND year < year(current_date)
+  - area: FR
+    note: { ja: "15 歳以上。国際労働機関のモデル推計", en: "Ages 15 and over, ILO modelled estimates" }
+    source:
+      title: { ja: "国際労働機関「モデル推計」", en: "International Labour Organization, ILO modelled estimates" }
+      url: https://ilostat.ilo.org/methods/concepts-and-definitions/ilo-modelled-estimates/
+    sql: |
+      SELECT year, value
+      FROM ilo.ilostat.observations
+      WHERE indicator_id = 'EAP_2WAP_SEX_AGE_RT' AND area_code = 'FRA' AND sex_code = 'SEX_F'
+        AND classification1_code = 'AGE_YTHADULT_YGE15' AND year < year(current_date)
+  - area: IT
+    note: { ja: "15 歳以上。国際労働機関のモデル推計", en: "Ages 15 and over, ILO modelled estimates" }
+    source:
+      title: { ja: "国際労働機関「モデル推計」", en: "International Labour Organization, ILO modelled estimates" }
+      url: https://ilostat.ilo.org/methods/concepts-and-definitions/ilo-modelled-estimates/
+    sql: |
+      SELECT year, value
+      FROM ilo.ilostat.observations
+      WHERE indicator_id = 'EAP_2WAP_SEX_AGE_RT' AND area_code = 'ITA' AND sex_code = 'SEX_F'
+        AND classification1_code = 'AGE_YTHADULT_YGE15' AND year < year(current_date)
+  - area: KR
+    note: { ja: "15 歳以上。国際労働機関のモデル推計", en: "Ages 15 and over, ILO modelled estimates" }
+    source:
+      title: { ja: "国際労働機関「モデル推計」", en: "International Labour Organization, ILO modelled estimates" }
+      url: https://ilostat.ilo.org/methods/concepts-and-definitions/ilo-modelled-estimates/
+    sql: |
+      SELECT year, value
+      FROM ilo.ilostat.observations
+      WHERE indicator_id = 'EAP_2WAP_SEX_AGE_RT' AND area_code = 'KOR' AND sex_code = 'SEX_F'
+        AND classification1_code = 'AGE_YTHADULT_YGE15' AND year < year(current_date)
+  - area: AU
+    note: { ja: "15 歳以上。国際労働機関のモデル推計", en: "Ages 15 and over, ILO modelled estimates" }
+    source:
+      title: { ja: "国際労働機関「モデル推計」", en: "International Labour Organization, ILO modelled estimates" }
+      url: https://ilostat.ilo.org/methods/concepts-and-definitions/ilo-modelled-estimates/
+    sql: |
+      SELECT year, value
+      FROM ilo.ilostat.observations
+      WHERE indicator_id = 'EAP_2WAP_SEX_AGE_RT' AND area_code = 'AUS' AND sex_code = 'SEX_F'
+        AND classification1_code = 'AGE_YTHADULT_YGE15' AND year < year(current_date)
