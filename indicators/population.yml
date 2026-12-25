@@ -1,0 +1,34 @@
+name: population
+title: { ja: "総人口", en: "Total population" }
+description:
+  ja: "その国・地域に住む人の数。外国人を含む"
+  en: "Number of people living in the country or area, including foreign residents"
+unit: { ja: "人", en: "people" }
+same_as:
+  worldbank: SP.POP.TOTL
+  data_commons: Count_Person
+sources:
+  - area: JP
+    note: { ja: "10 月 1 日。千人単位で公表", en: "1 October, published in thousands" }
+    sql: |
+      SELECT year, population * 1000 AS value
+      FROM e_stat.population_estimates.population_by_prefecture_annual
+      WHERE area_code = '00000' AND sex_code = '000' AND population_type = '総人口'
+  - area: US
+    note: { ja: "年の平均。千人単位で公表", en: "Average over the year, published in thousands" }
+    sql: |
+      SELECT year(period_start) AS year, value * 1000 AS value
+      FROM bea.national.nipa_observations
+      WHERE series_code = 'B230RC' AND frequency = 'annual'
+  - area: GB
+    note: { ja: "6 月 30 日", en: "30 June" }
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM ons.time_series.observations
+      WHERE dataset_id = 'pop' AND series_id = 'UKPOP' AND frequency = 'annual'
+  - area: EU
+    note: { ja: "1 月 1 日。2020 年 2 月以降の 27 か国", en: "1 January, the 27 member states since February 2020" }
+    sql: |
+      SELECT year, value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'demo_pjan' AND series_key = 'A.NR.TOTAL.T.EU27_2020'
