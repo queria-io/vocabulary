@@ -1,0 +1,97 @@
+name: labor_productivity
+title: { ja: "1 時間あたりの労働生産性", en: "Labor productivity per hour worked" }
+description:
+  ja: "働いた 1 時間あたりに生み出した GDP。物価の違いと変化を除くため、基準年の価格と購買力平価でドルに直した値"
+  en: "Gross domestic product per hour worked. In US dollars at the prices of a base year and purchasing power parities, which removes differences and changes in prices"
+unit: { ja: "ドル（購買力平価）", en: "US dollars (PPP)" }
+sources:
+  - area: JP
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「生産性データベース」", en: "OECD, Productivity database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PDB%40DF_PDB&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_PDB@DF_PDB' AND series_key = 'JPN.A.GDPHRS._T.USD_PPP_H.LR.N._Z.PPP'
+  - area: US
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「生産性データベース」", en: "OECD, Productivity database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PDB%40DF_PDB&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_PDB@DF_PDB' AND series_key = 'USA.A.GDPHRS._T.USD_PPP_H.LR.N._Z.PPP'
+  - area: GB
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「生産性データベース」", en: "OECD, Productivity database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PDB%40DF_PDB&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_PDB@DF_PDB' AND series_key = 'GBR.A.GDPHRS._T.USD_PPP_H.LR.N._Z.PPP'
+  - area: CA
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「生産性データベース」", en: "OECD, Productivity database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PDB%40DF_PDB&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_PDB@DF_PDB' AND series_key = 'CAN.A.GDPHRS._T.USD_PPP_H.LR.N._Z.PPP'
+  - area: DE
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「生産性データベース」", en: "OECD, Productivity database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PDB%40DF_PDB&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_PDB@DF_PDB' AND series_key = 'DEU.A.GDPHRS._T.USD_PPP_H.LR.N._Z.PPP'
+  - area: FR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「生産性データベース」", en: "OECD, Productivity database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PDB%40DF_PDB&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_PDB@DF_PDB' AND series_key = 'FRA.A.GDPHRS._T.USD_PPP_H.LR.N._Z.PPP'
+  - area: IT
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「生産性データベース」", en: "OECD, Productivity database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PDB%40DF_PDB&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_PDB@DF_PDB' AND series_key = 'ITA.A.GDPHRS._T.USD_PPP_H.LR.N._Z.PPP'
+  - area: KR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「生産性データベース」", en: "OECD, Productivity database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PDB%40DF_PDB&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_PDB@DF_PDB' AND series_key = 'KOR.A.GDPHRS._T.USD_PPP_H.LR.N._Z.PPP'
+  - area: AU
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「生産性データベース」", en: "OECD, Productivity database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PDB%40DF_PDB&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_PDB@DF_PDB' AND series_key = 'AUS.A.GDPHRS._T.USD_PPP_H.LR.N._Z.PPP'
+  - area: EU
+    note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
+    source:
+      title: { ja: "OECD「生産性データベース」", en: "OECD, Productivity database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PDB%40DF_PDB&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_PDB@DF_PDB' AND series_key = 'EU27_2020.A.GDPHRS._T.USD_PPP_H.LR.N._Z.PPP'

@@ -1,0 +1,101 @@
+name: imports
+title: { ja: "輸入額", en: "Imports of goods and services" }
+description:
+  ja: "国外から買った物とサービスの合計。国民経済計算の値で、その年の価格と自国通貨で表す"
+  en: "Goods and services bought from abroad, from the national accounts, in current prices and local currency"
+unit: { ja: "自国通貨", en: "local currency" }
+same_as:
+  worldbank: NE.IMP.GNFS.CN
+sources:
+  - area: JP
+    note: { ja: "暦年。円", en: "Calendar year, in yen" }
+    source:
+      title: { ja: "内閣府「国民経済計算」", en: "Cabinet Office of Japan, National Accounts" }
+      url: https://www.esri.cao.go.jp/jp/sna/menu.html
+    sql: |
+      SELECT year, value * 1e9 AS value
+      FROM cao.national_accounts.gdp_expenditure_quarterly
+      WHERE item = '財貨・サービス > 輸入' AND measure = 'nominal' AND frequency = 'calendar_year' AND adjustment = 'original'
+  - area: US
+    note: { ja: "ドル", en: "In US dollars" }
+    source:
+      title: { ja: "米国経済分析局「国民所得・生産勘定」", en: "U.S. Bureau of Economic Analysis, National Income and Product Accounts" }
+      url: https://www.bea.gov/itable/national-gdp-and-personal-income
+    sql: |
+      SELECT year(period_start) AS year, value * 1e6 AS value
+      FROM bea.national.nipa_observations
+      WHERE series_code = 'B021RC' AND frequency = 'annual'
+  - area: GB
+    note: { ja: "ポンド", en: "In pounds sterling" }
+    source:
+      title: { ja: "英国国家統計局「英国経済計算」", en: "Office for National Statistics, UK Economic Accounts" }
+      url: https://www.ons.gov.uk/economy/grossdomesticproductgdp/datasets/unitedkingdomeconomicaccounts
+    sql: |
+      SELECT year(period_start) AS year, value * 1e6 AS value
+      FROM ons.time_series.observations
+      WHERE dataset_id = 'ukea' AND series_id = 'IKBI' AND frequency = 'annual'
+  - area: CA
+    note: { ja: "カナダドル。年率に直した四半期の値の平均", en: "In Canadian dollars, average of the quarterly values at annual rates" }
+    source:
+      title: { ja: "カナダ統計局「支出側の国内総生産」", en: "Statistics Canada, Gross domestic product, expenditure-based" }
+      url: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3610010401
+    sql: |
+      SELECT year(period_start) AS year, avg(value) * 1e6 AS value
+      FROM statcan.time_series.observations
+      WHERE table_id = '36100104' AND series_id = 'v62305779'
+      GROUP BY 1
+      HAVING count(value) = 4
+  - area: DE
+    note: { ja: "ユーロ。OECD の値", en: "In euros, from the OECD" }
+    source:
+      title: { ja: "OECD「年次の GDP と構成要素」", en: "OECD, Annual GDP and components" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NAMAIN10%40DF_TABLE1&df[ag]=OECD.SDD.NAD
+    sql: |
+      SELECT year, value * 1e6 AS value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1' AND series_key = 'A.DEU.S1.S1.P7._Z._Z._Z.XDC.V.N.T0102'
+  - area: FR
+    note: { ja: "ユーロ。OECD の値", en: "In euros, from the OECD" }
+    source:
+      title: { ja: "OECD「年次の GDP と構成要素」", en: "OECD, Annual GDP and components" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NAMAIN10%40DF_TABLE1&df[ag]=OECD.SDD.NAD
+    sql: |
+      SELECT year, value * 1e6 AS value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1' AND series_key = 'A.FRA.S1.S1.P7._Z._Z._Z.XDC.V.N.T0102'
+  - area: IT
+    note: { ja: "ユーロ。OECD の値", en: "In euros, from the OECD" }
+    source:
+      title: { ja: "OECD「年次の GDP と構成要素」", en: "OECD, Annual GDP and components" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NAMAIN10%40DF_TABLE1&df[ag]=OECD.SDD.NAD
+    sql: |
+      SELECT year, value * 1e6 AS value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1' AND series_key = 'A.ITA.S1.S1.P7._Z._Z._Z.XDC.V.N.T0102'
+  - area: KR
+    note: { ja: "ウォン。OECD の値", en: "In Korean won, from the OECD" }
+    source:
+      title: { ja: "OECD「年次の GDP と構成要素」", en: "OECD, Annual GDP and components" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NAMAIN10%40DF_TABLE1&df[ag]=OECD.SDD.NAD
+    sql: |
+      SELECT year, value * 1e6 AS value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1' AND series_key = 'A.KOR.S1.S1.P7._Z._Z._Z.XDC.V.N.T0102'
+  - area: AU
+    note: { ja: "豪ドル。OECD の値。会計年度（7 月〜翌年 6 月）の値を、終わる年で示す", en: "In Australian dollars, from the OECD, fiscal year from July to June, shown by the year it ends" }
+    source:
+      title: { ja: "OECD「年次の GDP と構成要素」", en: "OECD, Annual GDP and components" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NAMAIN10%40DF_TABLE1&df[ag]=OECD.SDD.NAD
+    sql: |
+      SELECT year + 1 AS year, value * 1e6 AS value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1' AND series_key = 'A.AUS.S1.S1.P7._Z._Z._Z.XDC.V.N.T0102'
+  - area: EU
+    note: { ja: "ユーロ。加盟国どうしの取引を含む。2020 年 2 月以降の 27 か国", en: "In euros, including trade between member states, the 27 member states since February 2020" }
+    source:
+      title: { ja: "Eurostat「国内総生産と主な構成要素」", en: "Eurostat, GDP and main components" }
+      url: https://ec.europa.eu/eurostat/databrowser/product/view/nama_10_gdp
+    sql: |
+      SELECT year, value * 1e6 AS value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'nama_10_gdp' AND series_key = 'A.CP_MEUR.P7.EU27_2020'

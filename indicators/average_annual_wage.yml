@@ -1,0 +1,88 @@
+name: average_annual_wage
+title: { ja: "平均年間賃金", en: "Average annual wage" }
+description:
+  ja: "雇われて働く人の 1 年の賃金の平均。パートタイムの人はフルタイムに換算する。物価の違いと変化を除くため、基準年の価格と購買力平価でドルに直した値"
+  en: "Average yearly wage of employees, with part-time jobs converted to full-time equivalents. In US dollars at the prices of a base year and purchasing power parities, which removes differences and changes in prices"
+unit: { ja: "ドル（購買力平価）", en: "US dollars (PPP)" }
+sources:
+  - area: JP
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「平均年間賃金」", en: "OECD, Average annual wages" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EARNINGS%40AV_AN_WAGE&df[ag]=OECD.ELS.SAE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.SAE:DSD_EARNINGS@AV_AN_WAGE' AND series_key = 'JPN.WG.USD_PPP.A.Q.MEAN._Z'
+  - area: US
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「平均年間賃金」", en: "OECD, Average annual wages" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EARNINGS%40AV_AN_WAGE&df[ag]=OECD.ELS.SAE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.SAE:DSD_EARNINGS@AV_AN_WAGE' AND series_key = 'USA.WG.USD_PPP.A.Q.MEAN._Z'
+  - area: GB
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「平均年間賃金」", en: "OECD, Average annual wages" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EARNINGS%40AV_AN_WAGE&df[ag]=OECD.ELS.SAE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.SAE:DSD_EARNINGS@AV_AN_WAGE' AND series_key = 'GBR.WG.USD_PPP.A.Q.MEAN._Z'
+  - area: CA
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「平均年間賃金」", en: "OECD, Average annual wages" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EARNINGS%40AV_AN_WAGE&df[ag]=OECD.ELS.SAE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.SAE:DSD_EARNINGS@AV_AN_WAGE' AND series_key = 'CAN.WG.USD_PPP.A.Q.MEAN._Z'
+  - area: DE
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「平均年間賃金」", en: "OECD, Average annual wages" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EARNINGS%40AV_AN_WAGE&df[ag]=OECD.ELS.SAE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.SAE:DSD_EARNINGS@AV_AN_WAGE' AND series_key = 'DEU.WG.USD_PPP.A.Q.MEAN._Z'
+  - area: FR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「平均年間賃金」", en: "OECD, Average annual wages" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EARNINGS%40AV_AN_WAGE&df[ag]=OECD.ELS.SAE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.SAE:DSD_EARNINGS@AV_AN_WAGE' AND series_key = 'FRA.WG.USD_PPP.A.Q.MEAN._Z'
+  - area: IT
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「平均年間賃金」", en: "OECD, Average annual wages" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EARNINGS%40AV_AN_WAGE&df[ag]=OECD.ELS.SAE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.SAE:DSD_EARNINGS@AV_AN_WAGE' AND series_key = 'ITA.WG.USD_PPP.A.Q.MEAN._Z'
+  - area: KR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「平均年間賃金」", en: "OECD, Average annual wages" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EARNINGS%40AV_AN_WAGE&df[ag]=OECD.ELS.SAE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.SAE:DSD_EARNINGS@AV_AN_WAGE' AND series_key = 'KOR.WG.USD_PPP.A.Q.MEAN._Z'
+  - area: AU
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「平均年間賃金」", en: "OECD, Average annual wages" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EARNINGS%40AV_AN_WAGE&df[ag]=OECD.ELS.SAE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.SAE:DSD_EARNINGS@AV_AN_WAGE' AND series_key = 'AUS.WG.USD_PPP.A.Q.MEAN._Z'

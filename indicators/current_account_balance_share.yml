@@ -1,0 +1,90 @@
+name: current_account_balance_share
+title: { ja: "経常収支の対 GDP 比", en: "Current account balance, share of GDP" }
+description:
+  ja: "貿易・サービスの収支に、海外との利子や配当、送金などの収支を加えた額が GDP に占める割合。黒字はプラス、赤字はマイナス"
+  en: "Balance of trade in goods and services plus income and transfers to and from abroad, as a share of gross domestic product. Positive for a surplus, negative for a deficit"
+unit: { ja: "%", en: "%" }
+same_as:
+  worldbank: BN.CAB.XOKA.GD.ZS
+sources:
+  - area: JP
+    note: { ja: "OECD の経済見通しの値。最近の年は推計を含む", en: "From the OECD Economic Outlook, with estimates for recent years" }
+    source:
+      title: { ja: "OECD「経済見通し」", en: "OECD, Economic Outlook" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EO%40DF_EO&df[ag]=OECD.ECO.MAD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'JPN.CBGDPR.A' AND year < year(current_date)
+  - area: US
+    note: { ja: "OECD の経済見通しの値。最近の年は推計を含む", en: "From the OECD Economic Outlook, with estimates for recent years" }
+    source:
+      title: { ja: "OECD「経済見通し」", en: "OECD, Economic Outlook" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EO%40DF_EO&df[ag]=OECD.ECO.MAD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'USA.CBGDPR.A' AND year < year(current_date)
+  - area: GB
+    note: { ja: "OECD の経済見通しの値。最近の年は推計を含む", en: "From the OECD Economic Outlook, with estimates for recent years" }
+    source:
+      title: { ja: "OECD「経済見通し」", en: "OECD, Economic Outlook" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EO%40DF_EO&df[ag]=OECD.ECO.MAD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'GBR.CBGDPR.A' AND year < year(current_date)
+  - area: CA
+    note: { ja: "OECD の経済見通しの値。最近の年は推計を含む", en: "From the OECD Economic Outlook, with estimates for recent years" }
+    source:
+      title: { ja: "OECD「経済見通し」", en: "OECD, Economic Outlook" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EO%40DF_EO&df[ag]=OECD.ECO.MAD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'CAN.CBGDPR.A' AND year < year(current_date)
+  - area: DE
+    note: { ja: "OECD の経済見通しの値。最近の年は推計を含む", en: "From the OECD Economic Outlook, with estimates for recent years" }
+    source:
+      title: { ja: "OECD「経済見通し」", en: "OECD, Economic Outlook" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EO%40DF_EO&df[ag]=OECD.ECO.MAD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'DEU.CBGDPR.A' AND year < year(current_date)
+  - area: FR
+    note: { ja: "OECD の経済見通しの値。最近の年は推計を含む", en: "From the OECD Economic Outlook, with estimates for recent years" }
+    source:
+      title: { ja: "OECD「経済見通し」", en: "OECD, Economic Outlook" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EO%40DF_EO&df[ag]=OECD.ECO.MAD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'FRA.CBGDPR.A' AND year < year(current_date)
+  - area: IT
+    note: { ja: "OECD の経済見通しの値。最近の年は推計を含む", en: "From the OECD Economic Outlook, with estimates for recent years" }
+    source:
+      title: { ja: "OECD「経済見通し」", en: "OECD, Economic Outlook" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EO%40DF_EO&df[ag]=OECD.ECO.MAD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'ITA.CBGDPR.A' AND year < year(current_date)
+  - area: KR
+    note: { ja: "OECD の経済見通しの値。最近の年は推計を含む", en: "From the OECD Economic Outlook, with estimates for recent years" }
+    source:
+      title: { ja: "OECD「経済見通し」", en: "OECD, Economic Outlook" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EO%40DF_EO&df[ag]=OECD.ECO.MAD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'KOR.CBGDPR.A' AND year < year(current_date)
+  - area: AU
+    note: { ja: "OECD の経済見通しの値。最近の年は推計を含む", en: "From the OECD Economic Outlook, with estimates for recent years" }
+    source:
+      title: { ja: "OECD「経済見通し」", en: "OECD, Economic Outlook" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EO%40DF_EO&df[ag]=OECD.ECO.MAD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'AUS.CBGDPR.A' AND year < year(current_date)

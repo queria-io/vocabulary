@@ -1,0 +1,88 @@
+name: relative_poverty_rate
+title: { ja: "相対的貧困率", en: "Relative poverty rate" }
+description:
+  ja: "税と給付の後の世帯の所得が、その国の中央値の半分に満たない人の割合。世帯の人数の違いを調整する"
+  en: "Share of people whose household income after taxes and benefits is below half the national median, adjusted for household size"
+unit: { ja: "%", en: "%" }
+sources:
+  - area: JP
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'JPN.A.PR_INC_DISP._Z.PT_POP._T.METH2012.D_CUR.PL_50'
+  - area: US
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'USA.A.PR_INC_DISP._Z.PT_POP._T.METH2012.D_CUR.PL_50'
+  - area: GB
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'GBR.A.PR_INC_DISP._Z.PT_POP._T.METH2012.D_CUR.PL_50'
+  - area: CA
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'CAN.A.PR_INC_DISP._Z.PT_POP._T.METH2012.D_CUR.PL_50'
+  - area: DE
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'DEU.A.PR_INC_DISP._Z.PT_POP._T.METH2012.D_CUR.PL_50'
+  - area: FR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'FRA.A.PR_INC_DISP._Z.PT_POP._T.METH2012.D_CUR.PL_50'
+  - area: IT
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'ITA.A.PR_INC_DISP._Z.PT_POP._T.METH2012.D_CUR.PL_50'
+  - area: KR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'KOR.A.PR_INC_DISP._Z.PT_POP._T.METH2012.D_CUR.PL_50'
+  - area: AU
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'AUS.A.PR_INC_DISP._Z.PT_POP._T.METH2012.D_CUR.PL_50'
