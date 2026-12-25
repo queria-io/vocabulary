@@ -97,6 +97,20 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.SDD.TPS:DSD_PRICES@DF_PRICES_ALL' AND series_key = 'AUS.A.N.CPI.PA._T.N.GY'
+  - area: SE
+    note: { ja: "総合指数。持ち家の住宅ローンの利息を含む", en: "All-items index, including mortgage interest of homeowners" }
+    source:
+      title: { ja: "スウェーデン統計局「消費者物価指数」", en: "Statistics Sweden, Consumer Price Index" }
+      url: https://www.statistikdatabasen.scb.se/goto/en/ssd/KPI2020COICOPM
+    sql: |
+      SELECT year, (value / lag(value) OVER (ORDER BY year) - 1) * 100 AS value
+      FROM (
+        SELECT year(period_start) AS year, avg(value) AS value
+        FROM scb.time_series.observations
+        WHERE table_id = 'TAB6598' AND series_id = 'TAB6598/00/0000080H'
+        GROUP BY 1
+        HAVING count(value) = 12
+      )
   - area: EU
     comparable: false
     note: { ja: "HICP。持ち家の住居費を含まない。2020 年 2 月以降の 27 か国", en: "HICP, without the housing costs of homeowners, the 27 member states since February 2020" }

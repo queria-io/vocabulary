@@ -94,6 +94,15 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.SDD.TPS:DSD_LFS@DF_IALFS_UNE_M' AND series_key = 'AUS.UNE_LF_M.PT_LF_SUB._Z.N._T.Y_GE15._Z.A'
+  - area: SE
+    note: { ja: "15〜74 歳。年平均", en: "Ages 15 to 74, annual average" }
+    source:
+      title: { ja: "スウェーデン統計局「労働力調査」", en: "Statistics Sweden, Labour Force Surveys" }
+      url: https://www.statistikdatabasen.scb.se/goto/en/ssd/AKURLBefAr
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM scb.time_series.observations
+      WHERE table_id = 'TAB6514' AND series_id = 'TAB6514/ALÖSP/O_DATA/1+2/tot15-74/000007V1'
   - area: EU
     note: { ja: "15〜74 歳。2020 年 2 月以降の 27 か国", en: "Ages 15 to 74, the 27 member states since February 2020" }
     source:

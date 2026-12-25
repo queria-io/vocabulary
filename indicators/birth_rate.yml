@@ -89,6 +89,28 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.AUS._Z.LIVE_BIRTHS.Y0._T.10P3HB'
+  - area: SE
+    note: { ja: "出生数を、前年末と年末の人口の平均で割って計算", en: "Births divided by the average of the populations at the start and end of the year" }
+    source:
+      title: { ja: "スウェーデン統計局「人口と増減」", en: "Statistics Sweden, Population and population changes" }
+      url: https://www.statistikdatabasen.scb.se/goto/en/ssd/BefUtvKon1749
+    sql: |
+      SELECT year, 1000 * e.value / ((p.value + b.value) / 2) AS value
+      FROM (
+        SELECT year(period_start) AS year, value
+        FROM scb.time_series.observations
+        WHERE table_id = 'TAB4365' AND series_id = 'TAB4365/1+2/0000001H'
+      ) e
+      JOIN (
+        SELECT year(period_start) AS year, value
+        FROM scb.time_series.observations
+        WHERE table_id = 'TAB4365' AND series_id = 'TAB4365/1+2/000000LV'
+      ) p USING (year)
+      JOIN (
+        SELECT year(period_start) + 1 AS year, value
+        FROM scb.time_series.observations
+        WHERE table_id = 'TAB4365' AND series_id = 'TAB4365/1+2/000000LV'
+      ) b USING (year)
   - area: EU
     note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
     source:

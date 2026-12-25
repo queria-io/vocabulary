@@ -87,3 +87,12 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.ELS.SAE:DSD_EARNINGS@AV_AN_WAGE' AND series_key = 'AUS.WG.USD_PPP.A.Q.MEAN._Z'
+  - area: SE
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「平均年間賃金」", en: "OECD, Average annual wages" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EARNINGS%40AV_AN_WAGE&df[ag]=OECD.ELS.SAE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.SAE:DSD_EARNINGS@AV_AN_WAGE' AND series_key = 'SWE.WG.USD_PPP.A.Q.MEAN._Z'

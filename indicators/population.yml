@@ -90,6 +90,15 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.AUS._Z.POP._T._T.PS'
+  - area: SE
+    note: { ja: "12 月 31 日", en: "31 December" }
+    source:
+      title: { ja: "スウェーデン統計局「人口と増減」", en: "Statistics Sweden, Population and population changes" }
+      url: https://www.statistikdatabasen.scb.se/goto/en/ssd/BefUtvKon1749
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM scb.time_series.observations
+      WHERE table_id = 'TAB4365' AND series_id = 'TAB4365/1+2/000000LV'
   - area: EU
     note: { ja: "1 月 1 日。2020 年 2 月以降の 27 か国", en: "1 January, the 27 member states since February 2020" }
     source:
