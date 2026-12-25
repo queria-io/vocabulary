@@ -1,5 +1,6 @@
 name: net_migration
 title: { ja: "純移動（移入と移出の差）", en: "Net migration" }
+aliases: ["純移動", "移民の純流入", "社会増減", "純移民数"]
 description:
   ja: "1 年間に国外から移り住んだ人の数から、国外へ移り住んだ人の数を引いたもの。国籍は問わない"
   en: "People moving into the country from abroad minus people moving out in a year, regardless of nationality"

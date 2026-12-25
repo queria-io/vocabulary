@@ -1,5 +1,6 @@
 name: trade_balance_share
 title: { ja: "貿易・サービス収支の対 GDP 比", en: "Trade balance of goods and services, share of GDP" }
+aliases: ["貿易収支", "貿易収支対GDP比", "trade balance"]
 description:
   ja: "輸出から輸入を引いた額が GDP に占める割合。物とサービスの両方を含む。黒字はプラス、赤字はマイナス"
   en: "Exports minus imports of goods and services, as a share of gross domestic product. Positive for a surplus, negative for a deficit"

@@ -1,5 +1,6 @@
 name: inflation
 title: { ja: "消費者物価の上昇率", en: "Consumer price inflation" }
+aliases: ["インフレ率", "物価上昇率", "インフレ", "inflation rate"]
 description:
   ja: "家計が買う物やサービスの価格の、前の年からの上昇率。年平均どうしを比べる"
   en: "Change in the prices of goods and services bought by households, comparing annual averages"

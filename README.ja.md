@@ -96,6 +96,7 @@ JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
 
 - `name`: 指標の名前。ファイル名と同じ
 - `title`・`description`・`unit`: 日本語（`ja`）と英語（`en`）。`unit` は取り出した後の単位
+- `aliases`（任意）: 指標のほかの呼び名（「賃金」「給料」）。検索で見つけるのに使う。ほかの指標の `title`・`aliases` と重ねない
 - `same_as`（任意）: 同じ指標を指す、ほかの一覧の ID。`worldbank` は World Development Indicators、
   `data_commons` は Data Commons の StatisticalVariable
 - `sources`: 地域ごとの取り出し方

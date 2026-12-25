@@ -1,5 +1,6 @@
 name: gini_coefficient
 title: { ja: "ジニ係数（所得の格差）", en: "Gini coefficient of disposable income" }
+aliases: ["ジニ係数", "所得格差", "格差", "Gini"]
 description:
   ja: "税と給付の後の世帯の所得が、人によってどれだけ違うか。世帯の人数の違いを調整する。全員が同じなら 0、1 人が全部を持つなら 1"
   en: "How unequally household income after taxes and benefits is spread across people, adjusted for household size. 0 when everyone has the same income, 1 when one person has it all"

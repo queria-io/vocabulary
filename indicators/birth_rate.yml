@@ -1,5 +1,6 @@
 name: birth_rate
 title: { ja: "出生率（人口千人あたり）", en: "Crude birth rate" }
+aliases: ["出生率", "粗出生率", "crude birth rate"]
 description:
   ja: "1 年間に生まれた子どもの数を、人口千人あたりで表したもの"
   en: "Live births in a year per 1,000 people"

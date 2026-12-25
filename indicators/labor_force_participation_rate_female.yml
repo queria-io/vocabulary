@@ -1,5 +1,6 @@
 name: labor_force_participation_rate_female
 title: { ja: "女性の労働力率", en: "Labor force participation rate, women" }
+aliases: ["女性の労働力率", "女性の労働参加率", "女性労働力率", "female labor force participation"]
 description:
   ja: "その年齢の女性の人口に占める、働いている人と失業者の合計の割合。年の平均"
   en: "Employed and unemployed women as a share of the female population of the ages covered, averaged over the year"

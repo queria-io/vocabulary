@@ -1,5 +1,6 @@
 name: life_expectancy
 title: { ja: "平均寿命", en: "Life expectancy at birth" }
+aliases: ["平均寿命", "寿命", "出生時平均余命"]
 description:
   ja: "その年の年齢ごとの死亡率が続くとしたときに、0 歳の子どもが平均して生きる年数。男女計"
   en: "Average number of years a newborn would live if the death rates by age of that year stayed the same, both sexes"

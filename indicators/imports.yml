@@ -1,5 +1,6 @@
 name: imports
 title: { ja: "輸入額", en: "Imports of goods and services" }
+aliases: ["輸入", "輸入額", "import"]
 description:
   ja: "国外から買った物とサービスの合計。国民経済計算の値で、その年の価格と自国通貨で表す"
   en: "Goods and services bought from abroad, from the national accounts, in current prices and local currency"

@@ -1,5 +1,6 @@
 name: current_account_balance_share
 title: { ja: "経常収支の対 GDP 比", en: "Current account balance, share of GDP" }
+aliases: ["経常収支", "経常収支対GDP比", "current account"]
 description:
   ja: "貿易・サービスの収支に、海外との利子や配当、送金などの収支を加えた額が GDP に占める割合。黒字はプラス、赤字はマイナス"
   en: "Balance of trade in goods and services plus income and transfers to and from abroad, as a share of gross domestic product. Positive for a surplus, negative for a deficit"

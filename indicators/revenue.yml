@@ -1,5 +1,6 @@
 name: revenue
 title: { ja: "売上高", en: "Revenue" }
+aliases: ["売上", "売上収益", "営業収益", "sales"]
 description:
   ja: "会社が 1 決算期に商品やサービスの提供で得た収入。営業収益や売上収益、銀行などの経常収益を含む"
   en: "Income a company earned from its goods and services in a fiscal period, including operating revenue and, for banks, ordinary income"

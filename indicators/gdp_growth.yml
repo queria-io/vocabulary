@@ -1,5 +1,6 @@
 name: gdp_growth
 title: { ja: "実質 GDP の成長率", en: "Real GDP growth" }
+aliases: ["経済成長率", "実質GDP成長率", "GDP成長率", "実質成長率", "economic growth"]
 description:
   ja: "物価の変動を除いた GDP の、前の年からの増減率"
   en: "Change in gross domestic product from the previous year, with price changes removed"

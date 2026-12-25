@@ -1,5 +1,6 @@
 name: gdp_per_capita
 title: { ja: "1 人あたりの名目 GDP", en: "GDP per capita, current prices" }
+aliases: ["1人あたりGDP", "一人当たりGDP", "1人あたり名目GDP", "GDP per capita"]
 description:
   ja: "名目 GDP を総人口で割った額。自国通貨で表す"
   en: "Gross domestic product in current prices divided by the population, in local currency"

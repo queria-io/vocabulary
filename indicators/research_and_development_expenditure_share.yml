@@ -1,5 +1,6 @@
 name: research_and_development_expenditure_share
 title: { ja: "研究開発費の対 GDP 比", en: "Research and development expenditure, share of GDP" }
+aliases: ["研究開発費", "R&D", "研究開発費対GDP比", "研究費"]
 description:
   ja: "企業・政府・大学・非営利団体が国内で使った研究開発費の合計が GDP に占める割合"
   en: "Total spending on research and development performed in the country by business, government, universities and non-profits, as a share of gross domestic product"

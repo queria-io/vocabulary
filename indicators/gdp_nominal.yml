@@ -1,5 +1,6 @@
 name: gdp_nominal
 title: { ja: "名目 GDP", en: "Gross domestic product, current prices" }
+aliases: ["GDP", "名目GDP", "国内総生産", "gross domestic product"]
 description:
   ja: "1 年間に国・地域の中で生み出された付加価値の合計。その年の価格と自国通貨で表す"
   en: "Value added produced in the country or area over a calendar year, in current prices and local currency"

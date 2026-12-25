@@ -1,5 +1,6 @@
 name: population
 title: { ja: "総人口", en: "Total population" }
+aliases: ["人口", "総人口"]
 description:
   ja: "その国・地域に住む人の数。外国人を含む"
   en: "Number of people living in the country or area, including foreign residents"

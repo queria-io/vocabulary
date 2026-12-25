@@ -98,6 +98,7 @@ Each file in `indicators/` holds one indicator:
 
 - `name`: the name of the indicator, same as the file name
 - `title`, `description`, `unit`: in Japanese (`ja`) and English (`en`). `unit` is the unit of the values the SQL returns
+- `aliases` (optional): other names for the indicator ("wage", "salary"), used to find it by search. An alias must not be a `title` or an alias of another indicator
 - `same_as` (optional): the ID of the same indicator in other lists. `worldbank` is World Development Indicators and
   `data_commons` is a Data Commons StatisticalVariable
 - `sources`: how to get it for each area

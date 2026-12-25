@@ -1,5 +1,6 @@
 name: total_fertility_rate
 title: { ja: "合計特殊出生率", en: "Total fertility rate" }
+aliases: ["合計特殊出生率", "出生率（合計特殊）", "TFR", "fertility rate"]
 description:
   ja: "その年の年齢ごとの出生率で、1 人の女性が一生の間に産む子どもの数"
   en: "Number of children a woman would have over her lifetime at the birth rates by age of that year"

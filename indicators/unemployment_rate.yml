@@ -1,5 +1,6 @@
 name: unemployment_rate
 title: { ja: "失業率", en: "Unemployment rate" }
+aliases: ["完全失業率", "失業", "unemployment"]
 description:
   ja: "労働力人口（働いている人と失業者の合計）に占める失業者の割合。年の平均"
   en: "Unemployed people as a share of the labor force (employed plus unemployed), averaged over the year"
