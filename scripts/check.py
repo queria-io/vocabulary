@@ -18,7 +18,7 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 - 語彙の語がある行の name は、GIF か schema.org の語を snake_case にしたものであること
 - indicators/<name>.yml には日本語と英語の title・description・unit と、国ごとに 1 つの取り出し方（sources）か、実体ごとに 1 つの取り出し方（entities）があること
 - entities の項目には entities/ にある実体、出典、日本語と英語の note・reason があり、others には出典と、日本語と英語の difference があること
-- entities と others の sql は id・date・value を返し、id と date の組が重複せず、id の桁数が実体の形のどれかに合うこと
+- entities と others の sql は id・date・value を返し、id と date の組が重複せず、id の桁数か文字数が実体の形のどれかに合うこと
 - 取り出し方の sql は 1 年に 1 行を返し、世界銀行の値との差が、直近の重なる 5 年の中央値で 5% 以内か、単位が % の指標では 0.5 ポイント以内であること
 - 指標の aliases（ほかの呼び名）は、ほかの指標の title・aliases と重ならないこと
 - データ項目の name と aliases はそれぞれ重複せず、互いに重ならないこと
@@ -120,7 +120,7 @@ def entity_source_problems(i: dict, entity_names: list[str]) -> list[str]:
 
 def entity_value_problems(connect, i: dict, entities: list[dict]) -> list[str]:
     """entities と others の sql を実行する。データセットごとに読むバージョンが違うので、項目ごとに接続する。"""
-    digits = {e["name"]: [f["digits"] for f in e["forms"] if "digits" in f] for e in entities}
+    sizes = {e["name"]: [f.get("digits", f.get("letters")) for f in e["forms"]] for e in entities}
     found = []
     for e in i.get("entities") or []:
         for s in [e, *(e.get("others") or [])]:
@@ -130,7 +130,7 @@ def entity_value_problems(connect, i: dict, entities: list[dict]) -> list[str]:
             ).fetchall()[0]
             print(f"{label}: {ids} 件、{rows} 行", file=sys.stderr)
             found += [f"{label}: 値が無いか、id と date の組が重複している"] if not rows or keys != rows else []
-            found += [f"{label}: id の桁数 {sorted(lengths)} が {e['entity']} の形に無い"] if not set(lengths or []) <= set(digits[e["entity"]]) else []
+            found += [f"{label}: id の長さ {sorted(lengths)} が {e['entity']} の形に無い"] if not set(lengths or []) <= set(sizes[e["entity"]]) else []
     return found
 
 
