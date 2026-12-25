@@ -15,7 +15,7 @@ other tools can too. Anyone can propose a change by pull request.
 - `data_elements.csv`: what a column represents, and its standard name. These are data elements
   in the sense of ISO/IEC 11179
 - `indicators/<indicator>.yml`: how to get the same statistic, such as population or unemployment, from each country's own
-  tables, which differ in layout and unit
+  tables, which differ in layout and unit, and which source to use for each municipality or company
 - `links/<entity>.yml`: facts about an entity. Each one ties the entity to a table, such as "a corporation files financial statements"
 - `uses/<use>.yml`: the facts to read for one purpose, picked from `links/` and put in order
 
@@ -107,6 +107,14 @@ Each file in `indicators/` holds one indicator:
   - `source`: what to cite. `title` is the publisher and the statistic, and `url` is its page on the publisher's website
   - `note`: where the definition differs from other areas, such as the reference date or the ages covered
   - `comparable` (optional): `false` when the definition differs too much to be shown on the same chart as other areas
+- `entities`: how to get it for entities smaller than a country, such as municipalities or companies. Each entity has one source chosen as the default
+  - `entity`: the `name` of an entity in `entities/`
+  - `sql`: a query that returns `id` (the entity's ID), `date` (the reference date or the end of the fiscal period) and `value`, one row per `id` and `date`
+  - `source`, `note`: same as in `sources`
+  - `reason`: why this source is the default
+  - `others` (optional): other sources of the same indicator. Each has `source` and `sql`, and `difference` says why its values differ
+
+A file needs `sources`, `entities` or both. To choose the default source, check in this order that it fits the definition of the indicator, covers every entity, adds up to the figures of larger areas, matches the source of the indicators shown with it, and is recent.
 
 To put countries side by side, join the queries with `UNION ALL`:
 
@@ -171,7 +179,7 @@ uv run scripts/check.py
 
 Checks that entity names are unique and follow their country's file, that each entity has its titles, descriptions, `url` and
 forms, that each relation uses a schema.org property and points to an existing entity, that every `entity` in `data_elements.csv` exists in `entities/`, that
-the GIF and schema.org terms exist, that `name` is their snake_case form, that `aliases` do not collide, and that the SQL of each indicator returns one row per year and stays within 5% of the World Bank value, or within 0.5 points when the unit is %. CI runs it on every pull request.
+the GIF and schema.org terms exist, that `name` is their snake_case form, that `aliases` do not collide, and that the SQL of each indicator returns one row per year and stays within 5% of the World Bank value, or within 0.5 points when the unit is %, and that the SQL under `entities` returns one row per `id` and `date` with IDs in one of the entity's forms. CI runs it on every pull request.
 
 ## License
 
