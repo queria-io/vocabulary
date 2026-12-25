@@ -1,0 +1,33 @@
+name: population_65_and_over_share
+title: { ja: "65 歳以上の人口の割合", en: "Population aged 65 and over" }
+description:
+  ja: "総人口に占める 65 歳以上の人の割合"
+  en: "People aged 65 and over as a share of the total population"
+unit: { ja: "%", en: "%" }
+same_as:
+  worldbank: SP.POP.65UP.TO.ZS
+sources:
+  - area: JP
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.JPN._Z.POP.Y_GE65._T.PT_POP'
+  - area: US
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.USA._Z.POP.Y_GE65._T.PT_POP'
+  - area: GB
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.GBR._Z.POP.Y_GE65._T.PT_POP'
+  - area: EU
+    note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.EU27_2020._Z.POP.Y_GE65._T.PT_POP'

@@ -1,0 +1,33 @@
+name: death_rate
+title: { ja: "死亡率（人口千人あたり）", en: "Crude death rate" }
+description:
+  ja: "1 年間に亡くなった人の数を、人口千人あたりで表したもの。年齢の構成の違いは調整していない"
+  en: "Deaths in a year per 1,000 people, not adjusted for the age structure"
+unit: { ja: "人口千人あたり", en: "per 1,000 people" }
+same_as:
+  worldbank: SP.DYN.CDRT.IN
+sources:
+  - area: JP
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.JPN._Z.MORT._T._T.10P3HB'
+  - area: US
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.USA._Z.MORT._T._T.10P3HB'
+  - area: GB
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.GBR._Z.MORT._T._T.10P3HB'
+  - area: EU
+    note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.EU27_2020._Z.MORT._T._T.10P3HB'

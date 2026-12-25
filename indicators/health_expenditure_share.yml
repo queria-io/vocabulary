@@ -1,0 +1,33 @@
+name: health_expenditure_share
+title: { ja: "保健医療支出の対 GDP 比", en: "Health expenditure, share of GDP" }
+description:
+  ja: "医療・介護などの保健サービスと医薬品への支出が GDP に占める割合。設備への投資は含まない"
+  en: "Spending on health care, long-term care and medical goods as a share of gross domestic product, excluding investment"
+unit: { ja: "%", en: "%" }
+same_as:
+  worldbank: SH.XPD.CHEX.GD.ZS
+sources:
+  - area: JP
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA' AND series_key = 'JPN.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
+  - area: US
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA' AND series_key = 'USA.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
+  - area: GB
+    note: { ja: "OECD の値", en: "From the OECD" }
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA' AND series_key = 'GBR.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
+  - area: EU
+    note: { ja: "2020 年 2 月以降の 27 か国", en: "The 27 member states since February 2020" }
+    sql: |
+      SELECT year, value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'hlth_sha11_hf' AND series_key = 'A.PC_GDP.TOT_HF.EU27_2020'
