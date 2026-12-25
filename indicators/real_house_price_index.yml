@@ -1,0 +1,88 @@
+name: real_house_price_index
+title: { ja: "実質住宅価格指数", en: "Real house price index" }
+description:
+  ja: "住宅の売買価格を、消費者が買う物やサービスの物価で割り、2015年を100とした指数。物価より速く上がったかを示し、国どうしの価格の高さは比べられない"
+  en: "House prices divided by consumer prices, with 2015 as 100. It shows whether prices rose faster than inflation, not which country is more expensive"
+unit: { ja: "（2015年=100）", en: "(2015 = 100)" }
+sources:
+  - area: JP
+    note: { ja: "OECD の値。四半期の値の平均", en: "From the OECD, average of the quarterly values" }
+    source:
+      title: { ja: "OECD「住宅価格の分析指標」", en: "OECD, Analytical house prices indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES&df[ag]=OECD.ECO.MPD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MPD:DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES' AND series_key = 'JPN.A.RHP.IX'
+  - area: US
+    note: { ja: "OECD の値。四半期の値の平均", en: "From the OECD, average of the quarterly values" }
+    source:
+      title: { ja: "OECD「住宅価格の分析指標」", en: "OECD, Analytical house prices indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES&df[ag]=OECD.ECO.MPD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MPD:DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES' AND series_key = 'USA.A.RHP.IX'
+  - area: GB
+    note: { ja: "OECD の値。四半期の値の平均", en: "From the OECD, average of the quarterly values" }
+    source:
+      title: { ja: "OECD「住宅価格の分析指標」", en: "OECD, Analytical house prices indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES&df[ag]=OECD.ECO.MPD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MPD:DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES' AND series_key = 'GBR.A.RHP.IX'
+  - area: CA
+    note: { ja: "OECD の値。四半期の値の平均", en: "From the OECD, average of the quarterly values" }
+    source:
+      title: { ja: "OECD「住宅価格の分析指標」", en: "OECD, Analytical house prices indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES&df[ag]=OECD.ECO.MPD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MPD:DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES' AND series_key = 'CAN.A.RHP.IX'
+  - area: DE
+    note: { ja: "OECD の値。四半期の値の平均", en: "From the OECD, average of the quarterly values" }
+    source:
+      title: { ja: "OECD「住宅価格の分析指標」", en: "OECD, Analytical house prices indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES&df[ag]=OECD.ECO.MPD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MPD:DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES' AND series_key = 'DEU.A.RHP.IX'
+  - area: FR
+    note: { ja: "OECD の値。四半期の値の平均", en: "From the OECD, average of the quarterly values" }
+    source:
+      title: { ja: "OECD「住宅価格の分析指標」", en: "OECD, Analytical house prices indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES&df[ag]=OECD.ECO.MPD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MPD:DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES' AND series_key = 'FRA.A.RHP.IX'
+  - area: IT
+    note: { ja: "OECD の値。四半期の値の平均", en: "From the OECD, average of the quarterly values" }
+    source:
+      title: { ja: "OECD「住宅価格の分析指標」", en: "OECD, Analytical house prices indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES&df[ag]=OECD.ECO.MPD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MPD:DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES' AND series_key = 'ITA.A.RHP.IX'
+  - area: KR
+    note: { ja: "OECD の値。四半期の値の平均", en: "From the OECD, average of the quarterly values" }
+    source:
+      title: { ja: "OECD「住宅価格の分析指標」", en: "OECD, Analytical house prices indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES&df[ag]=OECD.ECO.MPD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MPD:DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES' AND series_key = 'KOR.A.RHP.IX'
+  - area: AU
+    note: { ja: "OECD の値。四半期の値の平均", en: "From the OECD, average of the quarterly values" }
+    source:
+      title: { ja: "OECD「住宅価格の分析指標」", en: "OECD, Analytical house prices indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES&df[ag]=OECD.ECO.MPD
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.ECO.MPD:DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES' AND series_key = 'AUS.A.RHP.IX'

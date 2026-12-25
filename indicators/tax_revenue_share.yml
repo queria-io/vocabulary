@@ -1,0 +1,88 @@
+name: tax_revenue_share
+title: { ja: "税と社会保険料の対 GDP 比", en: "Tax revenue, share of GDP" }
+description:
+  ja: "国と地方の税に社会保険料を加えた額が GDP に占める割合"
+  en: "Taxes of central, state and local governments plus social security contributions, as a share of gross domestic product"
+unit: { ja: "%", en: "%" }
+sources:
+  - area: JP
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「歳入統計」", en: "OECD, Revenue Statistics in OECD member countries" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REV_COMP_OECD%40DF_RSOECD&df[ag]=OECD.CTP.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD' AND series_key = 'JPN.TAX_REV.S13._T._T.PT_B1GQ.A'
+  - area: US
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「歳入統計」", en: "OECD, Revenue Statistics in OECD member countries" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REV_COMP_OECD%40DF_RSOECD&df[ag]=OECD.CTP.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD' AND series_key = 'USA.TAX_REV.S13._T._T.PT_B1GQ.A'
+  - area: GB
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「歳入統計」", en: "OECD, Revenue Statistics in OECD member countries" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REV_COMP_OECD%40DF_RSOECD&df[ag]=OECD.CTP.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD' AND series_key = 'GBR.TAX_REV.S13._T._T.PT_B1GQ.A'
+  - area: CA
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「歳入統計」", en: "OECD, Revenue Statistics in OECD member countries" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REV_COMP_OECD%40DF_RSOECD&df[ag]=OECD.CTP.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD' AND series_key = 'CAN.TAX_REV.S13._T._T.PT_B1GQ.A'
+  - area: DE
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「歳入統計」", en: "OECD, Revenue Statistics in OECD member countries" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REV_COMP_OECD%40DF_RSOECD&df[ag]=OECD.CTP.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD' AND series_key = 'DEU.TAX_REV.S13._T._T.PT_B1GQ.A'
+  - area: FR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「歳入統計」", en: "OECD, Revenue Statistics in OECD member countries" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REV_COMP_OECD%40DF_RSOECD&df[ag]=OECD.CTP.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD' AND series_key = 'FRA.TAX_REV.S13._T._T.PT_B1GQ.A'
+  - area: IT
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「歳入統計」", en: "OECD, Revenue Statistics in OECD member countries" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REV_COMP_OECD%40DF_RSOECD&df[ag]=OECD.CTP.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD' AND series_key = 'ITA.TAX_REV.S13._T._T.PT_B1GQ.A'
+  - area: KR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「歳入統計」", en: "OECD, Revenue Statistics in OECD member countries" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REV_COMP_OECD%40DF_RSOECD&df[ag]=OECD.CTP.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD' AND series_key = 'KOR.TAX_REV.S13._T._T.PT_B1GQ.A'
+  - area: AU
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「歳入統計」", en: "OECD, Revenue Statistics in OECD member countries" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REV_COMP_OECD%40DF_RSOECD&df[ag]=OECD.CTP.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD' AND series_key = 'AUS.TAX_REV.S13._T._T.PT_B1GQ.A'

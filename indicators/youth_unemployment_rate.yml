@@ -1,0 +1,94 @@
+name: youth_unemployment_rate
+title: { ja: "若年失業率", en: "Youth unemployment rate" }
+description:
+  ja: "15〜24 歳の労働力人口（働いている人と失業者の合計）に占める失業者の割合。年の平均"
+  en: "Unemployed people as a share of the labor force aged 15 to 24, averaged over the year"
+unit: { ja: "%", en: "%" }
+same_as:
+  worldbank: SL.UEM.1524.NE.ZS
+sources:
+  - area: JP
+    note: { ja: "15〜24 歳。月ごとの原数値の平均", en: "Ages 15 to 24, average of the monthly unadjusted rates" }
+    source:
+      title: { ja: "総務省統計局「労働力調査」", en: "Statistics Bureau of Japan, Labour Force Survey" }
+      url: https://www.stat.go.jp/data/roudou/
+    sql: |
+      SELECT year, avg(value) AS value
+      FROM e_stat.labor.employment_indicators_by_age
+      WHERE indicator = '完全失業率' AND frequency = '月次' AND area_code = '00000' AND sex_code = '0' AND age_class_code = '01'
+      GROUP BY year
+      HAVING count(*) = 12
+  - area: US
+    note: { ja: "16〜24 歳", en: "Ages 16 to 24" }
+    source:
+      title: { ja: "米国労働統計局「現在人口調査（CPS）」", en: "U.S. Bureau of Labor Statistics, Current Population Survey" }
+      url: https://data.bls.gov/timeseries/LNU04024887
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM bls.time_series.observations
+      WHERE series_id = 'LNU04024887' AND frequency = 'annual'
+  - area: GB
+    note: { ja: "16〜24 歳", en: "Ages 16 to 24" }
+    source:
+      title: { ja: "英国国家統計局「労働市場統計」", en: "Office for National Statistics, Labour market statistics" }
+      url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/datasets/labourmarketstatistics
+    sql: |
+      SELECT year(period_start) AS year, value
+      FROM ons.time_series.observations
+      WHERE dataset_id = 'lms' AND series_id = 'MGWY' AND frequency = 'annual'
+  - area: CA
+    note: { ja: "15〜24 歳。月ごとの原数値の平均", en: "Ages 15 to 24, average of the monthly unadjusted rates" }
+    source:
+      title: { ja: "カナダ統計局「労働力調査」", en: "Statistics Canada, Labour Force Survey" }
+      url: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410028701
+    sql: |
+      SELECT year(period_start) AS year, avg(value) AS value
+      FROM statcan.time_series.observations
+      WHERE table_id = '14100287' AND series_id = 'v2064921'
+      GROUP BY 1
+      HAVING count(value) = 12
+  - area: DE
+    note: { ja: "15〜24 歳。OECD の値", en: "Ages 15 to 24, from the OECD" }
+    source:
+      title: { ja: "OECD「月次の失業率」", en: "OECD, Monthly unemployment rates" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_LFS%40DF_IALFS_UNE_M&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_LFS@DF_IALFS_UNE_M' AND series_key = 'DEU.UNE_LF_M.PT_LF_SUB._Z.N._T.Y15T24._Z.A'
+  - area: FR
+    note: { ja: "15〜24 歳。OECD の値", en: "Ages 15 to 24, from the OECD" }
+    source:
+      title: { ja: "OECD「月次の失業率」", en: "OECD, Monthly unemployment rates" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_LFS%40DF_IALFS_UNE_M&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_LFS@DF_IALFS_UNE_M' AND series_key = 'FRA.UNE_LF_M.PT_LF_SUB._Z.N._T.Y15T24._Z.A'
+  - area: IT
+    note: { ja: "15〜24 歳。OECD の値", en: "Ages 15 to 24, from the OECD" }
+    source:
+      title: { ja: "OECD「月次の失業率」", en: "OECD, Monthly unemployment rates" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_LFS%40DF_IALFS_UNE_M&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_LFS@DF_IALFS_UNE_M' AND series_key = 'ITA.UNE_LF_M.PT_LF_SUB._Z.N._T.Y15T24._Z.A'
+  - area: KR
+    note: { ja: "15〜24 歳。OECD の値", en: "Ages 15 to 24, from the OECD" }
+    source:
+      title: { ja: "OECD「月次の失業率」", en: "OECD, Monthly unemployment rates" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_LFS%40DF_IALFS_UNE_M&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_LFS@DF_IALFS_UNE_M' AND series_key = 'KOR.UNE_LF_M.PT_LF_SUB._Z.N._T.Y15T24._Z.A'
+  - area: AU
+    note: { ja: "15〜24 歳。OECD の値", en: "Ages 15 to 24, from the OECD" }
+    source:
+      title: { ja: "OECD「月次の失業率」", en: "OECD, Monthly unemployment rates" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_LFS%40DF_IALFS_UNE_M&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.SDD.TPS:DSD_LFS@DF_IALFS_UNE_M' AND series_key = 'AUS.UNE_LF_M.PT_LF_SUB._Z.N._T.Y15T24._Z.A'

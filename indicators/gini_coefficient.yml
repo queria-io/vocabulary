@@ -1,0 +1,88 @@
+name: gini_coefficient
+title: { ja: "ジニ係数（所得の格差）", en: "Gini coefficient of disposable income" }
+description:
+  ja: "税と給付の後の世帯の所得が、人によってどれだけ違うか。世帯の人数の違いを調整する。全員が同じなら 0、1 人が全部を持つなら 1"
+  en: "How unequally household income after taxes and benefits is spread across people, adjusted for household size. 0 when everyone has the same income, 1 when one person has it all"
+unit: { ja: "（0〜1）", en: "(0 to 1)" }
+sources:
+  - area: JP
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'JPN.A.INC_DISP_GINI._Z.0_TO_1._T.METH2012.D_CUR._Z'
+  - area: US
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'USA.A.INC_DISP_GINI._Z.0_TO_1._T.METH2012.D_CUR._Z'
+  - area: GB
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'GBR.A.INC_DISP_GINI._Z.0_TO_1._T.METH2012.D_CUR._Z'
+  - area: CA
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'CAN.A.INC_DISP_GINI._Z.0_TO_1._T.METH2012.D_CUR._Z'
+  - area: DE
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'DEU.A.INC_DISP_GINI._Z.0_TO_1._T.METH2012.D_CUR._Z'
+  - area: FR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'FRA.A.INC_DISP_GINI._Z.0_TO_1._T.METH2012.D_CUR._Z'
+  - area: IT
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'ITA.A.INC_DISP_GINI._Z.0_TO_1._T.METH2012.D_CUR._Z'
+  - area: KR
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'KOR.A.INC_DISP_GINI._Z.0_TO_1._T.METH2012.D_CUR._Z'
+  - area: AU
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'AUS.A.INC_DISP_GINI._Z.0_TO_1._T.METH2012.D_CUR._Z'
