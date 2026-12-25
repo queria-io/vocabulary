@@ -87,3 +87,12 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'AUS.A.INC_DISP_GINI._Z.0_TO_1._T.METH2012.D_CUR._Z'
+  - area: SE
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「所得分配データベース」", en: "OECD, Income distribution database" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_WISE_IDD%40DF_IDD&df[ag]=OECD.WISE.INE
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.WISE.INE:DSD_WISE_IDD@DF_IDD' AND series_key = 'SWE.A.INC_DISP_GINI._Z.0_TO_1._T.METH2012.D_CUR._Z'

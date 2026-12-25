@@ -89,6 +89,15 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.AUS._Z.FERT_RATIO._T.F.BR_L_W'
+  - area: SE
+    note: { ja: "Eurostat の値", en: "From Eurostat" }
+    source:
+      title: { ja: "Eurostat「出生の指標」", en: "Eurostat, Fertility indicators" }
+      url: https://ec.europa.eu/eurostat/databrowser/product/view/demo_find
+    sql: |
+      SELECT year, value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'demo_find' AND series_key = 'A.TOTFERRT.SE'
   - area: EU
     note: { ja: "2020 年 2 月以降の 27 か国", en: "The 27 member states since February 2020" }
     source:

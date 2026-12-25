@@ -87,3 +87,12 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD' AND series_key = 'AUS.TAX_REV.S13._T._T.PT_B1GQ.A'
+  - area: SE
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「歳入統計」", en: "OECD, Revenue Statistics in OECD member countries" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REV_COMP_OECD%40DF_RSOECD&df[ag]=OECD.CTP.TPS
+    sql: |
+      SELECT year, value
+      FROM oecd.timeseries.observations
+      WHERE dataflow = 'OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD' AND series_key = 'SWE.TAX_REV.S13._T._T.PT_B1GQ.A'

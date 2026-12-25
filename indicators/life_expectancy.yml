@@ -89,6 +89,15 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.AUS._Z.LFEXP.Y0._T.Y'
+  - area: SE
+    note: { ja: "Eurostat の値", en: "From Eurostat" }
+    source:
+      title: { ja: "Eurostat「平均余命」", en: "Eurostat, Life expectancy by age and sex" }
+      url: https://ec.europa.eu/eurostat/databrowser/product/view/demo_mlexpec
+    sql: |
+      SELECT year, value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'demo_mlexpec' AND series_key = 'A.YR.T.Y_LT1.SE'
   - area: EU
     note: { ja: "2020 年 2 月以降の 27 か国", en: "The 27 member states since February 2020" }
     source:
