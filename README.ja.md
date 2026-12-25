@@ -15,6 +15,7 @@ Queria がここを読む。国・自治体・企業の誰でも PR で提案で
 - `data_elements.csv`: データ項目の語彙。列が「何を表すか」と、その標準の名前。
   ISO/IEC 11179 のデータ項目（data element）にあたる
 - `indicators/<指標>.yml`: 指標の語彙。人口や失業率など、国ごとに表も単位も違う統計を、同じ指標として取り出す方法
+- `relations.yml`: 実体と実体の関係の語彙。「施設が市区町村にある」「会社に親会社がある」のような関係の名前と、関係を取り出す SQL、出典、ライセンス
 - `links/<実体>.yml`: 実体についての事実の語彙。「法人が決算を開示している」のように、実体とテーブルを結ぶ
 - `uses/<用途>.yml`: 用途の語彙。ある用途で見る事実を、`links/` から選んで並べたもの
 
@@ -42,7 +43,7 @@ Queria がここを読む。国・自治体・企業の誰でも PR で提案で
 - `url`: コード体系を定めているページ
 - `forms`: コードの形。`title` と、`digits`（桁数）か、英字のコードなら `letters`（文字数）を持つ。`starts_with` は、先頭の桁がその桁数のコードであることを示す
   （6 桁の `city` のコードの先頭 5 桁は 5 桁のコード）。形の違う列は、その桁数で結合できる
-- `relations`（任意）: ほかの実体とのつながり。`property` に schema.org の語、`entity` に相手の実体を書く。
+- `relations`（任意）: ほかの実体とのつながり。`property` に `relations.yml` の関係の名前、`entity` に相手の実体を書く。
   書くのはつながりがあることだけ。合併や区の再編でコードは変わるので、結合はコードの先頭の桁を切り出さず、
   使う時点の両方のコードを持つ表で行う
 
@@ -89,6 +90,40 @@ JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
 ```
 
 読む側は、日本を先に、ほかのファイルを名前の順に並べる。
+
+## 関係
+
+`relations.yml` は、関係ごとに次を持つ。
+
+- `name`: 関係の名前。schema.org、ダブリンコア（`dcterms`）、W3C の [ORG](https://www.w3.org/TR/vocab-org/)（`org`）の順に、意味の合う語を探して使う。どれにも無いときだけ、Wikidata のプロパティの英語名を lowerCamelCase にして使う
+- `inverse`（任意）: 向きを逆にした関係の名前
+- `title`・`description`: 日本語（`ja`）と英語（`en`）
+- `same_as`: 同じ意味の語。`schema_org`・`dcterms`・`org` と、Wikidata のプロパティ（`wikidata`、向きが逆のものは `wikidata_inverse`）
+- `reason`（任意）: schema.org の語を使わなかった理由。どの標準にも無い名前では必ず書く
+- `sources`: 関係の取り出し方。同じ種類の両端に出典が 2 つ以上あるときは、先に書いたものを正とし、後のものは先の出典に無い関係を補うのに使う
+  - `subject`・`objects`: 関係の両端。`entities/` の実体の `name`。実体がまだ無い施設や駅などは `wikidata` と書き、ID に Wikidata の項目 ID（`Q` で始まる番号）を使う
+  - `dataset`: 原典を取り込んだ Queria のデータセット
+  - `license`: 原典の利用条件。`dataset` に書かれたライセンスの ID から選ぶ
+  - `source`・`note`: 指標の `sources` と同じ
+  - `sql`: 今も続いている関係を 1 行に 1 本返す SQL
+
+`sql` が返す列:
+
+- `subject_id`・`object`・`object_id`: 主語の ID、相手の実体の名前、相手の ID。この 3 つの組で 1 行
+- `valid_from`: 関係が始まった日。`isReplacedBy` では引き継いだ日。分からないときは NULL
+- `as_of`: その関係が書かれた資料の時点。分からないときは NULL
+- `source_url`: その関係が書かれたページ。1 本ずつのページが無いときは、配布元のページ
+
+出典とライセンスは、行ごとに書かずに `sources` の項目に 1 回だけ書く。2 つ以上の出典を合わせて使うときは、どの出典の行かを残す。
+
+```sql
+-- 病院や駅などを運営する法人を、出典とライセンスつきで取り出す
+SELECT r.*, 'operator' AS relation, 'Wikidata' AS source, 'CC0-1.0' AS license
+FROM (/* relations.yml の operator の sql */) AS r
+WHERE r.object = 'legal_entity'
+```
+
+業種・上場市場などの分類と、創業者・代表者など個人とのつながりは、関係として書かない。
 
 ## 指標
 
@@ -164,6 +199,9 @@ columns:
 ## 語彙の出典
 
 - schema.org: [schema.org](https://schema.org/)（CC BY-SA 3.0）
+- ダブリンコア: [DCMI Metadata Terms](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/)
+- ORG: [The Organization Ontology](https://www.w3.org/TR/vocab-org/)（W3C）
+- Wikidata: [Wikidata](https://www.wikidata.org/)（CC0 1.0）
 - GIF: [digital-go-jp/GIF](https://github.com/digital-go-jp/GIF)（デジタル庁）
 - IMI: [共通語彙基盤 コア語彙 2.4.2](https://imi.go.jp/core/core242/)（CC0 1.0）
 

@@ -16,6 +16,7 @@ other tools can too. Anyone can propose a change by pull request.
   in the sense of ISO/IEC 11179
 - `indicators/<indicator>.yml`: how to get the same statistic, such as population or unemployment, from each country's own
   tables, which differ in layout and unit, and which source to use for each municipality or company
+- `relations.yml`: how entities relate to each other, such as "a facility is in a municipality" or "a company has a parent": the name of each relation, the SQL that returns it, its source and its license
 - `links/<entity>.yml`: facts about an entity. Each one ties the entity to a table, such as "a corporation files financial statements"
 - `uses/<use>.yml`: the facts to read for one purpose, picked from `links/` and put in order
 
@@ -43,7 +44,7 @@ Each entity in `entities/<country>.yml` has:
 - `url`: where the code system is defined
 - `forms`: the shapes of its codes. A form has a `title` and either `digits` or, for codes made of letters, `letters`. `starts_with` says that its first digits are a
   code of that many digits (the 6-digit `city` code starts with the 5-digit one), so columns in different forms join on those digits
-- `relations` (optional): how the entity relates to another one. A relation has `property`, a schema.org property, and
+- `relations` (optional): how the entity relates to another one. A relation has `property`, the name of a relation in `relations.yml`, and
   `entity`, the entity it points to. It says only that the two are related. Join them with a table that holds both codes for
   the date you need, not by cutting the code, because mergers and reorganized wards change codes
 
@@ -91,6 +92,40 @@ JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
 ```
 
 Readers take Japan first, then the other files in the order of their names.
+
+## Relations
+
+Each relation in `relations.yml` has:
+
+- `name`: a term with the right meaning from schema.org, Dublin Core (`dcterms`) or the W3C [Organization Ontology](https://www.w3.org/TR/vocab-org/) (`org`), tried in that order. Only when none of them has one, the English label of the Wikidata property in lowerCamelCase
+- `inverse` (optional): the name of the relation in the other direction
+- `title`, `description`: in Japanese (`ja`) and English (`en`)
+- `same_as`: terms with the same meaning: `schema_org`, `dcterms`, `org`, and the Wikidata property (`wikidata`, or `wikidata_inverse` for the other direction)
+- `reason` (optional): why the name is not from schema.org. Required when no standard has the term
+- `sources`: how to get the relation. When two sources cover the same kinds of ends, the first one is authoritative, and later ones fill in what it lacks
+  - `subject`, `objects`: the two ends, as the `name` of an entity in `entities/`. Facilities, stations and other things without an entity yet are written as `wikidata`, and their ID is the Wikidata item ID (`Q` and a number)
+  - `dataset`: the Queria dataset that holds the original data
+  - `license`: the terms of the original data, as one of the license IDs of `dataset`
+  - `source`, `note`: same as in the `sources` of an indicator
+  - `sql`: a query that returns the relations still in force, one row each
+
+The query returns these columns:
+
+- `subject_id`, `object`, `object_id`: the ID of the subject, the entity name of the other end, and its ID. One row per combination
+- `valid_from`: the day the relation began. For `isReplacedBy`, the day it was replaced. NULL when unknown
+- `as_of`: the date of the document that states the relation. NULL when unknown
+- `source_url`: the page that states the relation, or the publisher's page when there is no page for each relation
+
+The source and the license are written once per entry in `sources`, not on every row. When you combine sources, keep track of which one each row came from:
+
+```sql
+-- Corporations that operate hospitals, stations and so on, with the source and the license
+SELECT r.*, 'operator' AS relation, 'Wikidata' AS source, 'CC0-1.0' AS license
+FROM (/* the sql of operator in relations.yml */) AS r
+WHERE r.object = 'legal_entity'
+```
+
+Classifications such as industries and stock markets, and ties to individuals such as founders and representatives, are not relations here.
 
 ## Indicators
 
@@ -167,6 +202,9 @@ These read the entities from here, so add a new entity here first:
 ## Sources
 
 - schema.org: [schema.org](https://schema.org/) (CC BY-SA 3.0)
+- Dublin Core: [DCMI Metadata Terms](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/)
+- ORG: [The Organization Ontology](https://www.w3.org/TR/vocab-org/) (W3C)
+- Wikidata: [Wikidata](https://www.wikidata.org/) (CC0 1.0)
 - GIF: [digital-go-jp/GIF](https://github.com/digital-go-jp/GIF) (Digital Agency)
 - IMI: [Infrastructure for Multilayer Interoperability core vocabulary 2.4.2](https://imi.go.jp/core/core242/) (CC0 1.0)
 
