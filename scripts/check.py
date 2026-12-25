@@ -8,9 +8,9 @@
 
 GIF と schema.org の語は Queria の公開データセット（gif・schemaorg）から引く。
 
-- entities/ の name は重複せず、日本（jp.yml）は接頭辞なし、ほかの国は「国コード.」で始まること
+- entities/ の name は重複せず、日本（jp.yml）と世界共通（world.yml）は接頭辞なし、ほかの国は「国コード.」で始まること
 - 実体には日本語と英語の title・description、https の url、1 つ以上の形（forms）があること
-- 形の digits は正の整数で実体の中で重複せず、starts_with は digits より小さいこと
+- 形は digits（桁数）か letters（英字の文字数）のどちらか一方を持ち、正の整数で実体の中で重複せず、starts_with は digits より小さいこと
 - relations の property は schemaorg.vocabulary.properties にある語、entity は entities/ にある別の実体であること
 - data_elements.csv の entity は entities/ にある名前であること
 - gif_term は gif.vocabulary.terms の同じ class にある語であること
@@ -34,7 +34,7 @@ def read(name: str) -> list[dict]:
 
 
 def read_entities() -> list[dict]:
-    """entities/<国コード>.yml の実体。日本を先に、ほかの国はコード順に並べ、各実体に country を足す。"""
+    """entities/<国コード>.yml と world.yml の実体。日本を先に、ほかはファイル名の順に並べ、各実体に country を足す。"""
     import yaml
 
     files = sorted((ROOT / "entities").glob("*.yml"), key=lambda p: (p.stem != "jp", p.stem))
@@ -42,7 +42,7 @@ def read_entities() -> list[dict]:
 
 
 def prefixed(e: dict) -> bool:
-    return e["name"].startswith(f"{e['country']}.") if e["country"] != "jp" else "." not in e["name"]
+    return e["name"].startswith(f"{e['country']}.") if e["country"] not in ("jp", "world") else "." not in e["name"]
 
 
 def texts(e: dict) -> bool:
@@ -51,13 +51,14 @@ def texts(e: dict) -> bool:
 
 def form_problems(e: dict) -> list[str]:
     forms = e.get("forms") or []
-    digits = [f.get("digits") for f in forms]
+    sizes = [(k, f[k]) for f in forms for k in ("digits", "letters") if k in f]
     return [
         *([f"{e['name']}: forms が無い"] if not forms else []),
-        *(f"{e['name']}: digits の {d} が正の整数でない" for d in digits if not (isinstance(d, int) and d > 0)),
-        *(f"{e['name']}: digits の {d} が重複している" for d in duplicates(digits)),
-        *(f"{e['name']}: {f['digits']} 桁の starts_with が digits より小さくない" for f in forms if "starts_with" in f and not (isinstance(f["starts_with"], int) and 0 < f["starts_with"] < f["digits"])),
-        *(f"{e['name']}: {f.get('digits')} 桁の title に ja と en が無い" for f in forms if not (isinstance(f.get("title"), dict) and f["title"].get("ja") and f["title"].get("en"))),
+        *(f"{e['name']}: 形に digits か letters のどちらか一方が無い" for f in forms if ("digits" in f) == ("letters" in f)),
+        *(f"{e['name']}: {k} の {n} が正の整数でない" for k, n in sizes if not (isinstance(n, int) and n > 0)),
+        *(f"{e['name']}: {s} が重複している" for s in duplicates([f"{k} の {n}" for k, n in sizes])),
+        *(f"{e['name']}: starts_with の {f['starts_with']} が digits より小さくない" for f in forms if "starts_with" in f and not (isinstance(f["starts_with"], int) and 0 < f["starts_with"] < f.get("digits", 0))),
+        *(f"{e['name']}: {f.get('digits', f.get('letters'))} 桁の形の title に ja と en が無い" for f in forms if not (isinstance(f.get("title"), dict) and f["title"].get("ja") and f["title"].get("en"))),
     ]
 
 

@@ -11,6 +11,7 @@ Queria がここを読む。国・自治体・企業の誰でも PR で提案で
 - `entities/<国コード>.yml`: 実体の語彙。列が「何を識別するか」（都道府県・市区町村・地域メッシュ・法人など）。
   国ごとに ISO 3166-1 alpha-2 のコードでファイルを分ける（`jp.yml`・`au.yml`）。
   識別する実体が同じ列どうしは、コードの形（桁数）が違っても結合できる。実体は結合のキーになるコードの列に付け、名前の列には付けない
+- `entities/world.yml`: 特定の国に属さない実体の語彙（国・地域）
 - `data_elements.csv`: データ項目の語彙。列が「何を表すか」と、その標準の名前。
   ISO/IEC 11179 のデータ項目（data element）にあたる
 
@@ -36,7 +37,7 @@ Queria がここを読む。国・自治体・企業の誰でも PR で提案で
 - `title`・`description`: 日本語（`ja`）と英語（`en`）
 - `aliases`: 実体のほかの呼び名。検索で見つけるのに使う
 - `url`: コード体系を定めているページ
-- `forms`: コードの形。`digits`（桁数）と `title` を持つ。`starts_with` は、先頭の桁がその桁数のコードであることを示す
+- `forms`: コードの形。`title` と、`digits`（桁数）か、英字のコードなら `letters`（文字数）を持つ。`starts_with` は、先頭の桁がその桁数のコードであることを示す
   （6 桁の `city` のコードの先頭 5 桁は 5 桁のコード）。形の違う列は、その桁数で結合できる
 - `relations`（任意）: ほかの実体とのつながり。`property` に schema.org の語、`entity` に相手の実体を書く。
   書くのはつながりがあることだけ。合併や区の再編でコードは変わるので、結合はコードの先頭の桁を切り出さず、
@@ -75,7 +76,16 @@ graph LR
     - { property: containedInPlace, entity: city }
 ```
 
-読む側は、日本を先に、ほかの国を国コードの順に並べる。
+`country` の 2 文字と 3 文字のコードは、先頭の文字がそろうとは限らない（`DK` と `DNK`）。形の違う列は、両方のコードを持つ表で結合する。
+Queria では `un_population.prospects.locations` が両方を持つ。
+
+```sql
+SELECT p.name, l.country_code
+FROM foursquare.places.world_places AS p
+JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
+```
+
+読む側は、日本を先に、ほかのファイルを名前の順に並べる。
 
 ## 名前の基準
 
@@ -83,7 +93,7 @@ graph LR
 - 日本の公的データ（自治体・国の統計や台帳）: GIF の英語名を snake_case にする。ただし GIF の
   語が schema.org の語に修飾を足しただけのとき（`latitudeOfRepresentativePoint`）は短い方を使う
 - どの語彙にも無い項目は、複数のデータセットで使うときだけ語彙の欄を空にして足す
-- 海外の実体は、国の ISO 3166-1 alpha-2 コードを小文字にして `.` でつないだ名前にし（`au.sa1`）、その国のファイルに書く。日本の実体は接頭辞を付けない今の名前のまま
+- 海外の実体は、国の ISO 3166-1 alpha-2 コードを小文字にして `.` でつないだ名前にし（`au.sa1`）、その国のファイルに書く。日本の実体と `world.yml` の実体には接頭辞を付けない
 
 `lat` や `pref_code` のような既存の省略形は `aliases` に入れる。
 
