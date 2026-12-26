@@ -25,6 +25,8 @@
       title:
         ja: "都道府県の団体コード。都道府県コード、`000`、検査数字"
         en: "Local government code of the prefecture: the prefecture code, 000 and a check digit"
+  relations:
+    - { property: containedInPlace, entity: country }
 
 - name: jp.city
   former_names: [city]
@@ -234,6 +236,10 @@
       title:
         ja: "予算事業 ID。1〜5 桁の数字で、左を 0 で埋めない"
         en: "Budget project ID: 1 to 5 digits without leading zeros"
+  relations:
+    - { property: mainRegulatoryText, entity: jp.law }
+    # 予算を受け取った法人。国の機関と地方公共団体も法人番号で入る
+    - { property: recipient, entity: jp.legal_entity }
 
 - name: jp.crop
   kind: product
