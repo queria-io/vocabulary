@@ -27,7 +27,7 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 - indicators/<name>.yml には日本語と英語の title・description・unit と、国ごとに 1 つの取り出し方（sources）か、実体ごとに 1 つの取り出し方（entities）があること
 - entities の項目には entities/ にある実体、出典、日本語と英語の note・reason があり、others には出典と、日本語と英語の difference、
   kind（definition・estimate・revision）、usual_difference（差の割合の下限と上限）があること
-- others の値と基準の値の差の割合は、時点が半年以内の組が 30 以上ある最新の年に、5% 点と 95% 点が usual_difference に収まること
+- others の値と基準の値の差の割合は、時点が半年以内の組が 30 以上ある最新の年に、5% 点と 95% 点が usual_difference に収まり、中央の実体の値が基準の 5 分の 1 から 5 倍までにあること
 - entities と others の sql は id・date・value を返し、id と date の組が重複せず、id が実体の形のどれかに合うこと
 - sources の項目は area か areas のどちらか一方を持ち、国が項目の間で重複しないこと
 - 取り出し方の sql は国ごとに 1 年に 1 行を返し（areas の項目では area・year・value の列を返し、areas の国すべてに値があること）、世界銀行の値との差が、直近の重なる 5 年の中央値で 5% 以内か、単位が % の指標では 0.5 ポイント以内であること
@@ -227,6 +227,7 @@ def cited(s: dict) -> bool:
 
 
 DIFFERENCE_KINDS = ("definition", "estimate", "revision")
+UNIT_ERROR = 5  # 中央の実体の値が基準の何倍（何分の 1）を超えたら、桁か単位の間違いとみなすか
 
 
 def is_range(r: object) -> bool:
@@ -246,16 +247,19 @@ def difference_problems(connect, label: str, main: dict, other: dict) -> list[st
         for s, path in zip((main, other), paths):
             connect().sql(s["sql"]).write_parquet(path)
         rows = duckdb.sql(f"""
-            SELECT year(m.date) AS year, count(*) AS n, quantile_cont(o.value / m.value - 1, [0.05, 0.95]) AS d
+            SELECT year(m.date) AS year, count(*) AS n, quantile_cont(o.value / m.value - 1, [0.05, 0.5, 0.95]) AS d
             FROM '{paths[0]}' m JOIN '{paths[1]}' o ON o.id = m.id AND abs(date_diff('day', o.date, m.date)) <= 183
             WHERE m.value > 0 AND o.value IS NOT NULL
             GROUP BY ALL HAVING n >= 30 ORDER BY year DESC LIMIT 1
         """).fetchall()
     if not rows:
         return [f"{label}: 基準の値と比べられる組が 30 に届かない"]
-    year, n, (p5, p95) = rows[0]
-    print(f"{label}: {year} 年の {n} 件で、基準との差は {p5:+.1%}〜{p95:+.1%}", file=sys.stderr)
-    return [] if low <= p5 and p95 <= high else [f"{label}: 基準との差 {p5:+.1%}〜{p95:+.1%} が普段の幅 {low:+.1%}〜{high:+.1%} を超える"]
+    year, n, (p5, p50, p95) = rows[0]
+    print(f"{label}: {year} 年の {n} 件で、基準との差は {p5:+.1%}〜{p95:+.1%}（中央値 {p50:+.1%}）", file=sys.stderr)
+    return [
+        *([] if low <= p5 and p95 <= high else [f"{label}: 基準との差 {p5:+.1%}〜{p95:+.1%} が普段の幅 {low:+.1%}〜{high:+.1%} を超える"]),
+        *([] if 1 / UNIT_ERROR <= p50 + 1 <= UNIT_ERROR else [f"{label}: 基準との差の中央値が {p50:+.1%} で、桁か単位が違うおそれがある"]),
+    ]
 
 
 def entity_source_problems(i: dict, entity_names: list[str]) -> list[str]:
