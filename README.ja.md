@@ -108,7 +108,7 @@ JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
 `identifiers.yml` は、法人番号や学校コードのように、公的な機関や国際機関が付けた番号の種類の一覧。
 会社や駅などのエンティティの ID は、新しい番号を振らずに、この番号から作る。
 
-- `name`: 番号の種類の名前。国の番号は、国コードとドットに、番号の正式な名前を続ける（`jp.legal_entity_number`）。日本の番号の名前は `data_elements.csv` の `name` と同じ。世界共通の番号には国コードを付けない（`lei`）。正式な名前の無い番号は、番号を出しているサービスの名前にする（`wikidata`・`overture`）
+- `name`: 番号の種類の名前。国の番号は、国コードとドットに、番号の正式な名前を続ける（`jp.legal_entity_number`）。日本の番号の名前は `data_elements.csv` の `name` と同じ。世界共通の番号には国コードを付けない（`lei`）。正式な名前があればそれを使い（`gers`）、無い番号は、番号を出しているサービスの名前にする（`wikidata`）
 - `former_names`（任意）: 前の名前
 - `title`・`url`: 日本語と英語の名前と、番号の説明があるページ
 - `publisher`: 番号を付けている機関。1 つの機関が何種類も番号を付け、機関の名前や担当も変わるので、`name` と ID には入れない
@@ -118,6 +118,7 @@ JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
 - `same_as`（任意）: ほかの一覧での名前。Wikidata のプロパティ（`wikidata`）、[org-id.guide](https://org-id.guide/) のコード（`org_id`）、ISO 6523 の番号（`iso_6523`）
 - `reuse`: 同じ番号が別のものに使い回されるか。`never`（付ける機関が使い回さないと定めている）、`none_found`（公開データで調べて見つからなかった）、`reused`（使い回された例がある）、`unknown`（調べていない）
 - `history`（任意）: 番号の履歴の取り出し方
+- `names`（任意）: 番号から名前を引く方法
 
 ### ID の書き方
 
@@ -141,6 +142,18 @@ ID の頭の部分は、何の番号かを示すもので、エンティティ�
 - 市区町村と都道府県は、全国地方公共団体コードと法人番号の両方を持つので、全国地方公共団体コードを使う
 - 同じ種類の番号を 2 つ持つときは、小さいほうを使う。医科と歯科で医療機関コードが分かれる病院では、医科のコードになる
 - 公的な番号の無い店や施設は Overture Maps の ID、それも無ければ Wikidata の項目 ID を使う。どちらも無いものだけ、Queria の場所の ID を使う
+
+### 番号から名前を引く
+
+`names` の `sql` は `id`・`name_ja`・`name_en` を、1 つの番号に 1 行で返す。今は使われていない番号も含み、名前はいちばん新しいもの。
+元のデータに日本語か英語の片方しか無いときは、もう片方が NULL になる。訳した名前は入れない。行が無い番号は、実在しないか、元のデータに載っていない。
+`sample` は検査で調べる行を絞る条件で、名前を引くときには使わない。
+
+例えば、番号が `082201` の市区町村の名前:
+
+```sql
+SELECT name_ja FROM (/* jp.local_government_code の names の sql */) WHERE id = '082201'
+```
 
 ### 番号の履歴
 
