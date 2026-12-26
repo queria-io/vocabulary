@@ -6,7 +6,7 @@ description:
   en: "General government spending on defence as a share of gross domestic product. Actual spending on a national accounts basis, which differs from national defence budgets and from NATO figures"
 unit: { ja: "%", en: "%" }
 sources:
-  - areas: [AT, AU, BE, CH, CL, CO, CR, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HU, IE, IL, IS, IT, JP, KR, LT, LU, LV, NL, "NO", PL, PT, SE, SI, SK, US]
+  - areas: [AT, BE, CH, CL, CO, CR, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HU, IE, IL, IS, IT, JP, KR, LT, LU, LV, NL, "NO", PL, PT, SE, SI, SK, US]
     note: { ja: "OECD の目的別の政府支出を、同じ国民経済計算の名目 GDP で割った値。予算ではなく実績", en: "OECD government expenditure by function divided by nominal GDP from the same national accounts. Actual spending, not budgets" }
     source:
       title: { ja: "OECD「一般政府の目的別支出（COFOG）」", en: "OECD, Government expenditure by function (COFOG)" }
@@ -20,4 +20,18 @@ sources:
         ON gdp.dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1'
         AND gdp.series_key = 'A.' || s.country_code || '.S1.S1.B1GQ._Z._Z._Z.XDC.V.N.T0101' AND gdp.year = spending.year
       WHERE s.dataflow = 'OECD.SDD.NAD:DSD_NASEC10@DF_TABLE11'
+        AND s.dimensions['TRANSACTION'] = 'OTE' AND s.dimensions['EXPENDITURE'] = 'GF02'
+  - area: AU
+    note: { ja: "OECD の目的別の政府支出を、同じ国民経済計算の名目 GDP で割った値。予算ではなく実績。会計年度（7 月〜翌年 6 月）の値を、終わる年で示す", en: "OECD government expenditure by function divided by nominal GDP from the same national accounts. Actual spending, not budgets. Fiscal year from July to June, shown by the year it ends" }
+    source:
+      title: { ja: "OECD「一般政府の目的別支出（COFOG）」", en: "OECD, Government expenditure by function (COFOG)" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NASEC10%40DF_TABLE11&df[ag]=OECD.SDD.NAD
+    sql: |
+      SELECT spending.year + 1 AS year, 100 * spending.value / gdp.value AS value
+      FROM oecd.timeseries.series s
+      JOIN oecd.timeseries.observations spending USING (dataflow, series_key)
+      JOIN oecd.timeseries.observations gdp
+        ON gdp.dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1'
+        AND gdp.series_key = 'A.' || s.country_code || '.S1.S1.B1GQ._Z._Z._Z.XDC.V.N.T0101' AND gdp.year = spending.year
+      WHERE s.dataflow = 'OECD.SDD.NAD:DSD_NASEC10@DF_TABLE11' AND s.country_code = 'AUS'
         AND s.dimensions['TRANSACTION'] = 'OTE' AND s.dimensions['EXPENDITURE'] = 'GF02'
