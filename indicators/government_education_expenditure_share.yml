@@ -1,0 +1,23 @@
+name: government_education_expenditure_share
+title: { ja: "教育への政府支出の対 GDP 比", en: "General government expenditure on education, share of GDP" }
+aliases: ["教育費", "公的教育支出", "教育支出対GDP比", "education spending"]
+description:
+  ja: "一般政府の支出のうち、教育を目的とするものが GDP に占める割合。家計の支払いは含まない"
+  en: "General government spending on education as a share of gross domestic product, excluding payments by households"
+unit: { ja: "%", en: "%" }
+sources:
+  - areas: [AT, AU, BE, CH, CL, CO, CR, CZ, DE, DK, EE, ES, FI, FR, GB, GR, HU, IE, IL, IS, IT, JP, KR, LT, LU, LV, NL, "NO", PL, PT, SE, SI, SK, US]
+    note: { ja: "OECD の目的別の政府支出を、同じ国民経済計算の名目 GDP で割った値。予算ではなく実績", en: "OECD government expenditure by function divided by nominal GDP from the same national accounts. Actual spending, not budgets" }
+    source:
+      title: { ja: "OECD「一般政府の目的別支出（COFOG）」", en: "OECD, Government expenditure by function (COFOG)" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NASEC10%40DF_TABLE11&df[ag]=OECD.SDD.NAD
+    sql: |
+      SELECT c.iso2_code AS area, spending.year, 100 * spending.value / gdp.value AS value
+      FROM oecd.timeseries.series s
+      JOIN oecd.timeseries.observations spending USING (dataflow, series_key)
+      JOIN worldbank.ppp.countries c USING (country_code)
+      JOIN oecd.timeseries.observations gdp
+        ON gdp.dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1'
+        AND gdp.series_key = 'A.' || s.country_code || '.S1.S1.B1GQ._Z._Z._Z.XDC.V.N.T0101' AND gdp.year = spending.year
+      WHERE s.dataflow = 'OECD.SDD.NAD:DSD_NASEC10@DF_TABLE11'
+        AND s.dimensions['TRANSACTION'] = 'OTE' AND s.dimensions['EXPENDITURE'] = 'GF09'
