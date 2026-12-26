@@ -1,0 +1,50 @@
+name: households
+title: { ja: "世帯数", en: "Households" }
+aliases: ["世帯", "総世帯数", "number of households"]
+description:
+  ja: "市区町村に住む世帯の数。寮や施設の世帯を含む"
+  en: "Number of households living in a municipality, including those in dormitories and institutions"
+unit: { ja: "世帯", en: "households" }
+entities:
+  - entity: jp.city
+    source:
+      title: { ja: "総務省統計局「令和7年国勢調査」", en: "Statistics Bureau of Japan, 2025 Population Census" }
+      url: https://www.stat.go.jp/data/kokusei/2025/
+    note: { ja: "10 月 1 日。1980 年から 5 年ごと。一般世帯と施設等の世帯の合計で、この区分は 1985 年から。合併した市区町村の合併前の値は、合併後の区域で合計したもの。区が分かれた政令指定都市の区は、今の区がそろう年から", en: "1 October, every five years from 1980. The total of private and institutional households, a classification used since 1985. Values before a merger are totals for the merged municipality. Wards of designated cities start from the year when all of the city's current wards existed" }
+    reason:
+      ja: "実際の暮らし方で数えた世帯の数で、人口の基準の出典と同じなので、1 世帯当たりの人数を正しく計算できる"
+      en: "Counts households as people actually live, and shares its source with the population, so the number of people per household can be calculated correctly"
+    sql: |
+      SELECT area_code AS id, DATE '2025-10-01' AS date, households AS value
+      FROM e_stat.census.population_and_households_by_city_2025
+      WHERE area_level IN ('city', 'town_village', 'ward')
+      UNION ALL
+      SELECT area_code, DATE '2020-10-01', households_2020
+      FROM e_stat.census.population_and_households_by_city_2025
+      WHERE area_level IN ('city', 'town_village', 'ward')
+      UNION ALL
+      SELECT area_code, make_date(year, 10, 1), value
+      FROM (
+        SELECT h.*, c.area_level = 'ward' AND count(h.value) OVER (PARTITION BY c.parent_area, c.area_level, h.year) < c.siblings AS is_before_split
+        FROM (
+          SELECT area_code, area_level, parent_area, count(*) OVER (PARTITION BY parent_area, area_level) AS siblings
+          FROM e_stat.census.population_and_households_by_city_2025
+          WHERE area_level IN ('city', 'town_village', 'ward')
+        ) c
+        JOIN e_stat.social_demographic_statistics.population_and_households_by_city_annual h USING (area_code)
+        WHERE h.item_code = 'A7101' AND h.year < 2020
+      )
+      WHERE value IS NOT NULL AND NOT is_before_split
+    others:
+      - source:
+          title: { ja: "総務省「住民基本台帳に基づく人口、人口動態及び世帯数」", en: "Ministry of Internal Affairs and Communications, Population based on the Basic Resident Register" }
+          url: https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html
+        kind: definition
+        usual_difference: [0, 0.25]
+        difference:
+          ja: "住民票の世帯の数。一緒に暮らす家族が世帯を分けて届け出ると 2 世帯に数え、施設の入所者も 1 人ずつ数えることがあるので、国勢調査より多くなりやすい。毎年 1 月 1 日の値がある"
+          en: "Counts households as registered. A family living together can register as two households, and residents of institutions can be registered one by one, so the number tends to be higher than in the census. Published every year as of 1 January"
+        sql: |
+          SELECT area_code AS id, reference_date AS date, households AS value
+          FROM e_stat.resident_registry.population_by_city_annual
+          WHERE resident_kind = 'total' AND area_level = 'municipality'

@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "17 21 * * *" # 毎日 06:17 JST
   workflow_dispatch:
+    inputs:
+      test_notification:
+        description: 検査をせずに、テストの知らせを Discord に送る
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,6 +22,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
+      - if: inputs.test_notification
+        run: |
+          echo 'テストの知らせです。検査は失敗していません。' > check.log
+          exit 1
       # カタログの一時的な失敗やデータセットの更新中を知らせないよう、失敗したら 5 分後に 1 回だけやり直す
       - run: |
           set -o pipefail
