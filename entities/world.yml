@@ -18,3 +18,35 @@
       title:
         ja: "alpha-3 コード。`JPN` など"
         en: "Alpha-3 code, such as JPN"
+
+- name: disease
+  kind: disease
+  title: { ja: "病気", en: "Disease" }
+  description:
+    ja: "ICD-10（国際疾病分類 第 10 版）の 3 桁か 4 桁の分類コードで、病気・けが・死因を識別する列。バージョンによって範囲の変わったコードがあるので、列の説明にどのバージョンかを書く。章・中間分類、国が独自に細かく分けたコード、合計の行が混ざる列は、除き方も書く。ICD-9・ICD-11 と、統計ごとの分類番号の列には付けない"
+    en: "Identifies a disease, injury or cause of death by its three- or four-character ICD-10 code (International Classification of Diseases, 10th revision). The scope of some codes differs between versions, so state the version in the column description. If the column also holds chapters, blocks, national subdivisions or totals, say how to leave them out. Do not put it on ICD-9 or ICD-11 codes, or on the category numbers of a single survey"
+  aliases: ["ICD-10", "疾病", "傷病", "死因", "cause of death"]
+  url: https://icd.who.int/browse10/2019/en
+  forms:
+    - pattern: "[A-Z][0-9]{2}"
+      title:
+        ja: "3 桁分類。英字と 2 桁の数字。2 型糖尿病は `E11`"
+        en: "Three-character category: a letter and two digits. Type 2 diabetes is E11"
+    - pattern: "[A-Z][0-9]{2}\\.[0-9]"
+      title:
+        ja: "4 桁分類。3 桁分類のコード、ピリオド、1 桁の数字。先頭の 3 文字で 3 桁分類と結合できる。合併症を伴わない 2 型糖尿病は `E11.9`"
+        en: "Four-character subcategory: the three-character code, a period and a digit. Join it to categories on the first three characters. Type 2 diabetes without complications is E11.9"
+
+- name: aquatic_species
+  kind: product
+  title: { ja: "水産物の種", en: "Aquatic species" }
+  description:
+    ja: "FAO（国際連合食糧農業機関）の水産統計の種の一覧（ASFIS）の 3 文字コードで、魚・貝・海藻などの種を識別する列。種まで分けない属や科のまとまりにもコードがある。同じコードが別の種に付け直されることはない。統計の品目とは、学名で対応させて使う"
+    en: "Identifies a fish, shellfish, seaweed or other aquatic species by its 3-alpha code in ASFIS, the FAO list of species for fishery statistics. Groups such as a genus or a family have codes too. A code is assigned permanently. Match items in national statistics to it by scientific name"
+  aliases: ["ASFIS", "FAO 3-alpha code", "魚種", "水産物", "fish species"]
+  url: https://www.fao.org/fishery/en/collection/asfis
+  forms:
+    - letters: 3
+      title:
+        ja: "ASFIS の 3 文字コード。さんまは `SAP`"
+        en: "ASFIS 3-alpha code. Pacific saury is SAP"
