@@ -1,0 +1,47 @@
+name: number_of_employees
+title: { ja: "従業員数", en: "Number of employees" }
+aliases: ["社員数", "従業員", "employees", "headcount"]
+description:
+  ja: "決算期の末日に会社で働いている人の数。パートなどの臨時の従業員は含まない"
+  en: "Number of people working at a company at the end of a fiscal period, excluding temporary staff such as part-timers"
+unit: { ja: "人", en: "people" }
+entities:
+  - entity: jp.legal_entity
+    source:
+      title: { ja: "金融庁「EDINET」有価証券報告書", en: "Financial Services Agency of Japan, EDINET annual securities reports" }
+      url: https://disclosure2.edinet-fsa.go.jp/
+    note: { ja: "子会社を含む連結の人数。連結財務諸表が無い会社は、その会社だけの人数。訂正があれば最後に提出された値", en: "Consolidated, including subsidiaries, or the company alone when it has no consolidated statements. The last filed value when it was amended" }
+    reason:
+      ja: "売上高・営業利益と同じ書類・同じ範囲の値なので、1 人当たりの売上高などを正しく計算できる"
+      en: "Comes from the same filing and covers the same companies as revenue and operating income, so figures such as revenue per employee can be calculated correctly"
+    sql: |
+      SELECT legal_entity_number AS id, period_end AS date, number_of_employees AS value
+      FROM edinet.filings.company_financials
+      WHERE legal_entity_number IS NOT NULL
+    others:
+      - source:
+          title: { ja: "金融庁「EDINET」有価証券報告書の「従業員の状況」（提出会社）", en: "Financial Services Agency of Japan, EDINET annual securities reports, employees of the filing company" }
+          url: https://disclosure2.edinet-fsa.go.jp/
+        kind: definition
+        usual_difference: [-1, 0]
+        difference:
+          ja: "子会社を含まない、その会社だけの人数。持株会社ではとても少なくなる。平均年間給与はこの人数の平均"
+          en: "The company alone, excluding subsidiaries. Very small for holding companies. The average annual salary in the report is for these employees"
+        sql: |
+          SELECT legal_entity_number AS id, period_end AS date, max_by(number_of_employees, submit_date) AS value
+          FROM edinet.filings.human_capital
+          WHERE legal_entity_number IS NOT NULL AND number_of_employees IS NOT NULL
+          GROUP BY legal_entity_number, period_end
+      - source:
+          title: { ja: "金融庁「EDINET」有価証券報告書（最初に提出された値）", en: "Financial Services Agency of Japan, EDINET annual securities reports as first filed" }
+          url: https://disclosure2.edinet-fsa.go.jp/
+        kind: revision
+        usual_difference: [-0.01, 0.01]
+        difference:
+          ja: "後の訂正を反映しない、公表された時点の値"
+          en: "The value as first published, before any amendment"
+        sql: |
+          SELECT legal_entity_number AS id, period_end AS date, min_by(number_of_employees, disclosed_at) AS value
+          FROM edinet.filings.company_financial_history
+          WHERE legal_entity_number IS NOT NULL AND number_of_employees IS NOT NULL
+          GROUP BY legal_entity_number, period_end

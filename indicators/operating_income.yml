@@ -1,0 +1,34 @@
+name: operating_income
+title: { ja: "営業利益", en: "Operating income" }
+aliases: ["営業損益", "本業の利益", "operating profit"]
+description:
+  ja: "会社が 1 決算期に本業で得た利益。売上高から売上原価と、販売費及び一般管理費を引いたもの。損失はマイナス"
+  en: "Profit a company earned from its main business in a fiscal period: revenue less the cost of sales and selling, general and administrative expenses. Losses are negative"
+unit: { ja: "円", en: "yen" }
+entities:
+  - entity: jp.legal_entity
+    source:
+      title: { ja: "金融庁「EDINET」有価証券報告書", en: "Financial Services Agency of Japan, EDINET annual securities reports" }
+      url: https://disclosure2.edinet-fsa.go.jp/
+    note: { ja: "連結の値。連結財務諸表が無い会社は単体の値。訂正があれば最後に提出された値。銀行・保険会社と、営業利益を表示しない IFRS・米国基準の会社には値が無い。IFRS の営業利益は減損損失なども含むので、日本基準の会社と比べるときは注意する", en: "Consolidated, or non-consolidated when the company has no consolidated statements. The last filed value when it was amended. Banks, insurers and companies under IFRS or US GAAP that do not present operating income have no value. Under IFRS it also includes items such as impairment losses, so take care when comparing with companies under Japanese GAAP" }
+    reason:
+      ja: "売上高と同じ書類・同じ範囲の値なので、営業利益率を正しく計算できる"
+      en: "Comes from the same filing and covers the same companies as revenue, so the operating margin can be calculated correctly"
+    sql: |
+      SELECT legal_entity_number AS id, period_end AS date, operating_income AS value
+      FROM edinet.filings.company_financials
+      WHERE legal_entity_number IS NOT NULL
+    others:
+      - source:
+          title: { ja: "金融庁「EDINET」有価証券報告書（最初に提出された値）", en: "Financial Services Agency of Japan, EDINET annual securities reports as first filed" }
+          url: https://disclosure2.edinet-fsa.go.jp/
+        kind: revision
+        usual_difference: [-0.01, 0.01]
+        difference:
+          ja: "後の訂正を反映しない、公表された時点の値"
+          en: "The value as first published, before any amendment"
+        sql: |
+          SELECT legal_entity_number AS id, period_end AS date, min_by(operating_income, disclosed_at) AS value
+          FROM edinet.filings.company_financial_history
+          WHERE legal_entity_number IS NOT NULL AND operating_income IS NOT NULL
+          GROUP BY legal_entity_number, period_end
