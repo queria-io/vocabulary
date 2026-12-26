@@ -20,6 +20,7 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
   どれにも無い名前は same_as の wikidata と、日本語と英語の reason を持つこと。same_as と inverse の schema.org の語は schemaorg.vocabulary.properties にあること
 - 関係の sources には entities/ にある実体か wikidata の subject と objects、出典、日本語と英語の note があり、license は dataset のライセンスの 1 つであること
 - 関係の sql は subject_id・object・object_id・valid_from・as_of・source_url を返し、subject_id・object・object_id の組が重複せず、ID の形が実体に合い、両端が同じでないこと
+- sameAs（同じもの）の組は、主語が Wikidata の項目のものを除いて 1 対 1 であること
 - identifiers.yml の番号の種類には、重複しない name・former_names、日本語と英語の title・publisher、https の url、正規表現の pattern、entity_id、reuse（never・none_found・reused・unknown）があること
 - 番号の種類の name は小文字・数字・アンダースコアで、国の番号だけ「国コード.」で始まり、日本の番号は data_elements.csv にある名前であること。entities は entities/ にある実体であること
 - ID の頭（番号の種類の name の「.」と「_」を「-」にしたもの）は、ほかの番号の種類の ID の頭の途中までと同じにならないこと
@@ -304,6 +305,9 @@ def relation_value_problems(connect, r: dict, entities: list[dict]) -> list[str]
         found += [f"{label}: 1 行も無いか、両端の組が重複している"] if not rows or pairs != rows else []
         found += [f"{label}: ID の形が合わない行が {bad} 行ある"] if bad else []
         found += [f"{label}: 両端が同じ行が {loops} 行ある"] if loops else []
+        shared = result.aggregate("object, object_id, count(*) AS n").filter("n > 1").count("*").fetchall()[0][0]
+        one_to_one = r["name"] != "sameAs" or s["subject"] == "wikidata" or (rows == subjects and not shared)
+        found += [] if one_to_one else [f"{label}: 同じものを指す番号の組が 1 対 1 でない"]
         found += [f"{label}: source_url が無い行が {uncited} 行ある"] if uncited else []
         found += [f"{label}: {s['dataset']} のライセンスに {s['license']} が無い"] if s["license"] not in licenses(s["dataset"]) else []
     return found
