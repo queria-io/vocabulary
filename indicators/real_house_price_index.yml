@@ -96,3 +96,23 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.ECO.MPD:DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES' AND series_key = 'SWE.A.RHP.IX'
+  - areas: [AT, BE, CH, CL, CO, CZ, DK, EE, ES, FI, GR, HU, IE, IL, IS, LT, LU, LV, MX, NL, "NO", NZ, PL, PT, SI, SK, TR]
+    note: { ja: "OECD の値。四半期の値の平均", en: "From the OECD, average of the quarterly values" }
+    source:
+      title: { ja: "OECD「住宅価格の分析指標」", en: "OECD, Analytical house prices indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES&df[ag]=OECD.ECO.MPD
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.A.RHP.IX'
+      WHERE o.dataflow = 'OECD.ECO.MPD:DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES'
+  - areas: [BR, CN, ID, IN, RU, SA, ZA]
+    note: { ja: "OECD の値。四半期の値の平均", en: "From the OECD, average of the quarterly values" }
+    source:
+      title: { ja: "OECD「住宅価格の分析指標」", en: "OECD, Analytical house prices indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES&df[ag]=OECD.ECO.MPD
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.A.RHP.IX'
+      WHERE o.dataflow = 'OECD.ECO.MPD:DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES'

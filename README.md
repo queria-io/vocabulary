@@ -149,6 +149,7 @@ Each file in `indicators/` holds one indicator:
   `data_commons` is a Data Commons StatisticalVariable
 - `sources`: how to get it for each area
   - `area`: the country or area, as an upper-case ISO 3166-1 alpha-2 code. The European Union is `EU`
+  - `areas`: a list of countries, written instead of `area` when one query gets many countries under the same definition, as from the tables of an international organization. The `sql` returns `area` (the country code), `year` and `value`, and only the rows of the listed countries are used
   - `sql`: a query that returns `year` and `value`, one row per year. It reads the national statistics office's tables from
     public datasets on Queria. When there is none, it reads an international organization such as the OECD and says so in `note`
   - `source`: what to cite. `title` is the publisher and the statistic, and `url` is its page on the publisher's website
@@ -165,7 +166,7 @@ Each file in `indicators/` holds one indicator:
 
 A file needs `sources`, `entities` or both. To choose the default source, check in this order that it fits the definition of the indicator, covers every entity, adds up to the figures of larger areas, matches the source of the indicators shown with it, and is recent.
 
-To put countries side by side, join the queries with `UNION ALL`:
+To put countries side by side, join the queries with `UNION ALL`. The `sql` of an entry with `areas` already returns the `area` column, so filter it to the listed countries and join it as it is:
 
 ```sql
 SELECT 'US' AS area, year, value FROM (

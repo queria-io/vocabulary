@@ -147,6 +147,7 @@ WHERE r.object = 'jp.legal_entity'
   `data_commons` は Data Commons の StatisticalVariable
 - `sources`: 地域ごとの取り出し方
   - `area`: 国・地域。ISO 3166-1 alpha-2 の大文字のコード。欧州連合は `EU`
+  - `areas`: `area` の代わりに書く国の一覧。国際機関の表のように、1 つの SQL で多くの国を同じ定義のまま取り出せるときに使う。`sql` は `area`（国のコード）・`year`・`value` を返し、一覧に書いた国の行だけを使う
   - `sql`: `year`（年）と `value`（値）を 1 年に 1 行返す SQL。Queria の公開データセットから、その国の統計機関の表を読む。無いときは OECD などの国際機関の表を読み、`note` に書く
   - `source`: 出典。`title` は配布元と統計の名前、`url` は配布元のサイトのページ
   - `note`: 時点や対象の年齢など、ほかの地域と定義が違うところ
@@ -162,7 +163,7 @@ WHERE r.object = 'jp.legal_entity'
 
 `sources` と `entities` は、どちらか一方だけでもよい。基準の出典は、指標の定義に合うこと、すべての対象に値があること、細かい地域の合計が広い地域の値に一致すること、一緒に使う指標と出典がそろうこと、新しいこと、の順に見て選ぶ。
 
-国を並べるときは、`sql` を `UNION ALL` でつなぐ。
+国を並べるときは、`sql` を `UNION ALL` でつなぐ。`areas` の項目の `sql` は `area` の列を持つので、一覧の国に絞ってそのままつなぐ。
 
 ```sql
 SELECT 'US' AS area, year, value FROM (

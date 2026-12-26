@@ -111,6 +111,70 @@ sources:
         GROUP BY 1
         HAVING count(value) = 12
       )
+  - areas: [CH, CO, CZ, DK, FI, IE, IL, IS, MX, NL, "NO", NZ, SK]
+    note: { ja: "国の消費者物価指数。持ち家の住居費を含む。OECD の値", en: "National consumer price index, including the housing costs of homeowners, from the OECD" }
+    source:
+      title: { ja: "OECD「消費者物価指数」", en: "OECD, Consumer price indices" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PRICES%40DF_PRICES_ALL&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.A.N.CPI.PA._T.N.GY'
+      WHERE o.dataflow = 'OECD.SDD.TPS:DSD_PRICES@DF_PRICES_ALL'
+  - areas: [AT, BE, CL, EE, ES, GR, HU, LT, LU, LV, PL, PT, SI, TR]
+    comparable: false
+    note: { ja: "国の消費者物価指数。持ち家の住居費を含まない。OECD の値", en: "National consumer price index, without the housing costs of homeowners, from the OECD" }
+    source:
+      title: { ja: "OECD「消費者物価指数」", en: "OECD, Consumer price indices" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PRICES%40DF_PRICES_ALL&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.A.N.CPI.PA._T.N.GY'
+      WHERE o.dataflow = 'OECD.SDD.TPS:DSD_PRICES@DF_PRICES_ALL'
+  - areas: [ZA]
+    note: { ja: "国の消費者物価指数。持ち家の住居費を含む。世界銀行の値", en: "National consumer price index, including the housing costs of homeowners, from the World Bank" }
+    source:
+      title: { ja: "世界銀行「世界開発指標」", en: "World Bank, World Development Indicators" }
+      url: https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM worldbank.wdi.observations o
+      JOIN worldbank.ppp.countries c USING (country_code)
+      WHERE o.indicator_id = 'FP.CPI.TOTL.ZG'
+  - areas: [BR, ID, RU]
+    comparable: false
+    note: { ja: "国の消費者物価指数。持ち家の住居費を含まない。世界銀行の値", en: "National consumer price index, without the housing costs of homeowners, from the World Bank" }
+    source:
+      title: { ja: "世界銀行「世界開発指標」", en: "World Bank, World Development Indicators" }
+      url: https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM worldbank.wdi.observations o
+      JOIN worldbank.ppp.countries c USING (country_code)
+      WHERE o.indicator_id = 'FP.CPI.TOTL.ZG'
+  - areas: [AR]
+    comparable: false
+    note: { ja: "国の消費者物価指数。持ち家の住居費を含まない。OECD の値", en: "National consumer price index, without the housing costs of homeowners, from the OECD" }
+    source:
+      title: { ja: "OECD「消費者物価指数」", en: "OECD, Consumer price indices" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_PRICES%40DF_PRICES_ALL&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.A.N.CPI.PA._T.N.GY'
+      WHERE o.dataflow = 'OECD.SDD.TPS:DSD_PRICES@DF_PRICES_ALL'
+  - areas: [CN, IN, SA]
+    comparable: false
+    note: { ja: "国の消費者物価指数。持ち家の住居費を含むかどうかは、OECD と国際労働機関の資料で説明が違う。世界銀行の値", en: "National consumer price index, from the World Bank. OECD and ILO documents differ on whether it includes the housing costs of homeowners" }
+    source:
+      title: { ja: "世界銀行「世界開発指標」", en: "World Bank, World Development Indicators" }
+      url: https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM worldbank.wdi.observations o
+      JOIN worldbank.ppp.countries c USING (country_code)
+      WHERE o.indicator_id = 'FP.CPI.TOTL.ZG'
   - area: EU
     comparable: false
     note: { ja: "HICP。持ち家の住居費を含まない。2020 年 2 月以降の 27 か国", en: "HICP, without the housing costs of homeowners, the 27 member states since February 2020" }
