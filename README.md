@@ -21,6 +21,7 @@ other tools can too. Anyone can propose a change by pull request.
 - `relations.yml`: how entities relate to each other, such as "a facility is in a municipality" or "a company has a parent": the name of each relation, the SQL that returns it, its source and its license
 - `links/<entity>.yml`: facts about an entity. Each one ties the entity to a table, such as "a corporation files financial statements"
 - `uses/<use>.yml`: the facts to read for one purpose, picked from `links/` and put in order
+- `dataset/`: the dataset (`vocabulary` on Queria) that turns the files above into tables you can search with SQL. It is rebuilt on every merge to main. Edit the files above, not the tables
 
 For example, the entity of `prefecture_code` is `jp.prefecture`. `prefecture` (the name) is a name column and has no entity.
 

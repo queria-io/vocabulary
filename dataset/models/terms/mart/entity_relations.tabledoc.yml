@@ -1,0 +1,31 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 実体のつながり
+  en: Entity relations
+description:
+  ja: 実体と実体のあいだにある関係です。学校が市区町村にある、のような組を 1 行に 1 つ持ちます。どの学校がどの市区町村にあるかは入っていません。
+  en: Relations between entities, such as a school being in a municipality. Each row is one pair. It does not say which school is in which municipality.
+sources: [vocabulary]
+primary_key: [entity, relation, related_entity]
+columns:
+  - name: entity
+    title:
+      ja: 実体
+      en: Entity
+    description:
+      ja: entities の name
+      en: The name in entities
+  - name: relation
+    title:
+      ja: 関係
+      en: Relation
+    description:
+      ja: relations の name
+      en: The name in relations
+  - name: related_entity
+    title:
+      ja: 相手の実体
+      en: Related entity
+    description:
+      ja: entities の name
+      en: The name in entities

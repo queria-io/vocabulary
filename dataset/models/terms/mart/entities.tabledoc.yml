@@ -1,0 +1,62 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 実体
+  en: Entities
+description:
+  ja: 列の値が何を識別するかを表す型です。日本の市区町村や法人、国などがあり、1 行が 1 つの型です。会社や市区町村の 1 件ずつの一覧ではありません。
+  en: Types that say what the values of a column identify, such as a Japanese municipality, a legal entity or a country. Each row is one type. It does not list individual companies or municipalities.
+sources: [vocabulary]
+primary_key: [name]
+columns:
+  - name: name
+    title:
+      ja: 名前
+      en: Name
+    description:
+      ja: 国に属する型は国コードで始まる（jp.city）
+      en: Types that belong to a country start with its code (jp.city)
+  - name: former_names
+    title:
+      ja: 前の名前
+      en: Former names
+  - name: kind
+    title:
+      ja: 種類
+      en: Kind
+    description:
+      ja: kinds の name
+      en: The name in kinds
+  - name: level
+    title:
+      ja: 広さの順
+      en: Level
+    description:
+      ja: 国を 0 とし、国の直下を 1 と数える。地域だけに入る
+      en: 0 for a country and 1 for the areas just below it. Set only for areas
+  - name: title
+    title:
+      ja: 題名
+      en: Title
+  - name: title_en
+    title:
+      ja: 英語の題名
+      en: English title
+  - name: description
+    title:
+      ja: 説明
+      en: Description
+  - name: description_en
+    title:
+      ja: 英語の説明
+      en: English description
+  - name: aliases
+    title:
+      ja: 別名
+      en: Aliases
+    description:
+      ja: 検索で見つけるための呼び名
+      en: Other names, used for search
+  - name: url
+    title:
+      ja: 説明のページ
+      en: Reference page

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+target/
+dbt_packages/
+dbt_internal_packages/
+logs/
+.user.yml
+package-lock.yml
+data/
+.fdl/
+shared/

@@ -1,0 +1,76 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 関係の取り出し方
+  en: Relation sources
+description:
+  ja: 関係をデータから取り出す SQL と、その出典・ライセンスです。1 行が 1 つの関係の 1 つの出典です。
+  en: The SQL that gets a relation from the data, with its source and license. Each row is one source of one relation.
+sources: [vocabulary]
+primary_key: [relation, position]
+columns:
+  - name: relation
+    title:
+      ja: 関係
+      en: Relation
+    description:
+      ja: relations の name
+      en: The name in relations
+  - name: position
+    title:
+      ja: 優先の順
+      en: Priority
+    description:
+      ja: 同じ組に出典が 2 つ以上あるときは、小さいほうを正とする
+      en: When a pair has several sources, the smallest is the one to trust
+  - name: subject
+    title:
+      ja: 主語の実体
+      en: Subject
+    description:
+      ja: entities の name か wikidata
+      en: A name in entities, or wikidata
+  - name: objects
+    title:
+      ja: 相手の実体
+      en: Objects
+    description:
+      ja: entities の name
+      en: Names in entities
+  - name: dataset
+    title:
+      ja: データセット
+      en: Dataset
+  - name: license
+    title:
+      ja: ライセンス
+      en: License
+  - name: source_title
+    title:
+      ja: 出典
+      en: Source
+  - name: source_title_en
+    title:
+      ja: 英語の出典
+      en: English source
+  - name: source_url
+    title:
+      ja: 出典の URL
+      en: Source URL
+    description:
+      ja: 出典のページを開く
+      en: Opens the page of the source
+  - name: note
+    title:
+      ja: 注意
+      en: Note
+  - name: note_en
+    title:
+      ja: 英語の注意
+      en: English note
+  - name: sql
+    title:
+      ja: 取り出す SQL
+      en: SQL
+    description:
+      ja: subject_id・object・object_id・valid_from・as_of・source_url を返す
+      en: Returns subject_id, object, object_id, valid_from, as_of and source_url

@@ -1,0 +1,43 @@
+name: dataset
+
+# 語彙をデータセット（Queria の vocabulary）にする。PR では手元のファイルに作るだけで、公開は main だけ
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: dataset-${{ github.event_name == 'pull_request' && github.run_id || 'publish' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: dataset
+    steps:
+      - uses: actions/checkout@v5
+      - run: git clone --depth=1 https://github.com/queria-io/dataset-shared.git shared
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync
+      - run: uv run python main.py
+        env:
+          DBT_PROFILES_DIR: ci
+
+  publish:
+    if: github.event_name != 'pull_request'
+    # Queria への書き込みは GitHub Actions の OIDC で 1 時間のトークンを取って行う
+    permissions:
+      contents: read
+      id-token: write
+    uses: queria-io/dataset-shared/.github/workflows/sync.yml@main
+    with:
+      dataset_name: vocabulary
+      working_directory: dataset
+      create_dataset: public
+    secrets:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

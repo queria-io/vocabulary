@@ -1,0 +1,71 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 関係
+  en: Relations
+description:
+  ja: エンティティどうしの関係の名前です。「ある場所」「運営者」「親会社」などがあり、1 行が 1 つの関係です。
+  en: Names of relations between entities, such as contained in, operator and parent organization. Each row is one relation.
+sources: [vocabulary]
+primary_key: [name]
+columns:
+  - name: name
+    title:
+      ja: 名前
+      en: Name
+    description:
+      ja: schema.org などの標準の語
+      en: A term from schema.org or another standard
+  - name: title
+    title:
+      ja: 題名
+      en: Title
+  - name: title_en
+    title:
+      ja: 英語の題名
+      en: English title
+  - name: inverse
+    title:
+      ja: 逆の関係
+      en: Inverse
+  - name: description
+    title:
+      ja: 説明
+      en: Description
+  - name: description_en
+    title:
+      ja: 英語の説明
+      en: English description
+  - name: schema_org
+    title:
+      ja: schema.org の語
+      en: schema.org term
+  - name: dcterms
+    title:
+      ja: ダブリンコアの語
+      en: Dublin Core term
+  - name: w3c_org
+    title:
+      ja: W3C の ORG の語
+      en: W3C ORG term
+  - name: wikidata_property
+    title:
+      ja: Wikidata のプロパティ
+      en: Wikidata property
+  - name: wikidata_inverse_property
+    title:
+      ja: 逆向きのプロパティ
+      en: Inverse property
+    description:
+      ja: 向きが逆の Wikidata のプロパティ
+      en: The Wikidata property in the opposite direction
+  - name: reason
+    title:
+      ja: 名前の理由
+      en: Reason for the name
+    description:
+      ja: schema.org の語を使わなかった理由
+      en: Why no schema.org term is used
+  - name: reason_en
+    title:
+      ja: 英語の理由
+      en: English reason
