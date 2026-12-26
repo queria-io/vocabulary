@@ -122,6 +122,26 @@ sources:
       FROM oecd.timeseries.observations o
       JOIN worldbank.ppp.countries c ON o.series_key = 'A.' || c.country_code || '.S1.S1.P6._Z._Z._Z.XDC.V.N.T0102'
       WHERE o.dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1'
+  - areas: [AR, BR, CN, ID, RU, SA, ZA]
+    note: { ja: "自国通貨。世界銀行の値", en: "In local currency, from the World Bank" }
+    source:
+      title: { ja: "世界銀行「世界開発指標」", en: "World Bank, World Development Indicators" }
+      url: https://data.worldbank.org/indicator/NE.EXP.GNFS.CN
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM worldbank.wdi.observations o
+      JOIN worldbank.ppp.countries c USING (country_code)
+      WHERE o.indicator_id = 'NE.EXP.GNFS.CN'
+  - areas: [IN]
+    note: { ja: "自国通貨。世界銀行の値。会計年度（4 月〜翌年 3 月）の値を、始まる年で示す", en: "In local currency, from the World Bank, fiscal year from April to March, shown by the year it starts" }
+    source:
+      title: { ja: "世界銀行「世界開発指標」", en: "World Bank, World Development Indicators" }
+      url: https://data.worldbank.org/indicator/NE.EXP.GNFS.CN
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM worldbank.wdi.observations o
+      JOIN worldbank.ppp.countries c USING (country_code)
+      WHERE o.indicator_id = 'NE.EXP.GNFS.CN'
   - area: EU
     note: { ja: "ユーロ。加盟国どうしの取引を含む。2020 年 2 月以降の 27 か国", en: "In euros, including trade between member states, the 27 member states since February 2020" }
     source:

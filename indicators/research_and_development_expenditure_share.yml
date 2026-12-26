@@ -108,6 +108,26 @@ sources:
       FROM oecd.timeseries.observations o
       JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.A.G.PT_B1GQ._Z._Z'
       WHERE o.dataflow = 'OECD.STI.STP:DSD_MSTI@DF_MSTI'
+  - areas: [AR, CN, ZA]
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「主要科学技術指標（MSTI）」", en: "OECD, Main Science and Technology Indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_MSTI%40DF_MSTI&df[ag]=OECD.STI.STP
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.A.G.PT_B1GQ._Z._Z'
+      WHERE o.dataflow = 'OECD.STI.STP:DSD_MSTI@DF_MSTI'
+  - areas: [BR, RU, SA]
+    note: { ja: "世界銀行の値", en: "From the World Bank" }
+    source:
+      title: { ja: "世界銀行「世界開発指標」", en: "World Bank, World Development Indicators" }
+      url: https://data.worldbank.org/indicator/GB.XPD.RSDV.GD.ZS
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM worldbank.wdi.observations o
+      JOIN worldbank.ppp.countries c USING (country_code)
+      WHERE o.indicator_id = 'GB.XPD.RSDV.GD.ZS'
   - area: EU
     note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
     source:
