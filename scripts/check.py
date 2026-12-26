@@ -20,10 +20,10 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
   どれにも無い名前は same_as の wikidata と、日本語と英語の reason を持つこと。same_as と inverse の schema.org の語は schemaorg.vocabulary.properties にあること
 - 関係の sources には entities/ にある実体か wikidata の subject と objects、出典、日本語と英語の note があり、license は dataset のライセンスの 1 つであること
 - 関係の sql は subject_id・object・object_id・valid_from・as_of・source_url を返し、subject_id・object・object_id の組が重複せず、ID の形が実体に合い、両端が同じでないこと
-- identifiers.yml の番号の種類には、重複しない name・former_names、日本語と英語の title、https の url、正規表現の pattern、entity_id、reuse（never・none_found・reused・unknown）があること
+- identifiers.yml の番号の種類には、重複しない name・former_names、日本語と英語の title・publisher、https の url、正規表現の pattern、entity_id、reuse（never・none_found・reused・unknown）があること
 - 番号の種類の name は小文字・数字・アンダースコアで、国の番号だけ「国コード.」で始まり、日本の番号は data_elements.csv にある名前であること。entities は entities/ にある実体であること
 - ID の頭（番号の種類の name の「.」と「_」を「-」にしたもの）は、ほかの番号の種類の ID の頭の途中までと同じにならないこと
-- history の sql は id・name・valid_from・valid_to を返し、id が pattern に合い、小文字にしても別の番号と重ならないこと。
+- history の sql は id・name・valid_from・valid_to を返し、id が pattern に合い、大文字と小文字を区別しなくても別の番号と重ならないこと。
   使われていない期間を挟んで、名前の違うものに同じ番号が付いていれば、失敗にすること（reuse が reused の種類と、same に書いた番号を除く）
 - data_elements.csv の entity は entities/ にある名前であること
 - gif_term は gif.vocabulary.terms の同じ class にある語であること
@@ -123,7 +123,7 @@ def identifier_problems(identifiers: list[dict], entities: list[dict], element_n
         *(f"identifiers.yml: {n} が重複している" for n in duplicates([*names, *(f for i in identifiers for f in i.get("former_names") or [])])),
         *(f"{n}: 番号の種類の名前の付け方に合わない" for n in names if not re.fullmatch(r"([a-z]{2}\.)?[a-z][a-z0-9_]*", n) or national(n) not in {None, *countries}),
         *(f"{n}: data_elements.csv に {n[3:]} が無い" for n in names if national(n) == "jp" and n[3:] not in element_names),
-        *(f"{i['name']}: title に ja と en が無い" for i in identifiers if not texts(i, ("title",))),
+        *(f"{i['name']}: title と publisher に ja と en が無い" for i in identifiers if not texts(i, ("title", "publisher"))),
         *(f"{i['name']}: url が https でない" for i in identifiers if not str(i.get("url", "")).startswith("https://")),
         *(f"{i['name']}: pattern が正規表現でない" for i in identifiers if not compiles(i.get("pattern"))),
         *(f"{i['name']}: entity_id が true か false でない" for i in identifiers if not isinstance(i.get("entity_id"), bool)),
@@ -155,7 +155,7 @@ def history_problems(connect, i: dict) -> list[str]:
     return [
         *([f"{name}: history が 1 行も無い"] if not rows else []),
         *([f"{name}: pattern に合わない番号が {bad} 行ある"] if bad else []),
-        *([f"{name}: 小文字にすると同じになる番号がある"] if folded != ids else []),
+        *([f"{name}: 大文字と小文字だけが違う番号がある"] if folded != ids else []),
         *(f"{name}: {n} が、間を空けて別の名前で使われている（{before} → {after}）" for n, before, after in reused if i["reuse"] != "reused" and n not in (i["history"].get("same") or [])),
     ]
 
