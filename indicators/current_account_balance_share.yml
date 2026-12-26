@@ -98,3 +98,13 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'SWE.CBGDPR.A' AND year < year(current_date)
+  - areas: [AT, BE, CH, CL, CO, CR, CZ, DK, EE, ES, FI, GR, HU, IE, IL, IS, LT, LU, LV, MX, NL, "NO", NZ, PL, PT, SI, SK, TR]
+    note: { ja: "OECD の経済見通しの値。最近の年は推計を含む", en: "From the OECD Economic Outlook, with estimates for recent years" }
+    source:
+      title: { ja: "OECD「経済見通し」", en: "OECD, Economic Outlook" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EO%40DF_EO&df[ag]=OECD.ECO.MAD
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.CBGDPR.A'
+      WHERE o.dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND o.year < year(current_date)

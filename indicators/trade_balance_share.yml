@@ -240,6 +240,56 @@ sources:
         GROUP BY 1
         HAVING count(value) = 4
       ) g USING (year)
+  - areas: [AT, CH, CL, CO, CR, CZ, DK, EE, ES, FI, GR, HU, IE, IL, IS, LT, LU, LV, MX, NL, "NO", PL, PT, SI, SK, TR]
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「年次の GDP と構成要素」", en: "OECD, Annual GDP and components" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NAMAIN10%40DF_TABLE1&df[ag]=OECD.SDD.NAD
+    sql: |
+      SELECT area, year, 100 * (e.value - i.value) / g.value AS value
+      FROM (
+        SELECT c.iso2_code AS area, o.year, o.value * 1e6 AS value
+        FROM oecd.timeseries.observations o
+        JOIN worldbank.ppp.countries c ON o.series_key = 'A.' || c.country_code || '.S1.S1.P6._Z._Z._Z.XDC.V.N.T0102'
+        WHERE o.dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1'
+      ) e
+      JOIN (
+        SELECT c.iso2_code AS area, o.year, o.value * 1e6 AS value
+        FROM oecd.timeseries.observations o
+        JOIN worldbank.ppp.countries c ON o.series_key = 'A.' || c.country_code || '.S1.S1.P7._Z._Z._Z.XDC.V.N.T0102'
+        WHERE o.dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1'
+      ) i USING (area, year)
+      JOIN (
+        SELECT c.iso2_code AS area, o.year, o.value * 1e6 AS value
+        FROM oecd.timeseries.observations o
+        JOIN worldbank.ppp.countries c ON o.series_key = 'A.' || c.country_code || '.S1.S1.B1GQ._Z._Z._Z.XDC.V.N.T0102'
+        WHERE o.dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1'
+      ) g USING (area, year)
+  - areas: [NZ]
+    note: { ja: "OECD の値。会計年度（4 月〜翌年 3 月）の値を、始まる年で示す", en: "From the OECD, fiscal year from April to March, shown by the year it starts" }
+    source:
+      title: { ja: "OECD「年次の GDP と構成要素」", en: "OECD, Annual GDP and components" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_NAMAIN10%40DF_TABLE1&df[ag]=OECD.SDD.NAD
+    sql: |
+      SELECT area, year, 100 * (e.value - i.value) / g.value AS value
+      FROM (
+        SELECT c.iso2_code AS area, o.year, o.value * 1e6 AS value
+        FROM oecd.timeseries.observations o
+        JOIN worldbank.ppp.countries c ON o.series_key = 'A.' || c.country_code || '.S1.S1.P6._Z._Z._Z.XDC.V.N.T0102'
+        WHERE o.dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1'
+      ) e
+      JOIN (
+        SELECT c.iso2_code AS area, o.year, o.value * 1e6 AS value
+        FROM oecd.timeseries.observations o
+        JOIN worldbank.ppp.countries c ON o.series_key = 'A.' || c.country_code || '.S1.S1.P7._Z._Z._Z.XDC.V.N.T0102'
+        WHERE o.dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1'
+      ) i USING (area, year)
+      JOIN (
+        SELECT c.iso2_code AS area, o.year, o.value * 1e6 AS value
+        FROM oecd.timeseries.observations o
+        JOIN worldbank.ppp.countries c ON o.series_key = 'A.' || c.country_code || '.S1.S1.B1GQ._Z._Z._Z.XDC.V.N.T0102'
+        WHERE o.dataflow = 'OECD.SDD.NAD:DSD_NAMAIN10@DF_TABLE1'
+      ) g USING (area, year)
   - area: EU
     note: { ja: "加盟国どうしの取引を含む。2020 年 2 月以降の 27 か国", en: "Including trade between member states, the 27 member states since February 2020" }
     source:

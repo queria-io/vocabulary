@@ -98,6 +98,16 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA' AND series_key = 'SWE.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
+  - areas: [AT, BE, CH, CL, CO, CR, CZ, DK, EE, ES, FI, GR, HU, IE, IL, IS, LT, LU, LV, MX, NL, "NO", NZ, PL, PT, SI, SK, TR]
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「保健医療支出と財源」", en: "OECD, Health expenditure and financing" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SHA%40DF_SHA&df[ag]=OECD.ELS.HD
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
+      WHERE o.dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA'
   - area: EU
     note: { ja: "2020 年 2 月以降の 27 か国", en: "The 27 member states since February 2020" }
     source:

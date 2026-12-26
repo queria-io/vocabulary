@@ -98,6 +98,16 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.STI.STP:DSD_MSTI@DF_MSTI' AND series_key = 'SWE.A.G.PT_B1GQ._Z._Z'
+  - areas: [AT, BE, CH, CR, CZ, DK, EE, ES, FI, GR, HU, IE, IS, LT, LU, LV, NL, "NO", NZ, PL, PT, SI, SK, TR]
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「主要科学技術指標（MSTI）」", en: "OECD, Main Science and Technology Indicators" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_MSTI%40DF_MSTI&df[ag]=OECD.STI.STP
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.A.G.PT_B1GQ._Z._Z'
+      WHERE o.dataflow = 'OECD.STI.STP:DSD_MSTI@DF_MSTI'
   - area: EU
     note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
     source:

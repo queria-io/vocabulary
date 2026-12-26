@@ -99,6 +99,16 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO' AND series_key = 'A.CTRY.SWE._Z.POP.Y_GE65._T.PT_POP'
+  - areas: [AT, BE, CH, CL, CZ, DK, EE, ES, FI, GR, HU, IE, IL, IS, LT, LU, LV, MX, NL, "NO", NZ, PL, PT, SI, SK, TR]
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「地域の人口統計」", en: "OECD, Regional demography statistics" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEMO&df[ag]=OECD.CFE.EDS
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = 'A.CTRY.' || c.country_code || '._Z.POP.Y_GE65._T.PT_POP'
+      WHERE o.dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO'
   - area: EU
     note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
     source:

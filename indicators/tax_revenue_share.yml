@@ -96,3 +96,13 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD' AND series_key = 'SWE.TAX_REV.S13._T._T.PT_B1GQ.A'
+  - areas: [AT, BE, CH, CL, CO, CR, CZ, DK, EE, ES, FI, GR, HU, IE, IL, IS, LT, LU, LV, MX, NL, "NO", NZ, PL, PT, SI, SK, TR]
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「歳入統計」", en: "OECD, Revenue Statistics in OECD member countries" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REV_COMP_OECD%40DF_RSOECD&df[ag]=OECD.CTP.TPS
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.TAX_REV.S13._T._T.PT_B1GQ.A'
+      WHERE o.dataflow = 'OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD'

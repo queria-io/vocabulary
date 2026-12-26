@@ -111,6 +111,16 @@ sources:
         FROM scb.time_series.observations
         WHERE table_id = 'TAB4365' AND series_id = 'TAB4365/1+2/000000LV'
       ) b USING (year)
+  - areas: [AT, BE, CH, CR, CZ, DK, EE, ES, FI, GR, HU, IE, IS, LT, LU, LV, NL, "NO", NZ, PL, PT, SI, SK, TR]
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「地域の人口統計」", en: "OECD, Regional demography statistics" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_REG_DEMO%40DF_DEMO&df[ag]=OECD.CFE.EDS
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = 'A.CTRY.' || c.country_code || '._Z.LIVE_BIRTHS.Y0._T.10P3HB'
+      WHERE o.dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO'
   - area: EU
     note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
     source:
