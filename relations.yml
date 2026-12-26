@@ -296,3 +296,60 @@
                NULL::DATE AS valid_from, update_date AS as_of, 'https://www.houjin-bangou.nta.go.jp/' AS source_url
         FROM houjin_bangou.legal_entities.legal_entity_numbers
         WHERE NOT is_closed AND local_government_code IS NOT NULL
+
+- name: mainRegulatoryText
+  title: { ja: "根拠法令", en: "Legal basis" }
+  description:
+    ja: "国の事業を行う根拠になる法律・政令・省令など"
+    en: "The act, cabinet order, ordinance or other law that a national budget project is based on"
+  same_as:
+    wikidata: P92
+  reason:
+    ja: "schema.org の isBasedOn は著作物の元になった資料、legislation で始まる語は法令どうしの関係に使う語で、事業の根拠には使えない。W3C の ORG とダブリンコアにも語が無いので、Wikidata の英語名を使う"
+    en: "In schema.org, isBasedOn applies to the material a creative work derives from, and the terms starting with legislation describe laws themselves. Neither W3C ORG nor Dublin Core has a term, so the name follows the English label in Wikidata"
+  sources:
+    - subject: jp.budget_project
+      objects: [jp.law]
+      dataset: rssystem
+      license: JP-PDL-1.0
+      source:
+        title: { ja: "内閣官房「行政事業レビュー見える化サイト」", en: "Cabinet Secretariat of Japan, Administrative Project Review" }
+        url: https://rssystem.go.jp/
+      note:
+        ja: "最新の年度のレビューシートに書かれた根拠法令。根拠法令の無い事業と、法令 ID の欄が空か形の違う行は入らない。条・項・号は元の表 rssystem.review.legal_bases にある"
+        en: "Laws listed in the latest year's review sheets. Projects without one, and rows whose law ID is empty or malformed, are left out. Articles and paragraphs are in rssystem.review.legal_bases"
+      sql: |
+        SELECT DISTINCT b.project_id AS subject_id, 'jp.law' AS object, left(b.law_id, 15) AS object_id,
+               NULL::DATE AS valid_from, NULL::DATE AS as_of, p.source_url
+        FROM rssystem.review.legal_bases AS b
+        JOIN rssystem.review.projects AS p USING (review_year, project_id)
+        WHERE b.review_year = (SELECT max(review_year) FROM rssystem.review.legal_bases)
+          -- 改正ごとの法令履歴 ID（法令 ID、施行日、改正した法令の ID を _ でつないだもの）が書かれた行もある
+          AND regexp_full_match(b.law_id, '[1-5][0-9]{2}[0-9A-Z]{12}(_.*)?')
+
+- name: recipient
+  title: { ja: "支払い先", en: "Recipient" }
+  description:
+    ja: "国の事業の予算を受け取った法人。委託・請負・補助金の相手と、そこからさらに受け取った相手"
+    en: "The corporation that received money from a national budget project, as a contractor or grantee or further down the chain"
+  same_as:
+    schema_org: recipient
+  sources:
+    - subject: jp.budget_project
+      objects: [jp.legal_entity]
+      dataset: rssystem
+      license: JP-PDL-1.0
+      source:
+        title: { ja: "内閣官房「行政事業レビュー見える化サイト」", en: "Cabinet Secretariat of Japan, Administrative Project Review" }
+        url: https://rssystem.go.jp/
+      note:
+        ja: "最新の年度のレビューシートに書かれた支出先。支出先が多い事業では一部の相手だけが書かれるので、受け取った法人の全部ではない。国の機関と地方公共団体も法人番号で入る。個人と、法人番号の無い相手は入らない。金額は元の表 rssystem.review.expenditures にある"
+        en: "Recipients listed in the latest year's review sheets. Projects with many recipients list only some of them, so this is not every corporation paid. National bodies and local governments appear by corporate number. Individuals and recipients without a corporate number are left out. Amounts are in rssystem.review.expenditures"
+      sql: |
+        SELECT DISTINCT e.project_id AS subject_id, 'jp.legal_entity' AS object, e.legal_entity_number AS object_id,
+               NULL::DATE AS valid_from, NULL::DATE AS as_of, p.source_url
+        FROM rssystem.review.expenditures AS e
+        JOIN rssystem.review.projects AS p USING (review_year, project_id)
+        WHERE e.review_year = (SELECT max(review_year) FROM rssystem.review.expenditures)
+          -- 9999999999999 は法人番号の無い相手に書かれた値
+          AND regexp_full_match(e.legal_entity_number, '[1-9][0-9]{12}') AND e.legal_entity_number <> '9999999999999'
