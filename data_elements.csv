@@ -46,3 +46,11 @@ mesh_10km_code,第2次地域メッシュコード,,,,,jp.mesh,VARCHAR,6 桁（�
 mesh_1km_code,第3次地域メッシュコード,,,,,jp.mesh,VARCHAR,8 桁（約 1km 四方）,mesh3;mesh3_code;tertiary_mesh_code;1km_mesh_code,JIS X 0410。mesh_code の 3 次（基準地域メッシュ）
 mesh_500m_code,2分の1地域メッシュコード,,,,,jp.mesh,VARCHAR,9 桁（約 500m 四方）,mesh4;mesh4_code;half_mesh_code;500m_mesh_code,JIS X 0410。3 次メッシュを 2 分の 1 にした区画
 mesh_250m_code,4分の1地域メッシュコード,,,,,jp.mesh,VARCHAR,10 桁（約 250m 四方）,mesh5;mesh5_code;quarter_mesh_code;250m_mesh_code,JIS X 0410。3 次メッシュを 4 分の 1 にした区画
+school_code,学校コード,,,,,jp.school,VARCHAR,英字 1 文字と数字 12 桁,,文部科学省が学校ごとに付けるコード。GIF・schema.org に語が無い
+station_group_code,駅グループコード,,,,,jp.station,VARCHAR,6 桁（先頭ゼロ保持）,,国土数値情報の鉄道データ（N02）で、乗り換えられる同じ名前の駅をまとめたコード。路線ごとの駅コード（station_code）とは別
+medical_institution_code,医療機関コード,,,,,jp.medical_institution,VARCHAR,10 桁（都道府県 2 桁＋点数表 1 桁＋医療機関番号 7 桁）,,地方厚生局の一覧の 7 桁の番号は、都道府県と点数表が違うと重なるので、10 桁にする
+law_id,法令ID,,,,,jp.law,VARCHAR,15 文字,,e-Gov 法令検索が法令ごとに付ける ID。法令番号（law_number）は同じものが複数の法令に付くことがある
+budget_project_id,予算事業ID,,,,,jp.budget_project,VARCHAR,1〜5 桁（先頭ゼロなし）,project_id,行政事業レビューの予算事業 ID
+cvo_id,農作物語彙体系のID,,,,,jp.crop,VARCHAR,C と 1〜4 桁の数字,,
+edinet_code,EDINETコード,,,,,,VARCHAR,E と 5 桁の数字,,有価証券報告書などの提出者に金融庁が付けるコード
+securities_code,証券コード,,,,,,VARCHAR,4 桁か 5 桁の英数字,,証券コード協議会が付けるコード。EDINET は末尾に 0 を足した 5 桁で書く

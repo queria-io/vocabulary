@@ -17,6 +17,7 @@ other tools can too. Anyone can propose a change by pull request.
   in the sense of ISO/IEC 11179
 - `indicators/<indicator>.yml`: how to get the same statistic, such as population or unemployment, from each country's own
   tables, which differ in layout and unit, and which source to use for each municipality or company
+- `identifiers.yml`: vocabulary of identifiers, such as corporate numbers and school codes, and how the IDs of entities are built from them
 - `relations.yml`: how entities relate to each other, such as "a facility is in a municipality" or "a company has a parent": the name of each relation, the SQL that returns it, its source and its license
 - `links/<entity>.yml`: facts about an entity. Each one ties the entity to a table, such as "a corporation files financial statements"
 - `uses/<use>.yml`: the facts to read for one purpose, picked from `links/` and put in order
@@ -103,6 +104,61 @@ JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
 Readers take Japan first, then the other files in the order of their names.
 
 Always use a code together with the name of its entity. `jp.city` has 5-digit codes, and so do areas of other countries, so the value alone does not tell them apart.
+
+## Identifiers and entity IDs
+
+`identifiers.yml` lists the kinds of identifiers that public bodies and international organizations assign, such as corporate numbers and school codes.
+The ID of an entity, such as a company or a station, is built from one of these identifiers instead of a newly assigned number.
+
+- `name`: the name of the identifier. A national identifier starts with the country code and a dot, followed by its official name (`jp.legal_entity_number`). For Japan, the name is the same as the `name` in `data_elements.csv`. International identifiers have no country code (`lei`, `wikidata`)
+- `former_names` (optional): earlier names
+- `title`, `url`: the name in Japanese and English, and the page of the body that assigns it
+- `pattern`: a regular expression for the form used in IDs
+- `entities` (optional): the entities it identifies (`name` in `entities/`)
+- `entity_id`: whether it is used for IDs. It is `false` for identifiers that can belong to several things or move to another thing. Those are only used to look up other identifiers
+- `same_as` (optional): its name in other lists: the Wikidata property (`wikidata`), the [org-id.guide](https://org-id.guide/) code (`org_id`) and the ISO 6523 number (`iso_6523`)
+- `reuse`: whether the same value is given to another thing later. `never` (the assigning body rules it out), `none_found` (checked in public data, none found), `reused` (there is a known case), `unknown` (not checked)
+- `history` (optional): how to get the history of the values
+
+### How IDs are written
+
+An ID joins the name of the identifier and its value with `-`, replaces `.` and `_` with `-`, and uses lowercase letters.
+
+- Tokyo Metropolis: `jp-local-government-code-130001`
+- Tokyo Station: `jp-station-group-code-` and its 6-digit code
+- Japan: `iso-3166-1-jp`
+- Type 2 diabetes: `icd-10-e11`
+
+The first part says who assigned the value and what it is called. It is not the type of the entity. If the type changes, for example when a town becomes a city, the ID stays the same as long as the value does.
+One entity can have several types.
+
+The 2-digit prefecture codes and 5-digit city codes are other ways of writing the local government code, so convert them to the 6 digits with the check digit. Convert 3-letter country codes to 2 letters.
+
+### When an entity has two or more identifiers
+
+- Use the one listed first in `identifiers.yml` among those with `entity_id: true`. The entity should also be found by the others
+- Cities and prefectures have both a local government code and a corporate number. Use the local government code
+- If an entity has two values of the same identifier, use the smaller one. For a hospital with separate codes for medical and dental care, that is the medical one
+- For shops and facilities without a public identifier, use the Overture Maps ID, or else the Wikidata item ID. Use the Queria place ID only when there is neither
+
+### History of identifiers
+
+Keep the current list at one row per value, and the history in a separate table with one row per value and period. Limit its columns to the value, the name, the start date, the end date and the value that succeeded it.
+
+The `sql` in `history` returns `id`, `name`, `valid_from` and `valid_to`. `dates` tells what the dates mean: `changed` is the date of the change given in the source, and `noticed` is the date a change was found by comparing the list with the previous one, or the fiscal year in which it was listed.
+Do not use a `noticed` date as the date of the change.
+
+The check fails when the same value is used under a different name after a period without use. A person then looks at it. If the same thing was only renamed, add the value to `same`.
+If it was given to another thing, set `reuse` to `reused` and add the last year of use to the end of the ID of the earlier thing. The country code `CS` was used for Czechoslovakia and then given to Serbia and Montenegro in 2003, so Czechoslovakia becomes `iso-3166-1-cs-1993`.
+Reuse without a gap looks the same as a change of name, so this check does not find it.
+
+### Groups in statistics
+
+Some items in statistics combine several things, such as "tunas" or "diabetes".
+
+- If the identifier system has a value for the group itself and it covers the same things, use that value. The ICD-10 block for diabetes is `icd-10-e10-e14`
+- Do not give an ID to a group that has no value or covers different things. Do not use the value of one member or a similar value instead. "Tunas" (まぐろ類) in the Japanese fishery statistics is not the same as `TUS` (True tunas NEI) in ASFIS, because the figures for `TUS` only cover the catch that is not identified by species
+- Treat a group without an ID as an item of the statistics, and keep the values of its members in a column. `e_stat.code.icd10_disease_categories` has the ICD-10 codes covered by each disease category
 
 ## Relations
 

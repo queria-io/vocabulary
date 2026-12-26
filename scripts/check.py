@@ -20,6 +20,11 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
   どれにも無い名前は same_as の wikidata と、日本語と英語の reason を持つこと。same_as と inverse の schema.org の語は schemaorg.vocabulary.properties にあること
 - 関係の sources には entities/ にある実体か wikidata の subject と objects、出典、日本語と英語の note があり、license は dataset のライセンスの 1 つであること
 - 関係の sql は subject_id・object・object_id・valid_from・as_of・source_url を返し、subject_id・object・object_id の組が重複せず、ID の形が実体に合い、両端が同じでないこと
+- identifiers.yml の番号の種類には、重複しない name・former_names、日本語と英語の title、https の url、正規表現の pattern、entity_id、reuse（never・none_found・reused・unknown）があること
+- 番号の種類の name は小文字・数字・アンダースコアで、国の番号だけ「国コード.」で始まり、日本の番号は data_elements.csv にある名前であること。entities は entities/ にある実体であること
+- ID の頭（番号の種類の name の「.」と「_」を「-」にしたもの）は、ほかの番号の種類の ID の頭の途中までと同じにならないこと
+- history の sql は id・name・valid_from・valid_to を返し、id が pattern に合い、小文字にしても別の番号と重ならないこと。
+  使われていない期間を挟んで、名前の違うものに同じ番号が付いていれば、失敗にすること（reuse が reused の種類と、same に書いた番号を除く）
 - data_elements.csv の entity は entities/ にある名前であること
 - gif_term は gif.vocabulary.terms の同じ class にある語であること
 - schema_org は schemaorg.vocabulary.properties にある語であること
@@ -92,6 +97,67 @@ def read_kinds() -> list[dict]:
     import yaml
 
     return yaml.safe_load((ROOT / "kinds.yml").read_text(encoding="utf-8"))
+
+
+def read_identifiers() -> list[dict]:
+    import yaml
+
+    return yaml.safe_load((ROOT / "identifiers.yml").read_text(encoding="utf-8"))
+
+
+REUSE = ("never", "none_found", "reused", "unknown")
+SAME_IDENTIFIER = ("wikidata", "org_id", "iso_6523")
+HISTORY_COLUMNS = ["id", "name", "valid_from", "valid_to"]
+
+
+def id_head(name: str) -> str:
+    return re.sub(r"[._]", "-", name) + "-"
+
+
+def identifier_problems(identifiers: list[dict], entities: list[dict], element_names: list[str]) -> list[str]:
+    names = [str(i.get("name")) for i in identifiers]
+    entity_names, countries = {e["name"] for e in entities}, {e["country"] for e in entities} - {"world"}
+    national = lambda n: n.split(".")[0] if "." in n else None
+    heads = [id_head(n) for n in names]
+    return [
+        *(f"identifiers.yml: {n} が重複している" for n in duplicates([*names, *(f for i in identifiers for f in i.get("former_names") or [])])),
+        *(f"{n}: 番号の種類の名前の付け方に合わない" for n in names if not re.fullmatch(r"([a-z]{2}\.)?[a-z][a-z0-9_]*", n) or national(n) not in {None, *countries}),
+        *(f"{n}: data_elements.csv に {n[3:]} が無い" for n in names if national(n) == "jp" and n[3:] not in element_names),
+        *(f"{i['name']}: title に ja と en が無い" for i in identifiers if not texts(i, ("title",))),
+        *(f"{i['name']}: url が https でない" for i in identifiers if not str(i.get("url", "")).startswith("https://")),
+        *(f"{i['name']}: pattern が正規表現でない" for i in identifiers if not compiles(i.get("pattern"))),
+        *(f"{i['name']}: entity_id が true か false でない" for i in identifiers if not isinstance(i.get("entity_id"), bool)),
+        *(f"{i['name']}: reuse が {'・'.join(REUSE)} のどれかでない" for i in identifiers if i.get("reuse") not in REUSE),
+        *(f"{i['name']}: same_as に {k} は書けない" for i in identifiers for k in i.get("same_as") or {} if k not in SAME_IDENTIFIER),
+        *(f"{i['name']}: entities/ に {e} が無い" for i in identifiers for e in i.get("entities") or [] if e not in entity_names),
+        *(f"{i['name']}: history に dates（changed か noticed）と sql が無い" for i in identifiers if "history" in i and not (i["history"].get("dates") in ("changed", "noticed") and i["history"].get("sql"))),
+        *(f"identifiers.yml: ID の頭の {a} が {b} と区別できない" for a in heads for b in heads if a != b and b.startswith(a)),
+    ]
+
+
+def history_problems(connect, i: dict) -> list[str]:
+    """履歴の sql を実行し、番号の形と、期間を空けて別の名前で再び使われた番号を調べる。"""
+    name = i["name"]
+    result = connect().sql(f"CREATE TEMP TABLE periods AS {i['history']['sql']}; FROM periods")
+    if result.columns != HISTORY_COLUMNS:
+        return [f"{name}: history の列が {', '.join(HISTORY_COLUMNS)} でない"]
+    rows, ids, folded, bad = result.aggregate(
+        f"count(*), count(DISTINCT id), count(DISTINCT lower(id)), count(*) FILTER (NOT coalesce(regexp_full_match(id, '{i['pattern']}'), false))"
+    ).fetchall()[0]
+    print(f"{name}: 履歴 {rows} 行、番号 {ids} 件", file=sys.stderr)
+    reused = result.query(
+        "periods",
+        """SELECT id, before, name FROM (
+            SELECT id, name, valid_from, lag(name) OVER w AS before, lag(valid_to) OVER w AS ended
+            FROM periods WINDOW w AS (PARTITION BY id ORDER BY valid_from, valid_to NULLS LAST)
+        ) WHERE valid_from > ended + 1 AND name IS DISTINCT FROM before ORDER BY id""",
+    ).fetchall()
+    return [
+        *([f"{name}: history が 1 行も無い"] if not rows else []),
+        *([f"{name}: pattern に合わない番号が {bad} 行ある"] if bad else []),
+        *([f"{name}: 小文字にすると同じになる番号がある"] if folded != ids else []),
+        *(f"{name}: {n} が、間を空けて別の名前で使われている（{before} → {after}）" for n, before, after in reused if i["reuse"] != "reused" and n not in (i["history"].get("same") or [])),
+    ]
 
 
 def prefixed(e: dict) -> bool:
@@ -446,6 +512,8 @@ if __name__ == "__main__":
     con = connect()
     types = {r[0] for r in con.sql("SELECT name FROM schemaorg.vocabulary.types").fetchall()}
     indicators, entities, links, uses, relations = read_indicators(), read_entities(), read_links(), read_uses(), read_relations()
+    identifiers, elements = read_identifiers(), read("data_elements.csv")
+    identifier_shape = identifier_problems(identifiers, entities, [e["name"] for e in elements])
     gif, schemaorg = vocabularies(con)
     relation_names = [str(r.get("name")) for r in relations]
     entity_names = [e["name"] for e in entities]
@@ -462,7 +530,8 @@ if __name__ == "__main__":
     ]
     found = [
         *kind_problems(entities, read_kinds(), types),
-        *problems(entities, relation_names, read("data_elements.csv"), gif, schemaorg),
+        *problems(entities, relation_names, elements, gif, schemaorg),
+        *(identifier_shape or [p for i in identifiers if "history" in i for p in history_problems(connect, i)]),
         *(relation_shape or [p for r in relations for p in relation_value_problems(connect, r, entities)]),
         *(shape or [p for i in indicators for p in [*value_problems(con, i), *entity_value_problems(connect, i, entities)]]),
         *(link_shape or [p for link in links for p in link_fact_problems(connect, link, key_entity(link), names_of[link["entity"]])]),

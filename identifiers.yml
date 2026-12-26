@@ -1,0 +1,259 @@
+# 番号の種類。公的な機関や国際機関が付けた番号のうち、エンティティ（会社・駅・法令など）を指すもの。
+# 並び順は、1 つのエンティティに番号が 2 つ以上あるときに、ID に使う順番。
+
+- name: jp.local_government_code
+  title: { ja: "全国地方公共団体コード", en: "Local government code of Japan" }
+  url: https://www.soumu.go.jp/denshijiti/code.html
+  pattern: "[0-9]{6}"
+  entities: [jp.prefecture, jp.city]
+  entity_id: true
+  same_as: { wikidata: P429 }
+  reuse: none_found
+  history:
+    dates: changed
+    sql: |
+      SELECT local_government_code AS id, name, valid_from, valid_to
+      FROM e_stat.code.municipality_names
+
+- name: jp.legal_entity_number
+  former_names: [jp.legal_entity]
+  title: { ja: "法人番号", en: "Corporate number of Japan" }
+  url: https://www.houjin-bangou.nta.go.jp/
+  pattern: "[1-9][0-9]{12}"
+  entities: [jp.legal_entity]
+  entity_id: true
+  same_as: { wikidata: P3225, org_id: JP-JCN, iso_6523: "0188" }
+  reuse: none_found
+  history:
+    dates: changed
+    sql: |
+      SELECT legal_entity_number AS id, name, change_date AS valid_from,
+        CASE WHEN process = '21' THEN change_date ELSE lead(change_date) OVER (PARTITION BY legal_entity_number ORDER BY history_seq) END AS valid_to
+      FROM houjin_bangou.legal_entities.legal_entity_number_changes
+
+- name: jp.school_code
+  former_names: [jp.school]
+  title: { ja: "学校コード", en: "School code of Japan" }
+  url: https://www.mext.go.jp/b_menu/toukei/mext_01087.html
+  pattern: "[A-H][12][0-9]{11}"
+  entities: [jp.school]
+  entity_id: true
+  same_as: { wikidata: P11127 }
+  reuse: never
+  history:
+    dates: changed
+    sql: |
+      SELECT school_code AS id, name, valid_from, valid_to
+      FROM mext.school_codes.schools
+
+- name: jp.station_group_code
+  former_names: [jp.station]
+  title: { ja: "駅のグループコード", en: "Station group code of Japan" }
+  url: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html
+  pattern: "[0-9]{6}"
+  entities: [jp.station]
+  entity_id: true
+  reuse: none_found
+
+- name: jp.medical_institution_code
+  former_names: [jp.medical_institution]
+  title: { ja: "医療機関コード", en: "Medical institution code of Japan" }
+  url: https://kouseikyoku.mhlw.go.jp/
+  pattern: "[0-9]{10}"
+  entities: [jp.medical_institution]
+  entity_id: true
+  same_as: { wikidata: P13179 }
+  reuse: unknown
+
+- name: jp.law_id
+  former_names: [jp.law]
+  title: { ja: "法令 ID", en: "e-Gov law ID" }
+  url: https://laws.e-gov.go.jp/
+  pattern: "[1-5][0-9]{2}[0-9A-Z]{12}"
+  entities: [jp.law]
+  entity_id: true
+  same_as: { wikidata: P8610 }
+  reuse: none_found
+  history:
+    dates: changed
+    sql: |
+      SELECT law_id AS id, law_title AS name, amendment_enforcement_date AS valid_from,
+        lead(amendment_enforcement_date) OVER (PARTITION BY law_id ORDER BY amendment_enforcement_date, law_revision_id) AS valid_to
+      FROM e_gov.laws.revisions
+      WHERE amendment_enforcement_date IS NOT NULL
+
+- name: jp.budget_project_id
+  former_names: [jp.budget_project]
+  title: { ja: "予算事業 ID", en: "Budget project ID of Japan" }
+  url: https://rssystem.go.jp/
+  pattern: "[1-9][0-9]{0,4}"
+  entities: [jp.budget_project]
+  entity_id: true
+  reuse: none_found
+  history:
+    dates: noticed
+    sql: |
+      SELECT project_id AS id, project_name AS name, make_date(review_year, 4, 1) AS valid_from, make_date(review_year + 1, 4, 1) AS valid_to
+      FROM rssystem.review.projects
+    same: ["7199"] # 2025 年度に掲載が無く、2026 年度に名前を変えて再び掲載された同じ事業
+
+- name: jp.cvo_id
+  former_names: [jp.crop]
+  title: { ja: "農作物語彙体系の ID", en: "Crop Vocabulary (CVO) ID" }
+  url: https://www.cavoc.org/cvo
+  pattern: "C[0-9]{1,4}"
+  entities: [jp.crop]
+  entity_id: true
+  reuse: unknown
+
+- name: us.cik
+  title: { ja: "CIK", en: "Central Index Key" }
+  url: https://www.sec.gov/search-filings/cik-lookup
+  pattern: "[0-9]{10}"
+  entities: [us.cik]
+  entity_id: true
+  same_as: { wikidata: P5531 }
+  reuse: unknown
+
+- name: iso_3166_1
+  title: { ja: "国コード（ISO 3166-1 の 2 文字）", en: "Country code (ISO 3166-1 alpha-2)" }
+  url: https://www.iso.org/iso-3166-country-codes.html
+  pattern: "[A-Z]{2}"
+  entities: [country]
+  entity_id: true
+  same_as: { wikidata: P297 }
+  reuse: reused
+
+- name: icd_10
+  title: { ja: "ICD-10", en: "ICD-10" }
+  url: https://icd.who.int/browse10/2019/en
+  pattern: "[A-Z][0-9]{2}(\\.[0-9]|-[A-Z][0-9]{2})?"
+  entities: [disease]
+  entity_id: true
+  same_as: { wikidata: P494 }
+  reuse: unknown
+
+- name: asfis
+  title: { ja: "ASFIS の 3 文字コード", en: "ASFIS 3-alpha code" }
+  url: https://www.fao.org/fishery/en/collection/asfis
+  pattern: "[A-Z]{3}"
+  entities: [aquatic_species]
+  entity_id: true
+  reuse: unknown
+
+- name: lei
+  title: { ja: "LEI", en: "Legal Entity Identifier" }
+  url: https://www.gleif.org/en/organizational-identity/introducing-the-legal-entity-identifier-lei
+  pattern: "[0-9A-Z]{18}[0-9]{2}"
+  entity_id: true
+  same_as: { wikidata: P1278, org_id: XI-LEI, iso_6523: "0199" }
+  reuse: unknown
+
+- name: ror
+  title: { ja: "ROR", en: "Research Organization Registry ID" }
+  url: https://ror.org/
+  pattern: "0[0-9a-z]{6}[0-9]{2}"
+  entity_id: true
+  same_as: { wikidata: P6782, org_id: XI-ROR }
+  reuse: unknown
+
+- name: iso_3166_2
+  title: { ja: "国の中の区分のコード（ISO 3166-2）", en: "Country subdivision code (ISO 3166-2)" }
+  url: https://www.iso.org/iso-3166-country-codes.html
+  pattern: "[A-Z]{2}-[0-9A-Z]{1,3}"
+  entity_id: true
+  same_as: { wikidata: P300 }
+  reuse: unknown
+
+- name: overture
+  title: { ja: "Overture Maps の ID（GERS）", en: "Overture Maps ID (GERS)" }
+  url: https://docs.overturemaps.org/gers/
+  pattern: "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+  entity_id: true
+  reuse: unknown
+
+- name: wikidata
+  title: { ja: "Wikidata の項目 ID", en: "Wikidata item ID" }
+  url: https://www.wikidata.org/wiki/Wikidata:Identifiers
+  pattern: "Q[1-9][0-9]*"
+  entity_id: true
+  same_as: { org_id: XI-WIKIDATA }
+  reuse: unknown
+
+- name: queria_place_id
+  title: { ja: "Queria の場所の ID", en: "Queria place ID" }
+  url: https://places.queria.io/
+  pattern: "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+  entity_id: true
+  reuse: unknown
+
+# ここから下は、ほかの番号への変換だけに使い、ID には使わない。
+
+- name: jp.edinet_code
+  title: { ja: "EDINET コード", en: "EDINET code" }
+  url: https://disclosure2.edinet-fsa.go.jp/
+  pattern: "E[0-9]{5}"
+  entity_id: false
+  reuse: unknown
+
+- name: jp.securities_code
+  title: { ja: "証券コード", en: "Securities code of Japan" }
+  url: https://www.jpx.co.jp/sicc/index.html
+  pattern: "[0-9A-Z]{4,5}"
+  entity_id: false
+  reuse: unknown
+
+- name: us.ein
+  title: { ja: "米国の雇用者番号（EIN）", en: "Employer Identification Number" }
+  url: https://www.irs.gov/businesses/small-businesses-self-employed/employer-identification-number
+  pattern: "[0-9]{9}"
+  entity_id: false
+  same_as: { wikidata: P1297, org_id: US-EIN }
+  reuse: unknown
+
+- name: us.ticker
+  title: { ja: "米国の証券のティッカー", en: "Ticker symbol in the United States" }
+  url: https://www.sec.gov/file/company-tickers
+  pattern: "[A-Z0-9.-]{1,10}"
+  entity_id: false
+  same_as: { wikidata: P249 }
+  reuse: unknown
+
+- name: isin
+  title: { ja: "ISIN", en: "International Securities Identification Number" }
+  url: https://www.isin.org/isin/
+  pattern: "[A-Z]{2}[0-9A-Z]{9}[0-9]"
+  entity_id: false
+  same_as: { wikidata: P946 }
+  reuse: unknown
+
+- name: geonames
+  title: { ja: "GeoNames の ID", en: "GeoNames ID" }
+  url: https://www.geonames.org/
+  pattern: "[1-9][0-9]*"
+  entity_id: false
+  same_as: { wikidata: P1566 }
+  reuse: unknown
+
+- name: osm_relation
+  former_names: [osm.relation]
+  title: { ja: "OpenStreetMap のリレーションの ID", en: "OpenStreetMap relation ID" }
+  url: https://wiki.openstreetmap.org/wiki/Relation
+  pattern: "[1-9][0-9]*"
+  entity_id: false
+  same_as: { wikidata: P402 }
+  reuse: unknown
+
+- name: foursquare
+  title: { ja: "Foursquare の場所の ID", en: "Foursquare place ID" }
+  url: https://docs.foursquare.com/data-products/docs/places-overview
+  pattern: "[0-9a-f]{24}"
+  entity_id: false
+  reuse: unknown
+
+- name: alltheplaces
+  title: { ja: "All the Places の ID", en: "All the Places ID" }
+  url: https://www.alltheplaces.xyz/
+  pattern: "[^/]+/.+"
+  entity_id: false
+  reuse: unknown
