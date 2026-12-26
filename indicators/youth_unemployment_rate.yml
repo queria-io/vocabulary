@@ -102,3 +102,13 @@ sources:
       SELECT year(period_start) AS year, value
       FROM scb.time_series.observations
       WHERE table_id = 'TAB6514' AND series_id = 'TAB6514/ALÖSP/O_DATA/1+2/15-24/000007V1'
+  - areas: [BE, CH, CL, CO, CR, CZ, DK, EE, ES, FI, GR, HU, IL, IS, LT, LU, LV, MX, NL, "NO", NZ, PL, PT, SI, SK, TR]
+    note: { ja: "15〜24 歳。OECD の値", en: "Ages 15 to 24, from the OECD" }
+    source:
+      title: { ja: "OECD「月次の失業率」", en: "OECD, Monthly unemployment rates" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_LFS%40DF_IALFS_UNE_M&df[ag]=OECD.SDD.TPS
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.UNE_LF_M.PT_LF_SUB._Z.N._T.Y15T24._Z.A'
+      WHERE o.dataflow = 'OECD.SDD.TPS:DSD_LFS@DF_IALFS_UNE_M'

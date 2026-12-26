@@ -96,6 +96,16 @@ sources:
       SELECT year, value
       FROM oecd.timeseries.observations
       WHERE dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND series_key = 'SWE.GGFLQ.A' AND year < year(current_date)
+  - areas: [AT, BE, CH, CZ, DK, EE, ES, FI, GR, HU, IE, IL, IS, LT, LU, LV, NL, "NO", NZ, PL, PT, SI, SK]
+    note: { ja: "OECD の経済見通しの値。最近の年は推計を含む", en: "From the OECD Economic Outlook, with estimates for recent years" }
+    source:
+      title: { ja: "OECD「経済見通し」", en: "OECD, Economic Outlook" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_EO%40DF_EO&df[ag]=OECD.ECO.MAD
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.GGFLQ.A'
+      WHERE o.dataflow = 'OECD.ECO.MAD:DSD_EO@DF_EO' AND o.year < year(current_date)
   - area: EU
     comparable: false
     note: { ja: "2020 年 2 月以降の 27 か国。EU の財政の基準による額面の債務で、OECD の値より狭い", en: "The 27 member states since February 2020. Face-value debt under the EU fiscal rules, narrower than the OECD figure" }

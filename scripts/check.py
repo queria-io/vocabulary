@@ -27,7 +27,8 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 - indicators/<name>.yml には日本語と英語の title・description・unit と、国ごとに 1 つの取り出し方（sources）か、実体ごとに 1 つの取り出し方（entities）があること
 - entities の項目には entities/ にある実体、出典、日本語と英語の note・reason があり、others には出典と、日本語と英語の difference があること
 - entities と others の sql は id・date・value を返し、id と date の組が重複せず、id の桁数か文字数が実体の形のどれかに合うこと
-- 取り出し方の sql は 1 年に 1 行を返し、世界銀行の値との差が、直近の重なる 5 年の中央値で 5% 以内か、単位が % の指標では 0.5 ポイント以内であること
+- sources の項目は area か areas のどちらか一方を持ち、国が項目の間で重複しないこと
+- 取り出し方の sql は国ごとに 1 年に 1 行を返し（areas の項目では area・year・value の列を返し、areas の国すべてに値があること）、世界銀行の値との差が、直近の重なる 5 年の中央値で 5% 以内か、単位が % の指標では 0.5 ポイント以内であること
 - 指標の aliases（ほかの呼び名）は、ほかの指標の title・aliases と重ならないこと
 - データ項目の name と aliases はそれぞれ重複せず、互いに重ならないこと
 - links/<実体>.yml のファイル名は entities/ にある実体で、各項目には重複しない name、日本語と英語の title・description・unit、table・key・order・example・sql があること
@@ -232,17 +233,27 @@ def entity_value_problems(connect, i: dict, entities: list[dict]) -> list[str]:
     return found
 
 
+def areas_of(s: dict) -> list:
+    """取り出し方が値を返す国。1 つなら area、同じ表と同じ定義で 2 つ以上なら areas に書く。"""
+    return s["areas"] if "areas" in s else [s.get("area")]
+
+
+def label_of(s: dict) -> str:
+    return "・".join(map(str, areas_of(s)))
+
+
 def indicator_problems(i: dict) -> list[str]:
-    areas = [s.get("area") for s in i.get("sources") or []]
+    areas = [a for s in i.get("sources") or [] for a in areas_of(s)]
     return [
         *([f"{i['file']}: name がファイル名と違う"] if i.get("name") != i["file"] else []),
         *([f"{i['file']}: title・description・unit に ja と en が無い"] if not texts(i, ("title", "description", "unit")) else []),
         *([f"{i['file']}: sources と entities がどちらも無い"] if not areas and not i.get("entities") else []),
+        *(f"{i['file']} {label_of(s)}: area と areas のどちらか一方だけを書く" for s in i.get("sources") or [] if ("area" in s) == ("areas" in s)),
         *(f"{i['file']}: area の {a} が大文字 2 文字の国コードでない" for a in areas if not re.fullmatch("[A-Z]{2}", str(a))),
         *(f"{i['file']}: area の {a} が重複している" for a in duplicates([str(a) for a in areas])),
-        *(f"{i['file']} {s.get('area')}: note に ja と en が無い" for s in i.get("sources") or [] if not texts(s, ("note",))),
-        *(f"{i['file']} {s.get('area')}: source に title の ja と en、https の url が無い" for s in i.get("sources") or [] if not cited(s)),
-        *(f"{i['file']} {s.get('area')}: comparable が true か false でない" for s in i.get("sources") or [] if not isinstance(s.get("comparable", True), bool)),
+        *(f"{i['file']} {label_of(s)}: note に ja と en が無い" for s in i.get("sources") or [] if not texts(s, ("note",))),
+        *(f"{i['file']} {label_of(s)}: source に title の ja と en、https の url が無い" for s in i.get("sources") or [] if not cited(s)),
+        *(f"{i['file']} {label_of(s)}: comparable が true か false でない" for s in i.get("sources") or [] if not isinstance(s.get("comparable", True), bool)),
     ]
 
 
@@ -256,15 +267,18 @@ def value_problems(con, i: dict) -> list[str]:
     ).fetchall()
     found = []
     for s in i.get("sources") or []:
-        rows = con.sql(f"SELECT year, value FROM ({s['sql']}) WHERE value IS NOT NULL").fetchall()
-        values, expected = dict(rows), {y: v for area, y, v in reference if area == s["area"]}
-        years = sorted(values.keys() & expected.keys())[-5:]
-        gap = statistics.median(abs(values[y] / expected[y] - 1) for y in years) if years else 0
-        points = statistics.median(abs(values[y] - expected[y]) for y in years) if years else 0
-        close = gap <= 0.05 or (i["unit"]["en"] == "%" and points <= 0.5)
-        print(f"{i['name']} {s['area']}: {len(rows)} 年分、世界銀行との差 {f'{gap:.1%}' if years else '比べる値なし'}", file=sys.stderr)
-        found += [f"{i['name']} {s['area']}: 値が無いか、1 年に 2 行以上ある"] if not rows or len(values) != len(rows) else []
-        found += [f"{i['name']} {s['area']}: 世界銀行の値と {gap:.1%} 違う"] if not close else []
+        column = "area" if "areas" in s else f"'{s['area']}'"
+        fetched = con.sql(f"SELECT {column} AS area, year, value FROM ({s['sql']}) WHERE value IS NOT NULL").fetchall()
+        for a in areas_of(s):
+            rows = [(y, v) for area, y, v in fetched if area == a]
+            values, expected = dict(rows), {y: v for area, y, v in reference if area == a}
+            years = sorted(values.keys() & expected.keys())[-5:]
+            gap = statistics.median(abs(values[y] / expected[y] - 1) for y in years) if years else 0
+            points = statistics.median(abs(values[y] - expected[y]) for y in years) if years else 0
+            close = gap <= 0.05 or (i["unit"]["en"] == "%" and points <= 0.5)
+            print(f"{i['name']} {a}: {len(rows)} 年分、世界銀行との差 {f'{gap:.1%}' if years else '比べる値なし'}", file=sys.stderr)
+            found += [f"{i['name']} {a}: 値が無いか、1 年に 2 行以上ある"] if not rows or len(values) != len(rows) else []
+            found += [f"{i['name']} {a}: 世界銀行の値と {gap:.1%} 違う"] if not close else []
     return found
 
 
