@@ -14,7 +14,7 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 - 地域が別の地域に含まれる（containedInPlace）とき、相手の level のほうが小さいこと
 - kinds.yml の種類は name が重複せず、日本語と英語の title・description を持ち、schema_org は schema.org の型であること
 - 実体には日本語と英語の title・description、https の url、1 つ以上の形（forms）があること
-- 形は digits（桁数）か letters（英字の文字数）のどちらか一方を持ち、正の整数で実体の中で重複せず、starts_with は digits より小さいこと
+- 形は digits（桁数）・letters（英字の文字数）・pattern（正規表現）のどれか 1 つを持ち、実体の中で重複せず、digits と letters は正の整数で、starts_with は digits より小さいこと
 - 実体の relations の property は relations.yml にある名前、entity は entities/ にある別の実体であること
 - relations.yml の関係には日本語と英語の title・description、同じ意味の語（same_as）があり、name は schema.org・ダブリンコア・W3C の ORG の語のどれかであること。
   どれにも無い名前は same_as の wikidata と、日本語と英語の reason を持つこと。same_as と inverse の schema.org の語は schemaorg.vocabulary.properties にあること
@@ -25,8 +25,10 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 - schema_org は schemaorg.vocabulary.properties にある語であること
 - 語彙の語がある行の name は、GIF か schema.org の語を snake_case にしたものであること
 - indicators/<name>.yml には日本語と英語の title・description・unit と、国ごとに 1 つの取り出し方（sources）か、実体ごとに 1 つの取り出し方（entities）があること
-- entities の項目には entities/ にある実体、出典、日本語と英語の note・reason があり、others には出典と、日本語と英語の difference があること
-- entities と others の sql は id・date・value を返し、id と date の組が重複せず、id の桁数か文字数が実体の形のどれかに合うこと
+- entities の項目には entities/ にある実体、出典、日本語と英語の note・reason があり、others には出典と、日本語と英語の difference、
+  kind（definition・estimate・revision）、usual_difference（差の割合の下限と上限）があること
+- others の値と基準の値の差の割合は、時点が半年以内の組が 30 以上ある最新の年に、5% 点と 95% 点が usual_difference に収まること
+- entities と others の sql は id・date・value を返し、id と date の組が重複せず、id が実体の形のどれかに合うこと
 - sources の項目は area か areas のどちらか一方を持ち、国が項目の間で重複しないこと
 - 取り出し方の sql は国ごとに 1 年に 1 行を返し（areas の項目では area・year・value の列を返し、areas の国すべてに値があること）、世界銀行の値との差が、直近の重なる 5 年の中央値で 5% 以内か、単位が % の指標では 0.5 ポイント以内であること
 - 指標の aliases（ほかの呼び名）は、ほかの指標の title・aliases と重ならないこと
@@ -42,6 +44,7 @@ import os
 import re
 import statistics
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -120,16 +123,35 @@ def texts(e: dict, keys: tuple[str, ...] = ("title", "description")) -> bool:
     return all(isinstance(e.get(k), dict) and e[k].get("ja") and e[k].get("en") for k in keys)
 
 
+FORM_KEYS = ("digits", "letters", "pattern")
+
+
+def form_pattern(f: dict) -> str:
+    return f["pattern"] if "pattern" in f else f"[0-9]{{{f['digits']}}}" if "digits" in f else f"[A-Z]{{{f['letters']}}}"
+
+
+def entity_pattern(e: dict) -> str:
+    return "|".join(form_pattern(f) for f in e["forms"])
+
+
+def compiles(pattern: object) -> bool:
+    try:
+        return bool(pattern) and bool(re.compile(str(pattern)))
+    except re.error:
+        return False
+
+
 def form_problems(e: dict) -> list[str]:
     forms = e.get("forms") or []
-    sizes = [(k, f[k]) for f in forms for k in ("digits", "letters") if k in f]
+    sizes = [(k, f[k]) for f in forms for k in FORM_KEYS if k in f]
     return [
         *([f"{e['name']}: forms が無い"] if not forms else []),
-        *(f"{e['name']}: 形に digits か letters のどちらか一方が無い" for f in forms if ("digits" in f) == ("letters" in f)),
-        *(f"{e['name']}: {k} の {n} が正の整数でない" for k, n in sizes if not (isinstance(n, int) and n > 0)),
+        *(f"{e['name']}: 形に {'・'.join(FORM_KEYS)} のどれか 1 つが無い" for f in forms if sum(k in f for k in FORM_KEYS) != 1),
+        *(f"{e['name']}: pattern の {n} が正規表現でない" for k, n in sizes if k == "pattern" and not compiles(n)),
+        *(f"{e['name']}: {k} の {n} が正の整数でない" for k, n in sizes if k != "pattern" and not (isinstance(n, int) and n > 0)),
         *(f"{e['name']}: {s} が重複している" for s in duplicates([f"{k} の {n}" for k, n in sizes])),
         *(f"{e['name']}: starts_with の {f['starts_with']} が digits より小さくない" for f in forms if "starts_with" in f and not (isinstance(f["starts_with"], int) and 0 < f["starts_with"] < f.get("digits", 0))),
-        *(f"{e['name']}: {f.get('digits', f.get('letters'))} 桁の形の title に ja と en が無い" for f in forms if not (isinstance(f.get("title"), dict) and f["title"].get("ja") and f["title"].get("en"))),
+        *(f"{e['name']}: {next((f[k] for k in FORM_KEYS if k in f), '')} の形の title に ja と en が無い" for f in forms if not (isinstance(f.get("title"), dict) and f["title"].get("ja") and f["title"].get("en"))),
     ]
 
 
@@ -174,8 +196,8 @@ def licenses(dataset: str) -> list[str]:
 
 def relation_value_problems(connect, r: dict, entities: list[dict]) -> list[str]:
     """関係の sql を実行する。両端の ID の形は、実体なら forms の桁数、Wikidata の項目なら Q と数字。"""
-    digits = {e["name"]: [f["digits"] for f in e["forms"] if "digits" in f] for e in entities}
-    shape = lambda n: "Q[0-9]+" if n == "wikidata" else "|".join(f"[0-9]{{{d}}}" for d in digits[n])
+    shapes = {"wikidata": "Q[0-9]+"} | {e["name"]: entity_pattern(e) for e in entities}
+    shape = shapes.get
     found = []
     for s in r["sources"]:
         label = f"{r['name']} {s['subject']} {s['dataset']}"
@@ -204,6 +226,38 @@ def cited(s: dict) -> bool:
     return texts(source, ("title",)) and str(source.get("url", "")).startswith("https://")
 
 
+DIFFERENCE_KINDS = ("definition", "estimate", "revision")
+
+
+def is_range(r: object) -> bool:
+    return isinstance(r, list) and len(r) == 2 and all(isinstance(x, int | float) for x in r) and r[0] <= r[1]
+
+
+def difference_problems(connect, label: str, main: dict, other: dict) -> list[str]:
+    """ほかの出典の値が、基準の値から普段の幅を超えて離れていないかを確かめる。
+
+    2 つの sql は同じデータセットの違うバージョンを読むことがあるので、別々の接続でファイルに書き出してから比べる。
+    """
+    import duckdb
+
+    low, high = other["usual_difference"]
+    with tempfile.TemporaryDirectory() as folder:
+        paths = [f"{folder}/{name}.parquet" for name in ("main", "other")]
+        for s, path in zip((main, other), paths):
+            connect().sql(s["sql"]).write_parquet(path)
+        rows = duckdb.sql(f"""
+            SELECT year(m.date) AS year, count(*) AS n, quantile_cont(o.value / m.value - 1, [0.05, 0.95]) AS d
+            FROM '{paths[0]}' m JOIN '{paths[1]}' o ON o.id = m.id AND abs(date_diff('day', o.date, m.date)) <= 183
+            WHERE m.value > 0 AND o.value IS NOT NULL
+            GROUP BY ALL HAVING n >= 30 ORDER BY year DESC LIMIT 1
+        """).fetchall()
+    if not rows:
+        return [f"{label}: 基準の値と比べられる組が 30 に届かない"]
+    year, n, (p5, p95) = rows[0]
+    print(f"{label}: {year} 年の {n} 件で、基準との差は {p5:+.1%}〜{p95:+.1%}", file=sys.stderr)
+    return [] if low <= p5 and p95 <= high else [f"{label}: 基準との差 {p5:+.1%}〜{p95:+.1%} が普段の幅 {low:+.1%}〜{high:+.1%} を超える"]
+
+
 def entity_source_problems(i: dict, entity_names: list[str]) -> list[str]:
     items = i.get("entities") or []
     others = [(e.get("entity"), o) for e in items for o in e.get("others") or []]
@@ -212,6 +266,8 @@ def entity_source_problems(i: dict, entity_names: list[str]) -> list[str]:
         *(f"{i['file']}: entities の {n} が重複している" for n in duplicates([str(e.get("entity")) for e in items])),
         *(f"{i['file']} {e.get('entity')}: note・reason に ja と en が無い" for e in items if not texts(e, ("note", "reason"))),
         *(f"{i['file']} {n}: others の difference に ja と en が無い" for n, o in others if not texts(o, ("difference",))),
+        *(f"{i['file']} {n}: others の kind が {'・'.join(DIFFERENCE_KINDS)} のどれでもない" for n, o in others if o.get("kind") not in DIFFERENCE_KINDS),
+        *(f"{i['file']} {n}: usual_difference が [下限, 上限] でない" for n, o in others if not is_range(o.get("usual_difference"))),
         *(f"{i['file']} {n}: source に title の ja と en、https の url が無い" for n, s in [*((e.get("entity"), e) for e in items), *others] if not cited(s)),
         *(f"{i['file']} {n}: sql が無い" for n, s in [*((e.get("entity"), e) for e in items), *others] if not s.get("sql")),
     ]
@@ -219,17 +275,18 @@ def entity_source_problems(i: dict, entity_names: list[str]) -> list[str]:
 
 def entity_value_problems(connect, i: dict, entities: list[dict]) -> list[str]:
     """entities と others の sql を実行する。データセットごとに読むバージョンが違うので、項目ごとに接続する。"""
-    sizes = {e["name"]: [f.get("digits", f.get("letters")) for f in e["forms"]] for e in entities}
+    patterns = {e["name"]: entity_pattern(e) for e in entities}
     found = []
     for e in i.get("entities") or []:
         for s in [e, *(e.get("others") or [])]:
             label = f"{i['name']} {e['entity']} {s['source']['title']['ja']}"
-            rows, ids, keys, lengths = connect().sql(
-                f"SELECT count(*), count(DISTINCT id), count(DISTINCT id || ' ' || date), list(DISTINCT length(id)) FROM ({s['sql']}) WHERE value IS NOT NULL"
+            rows, ids, keys, bad = connect().sql(
+                f"SELECT count(*), count(DISTINCT id), count(DISTINCT id || ' ' || date), count(*) FILTER (NOT regexp_full_match(id, '{patterns[e['entity']]}')) FROM ({s['sql']}) WHERE value IS NOT NULL"
             ).fetchall()[0]
             print(f"{label}: {ids} 件、{rows} 行", file=sys.stderr)
             found += [f"{label}: 値が無いか、id と date の組が重複している"] if not rows or keys != rows else []
-            found += [f"{label}: id の長さ {sorted(lengths)} が {e['entity']} の形に無い"] if not set(lengths or []) <= set(sizes[e["entity"]]) else []
+            found += difference_problems(connect, label, e, s) if s is not e else []
+            found += [f"{label}: id が {e['entity']} の形に合わない行が {bad} 行ある"] if bad else []
     return found
 
 

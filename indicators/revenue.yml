@@ -22,6 +22,8 @@ entities:
       - source:
           title: { ja: "経済産業省「gBizINFO」財務情報", en: "Ministry of Economy, Trade and Industry, gBizINFO financial information" }
           url: https://info.gbiz.go.jp/
+        kind: definition
+        usual_difference: [-1, 0.01]
         difference:
           ja: "子会社を含まない単体の値"
           en: "Non-consolidated, excluding subsidiaries"
@@ -33,6 +35,8 @@ entities:
       - source:
           title: { ja: "金融庁「EDINET」有価証券報告書（最初に提出された値）", en: "Financial Services Agency of Japan, EDINET annual securities reports as first filed" }
           url: https://disclosure2.edinet-fsa.go.jp/
+        kind: revision
+        usual_difference: [-0.01, 0.01]
         difference:
           ja: "後の訂正を反映しない、公表された時点の値"
           en: "The value as first published, before any amendment"

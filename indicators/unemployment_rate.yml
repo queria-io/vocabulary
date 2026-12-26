@@ -153,6 +153,8 @@ entities:
       - source:
           title: { ja: "Eurostat「失業率（年）」", en: "Eurostat, Unemployment by sex and age, annual data" }
           url: https://ec.europa.eu/eurostat/databrowser/product/view/une_rt_a
+        kind: definition
+        usual_difference: [-0.05, 0.1]
         difference:
           ja: "15〜74 歳が対象。定義や集計の方法が変わったときに過去の値も直すので、変わる前の年は世界銀行の値と違うことがある。オランダの 2020 年は 4.9%、世界銀行は 3.8%"
           en: "Covers ages 15 to 74. Past values are adjusted when the definition or processing changes, so the years before a change can differ from the World Bank. For the Netherlands in 2020 it gives 4.9%, against 3.8% from the World Bank"

@@ -40,12 +40,12 @@ Queria がここを読む。国・自治体・企業の誰でも PR で提案で
 
 - `name`: 列がこの実体を持つと示すときに書く名前。国コード（ISO 3166-1 の 2 文字、小文字）とドットで始める（`jp.city`・`us.cik`）。国に属さない実体（`world.yml` の `country`）だけ、国コードを付けない
 - `former_names`（任意）: 前の名前。`jp.city` は `city` だった。列の印に前の名前が残っていることがあるので、読む側は今の名前と同じものとして扱う。新しい列には書かない
-- `kind`: 国をまたいで共通の種類。`kinds.yml` の `name` から選ぶ（`country`・`area`・`organization`・`grid`・`postal_code`）
+- `kind`: 国をまたいで共通の種類。`kinds.yml` の `name` から選ぶ（`country`・`area`・`organization`・`place`・`product`・`legislation`・`project`・`grid`・`postal_code`）
 - `level`: 地域（`area`）の広さの順。国を 0 とし、国の直下を 1、その下を 2 と数える。区切り方が違う 2 つが同じ数になることがある（`jp.town` と `jp.small_area`）。国が違えば、同じ数でも広さや人口の規模は同じとは限らない
 - `title`・`description`: 日本語（`ja`）と英語（`en`）
 - `aliases`: 実体のほかの呼び名。検索で見つけるのに使う
 - `url`: コード体系を定めているページ
-- `forms`: コードの形。`title` と、`digits`（桁数）か、英字のコードなら `letters`（文字数）を持つ。`starts_with` は、先頭の桁がその桁数のコードであることを示す
+- `forms`: コードの形。`title` と、`digits`（桁数）、英字のコードなら `letters`（文字数）、英字と数字が混ざるか桁数が決まっていないコードなら `pattern`（正規表現。値の全体に合う形）のどれか 1 つを持つ。`starts_with` は、先頭の桁がその桁数のコードであることを示す
   （6 桁の `jp.city` のコードの先頭 5 桁は 5 桁のコード）。形の違う列は、その桁数で結合できる
 - `relations`（任意）: ほかの実体とのつながり。`property` に `relations.yml` の関係の名前、`entity` に相手の実体を書く。
   書くのはつながりがあることだけ。合併や区の再編でコードは変わるので、結合はコードの先頭の桁を切り出さず、
@@ -75,6 +75,9 @@ graph LR
   jp.legal_entity -->|location| jp.city
   jp.town -->|containedInPlace| jp.city
   jp.small_area -->|containedInPlace| jp.city
+  jp.school -->|containedInPlace| jp.city
+  jp.station -->|containedInPlace| jp.city
+  jp.medical_institution -->|containedInPlace| jp.city
   jp.city -->|containedInPlace| jp.prefecture
 ```
 
@@ -109,7 +112,7 @@ JOIN un_population.prospects.locations AS l ON l.iso2_code = p.country
 - `same_as`: 同じ意味の語。`schema_org`・`dcterms`・`org` と、Wikidata のプロパティ（`wikidata`、向きが逆のものは `wikidata_inverse`）
 - `reason`（任意）: schema.org の語を使わなかった理由。どの標準にも無い名前では必ず書く
 - `sources`: 関係の取り出し方。同じ種類の両端に出典が 2 つ以上あるときは、先に書いたものを正とし、後のものは先の出典に無い関係を補うのに使う
-  - `subject`・`objects`: 関係の両端。`entities/` の実体の `name`。実体がまだ無い施設や駅などは `wikidata` と書き、ID に Wikidata の項目 ID（`Q` で始まる番号）を使う
+  - `subject`・`objects`: 関係の両端。`entities/` の実体の `name`。`jp.school`・`jp.station`・`jp.medical_institution` の ID が分からない施設や駅などは `wikidata` と書き、ID に Wikidata の項目 ID（`Q` で始まる番号）を使う
   - `dataset`: 原典を取り込んだ Queria のデータセット
   - `license`: 原典の利用条件。`dataset` に書かれたライセンスの ID から選ぶ
   - `source`・`note`: 指標の `sources` と同じ
@@ -155,6 +158,8 @@ WHERE r.object = 'jp.legal_entity'
   - `source`・`note`: `sources` と同じ
   - `reason`: その出典を基準にした理由
   - `others`（任意）: 同じ指標のほかの出典。`source` と `sql` のほかに、値が違う理由を `difference` に書く
+    - `kind`: 値が違う理由の種類。`definition`（数える対象や範囲が違う）、`estimate`（公表値の無い年や地域を計算で埋めた推計）、`revision`（同じ統計の、訂正や改定の前の値）
+    - `usual_difference`: 基準の出典との差の割合の、普段の幅。[下限, 上限] で書く。`[-0.03, 0.08]` は、基準の値より 3% 小さい値から 8% 大きい値まで。`scripts/check.py` は、9 割の実体がこの幅に入るかを確かめる。個別の地域の事情でなく、出典の読み違いや単位の変更に気づくための検査
 
 `sources` と `entities` は、どちらか一方だけでもよい。基準の出典は、指標の定義に合うこと、すべての対象に値があること、細かい地域の合計が広い地域の値に一致すること、一緒に使う指標と出典がそろうこと、新しいこと、の順に見て選ぶ。
 
