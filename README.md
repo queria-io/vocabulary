@@ -11,7 +11,7 @@ other tools can too. Anyone can propose a change by pull request.
 - `entities/<country>.yml`: what a column identifies (prefecture, municipality, grid square, corporation, ...), one file per
   country by its ISO 3166-1 alpha-2 code (`jp.yml`, `au.yml`). Columns that identify the same entity can be joined, even
   when their code formats (number of digits) differ. An entity goes on a code column that is a join key, not on a name column
-- `entities/world.yml`: entities that belong to no single country, such as `country`
+- `entities/world.yml`: entities that belong to no single country, such as `country`, `disease` and `aquatic_species`
 - `kinds.yml`: the kinds that all countries share, such as country, area and organization. Each entity names one as its `kind`
 - `data_elements.csv`: what a column represents, and its standard name. These are data elements
   in the sense of ISO/IEC 11179
@@ -39,9 +39,9 @@ For example, the entity of `prefecture_code` is `jp.prefecture`. `prefecture` (t
 
 Each entity in `entities/<country>.yml` has:
 
-- `name`: the name a column uses to say it holds this entity. It starts with the country code (ISO 3166-1 alpha-2, in lower case) and a dot, as in `jp.city` and `us.cik`. Only `country` in `world.yml`, which belongs to no country, has no country code
+- `name`: the name a column uses to say it holds this entity. It starts with the country code (ISO 3166-1 alpha-2, in lower case) and a dot, as in `jp.city` and `us.cik`. Only the entities in `world.yml`, such as `country` and `disease`, belong to no country and have no country code
 - `former_names` (optional): earlier names. `jp.city` used to be `city`. Some columns may still use an earlier name, so treat it as the current one when you read them. Do not use it on new columns
-- `kind`: the kind that all countries share, one `name` in `kinds.yml` (`country`, `area`, `organization`, `place`, `product`, `legislation`, `project`, `grid` or `postal_code`)
+- `kind`: the kind that all countries share, one `name` in `kinds.yml` (`country`, `area`, `organization`, `place`, `product`, `legislation`, `project`, `grid`, `postal_code` or `disease`)
 - `level`: the rank of an area by size. The country is 0, the areas directly under it are 1, those under them are 2, and so on. Two ways of dividing the same area can have the same level (`jp.town` and `jp.small_area`). The same level in two countries does not mean a similar size or population
 - `title`, `description`: in Japanese (`ja`) and English (`en`)
 - `aliases`: other names for the entity, used to find it by search

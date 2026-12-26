@@ -43,8 +43,8 @@
 - name: product
   title: { ja: "産物・製品", en: "Product" }
   description:
-    ja: "農産物など、作って売るものの品目"
-    en: "A kind of goods grown or made for sale, such as a crop"
+    ja: "農産物・水産物など、作ったり取ったりして売るものの品目"
+    en: "A kind of goods grown, caught or made for sale, such as a crop or a fish"
   schema_org: Product
 
 - name: legislation
@@ -60,3 +60,10 @@
     ja: "国や自治体が予算を付けて行う事業"
     en: "A project that a government carries out with its own budget"
   schema_org: Project
+
+- name: disease
+  title: { ja: "病気・けが", en: "Disease or injury" }
+  description:
+    ja: "病気、けが、死因の分類"
+    en: "A category of diseases, injuries or causes of death"
+  schema_org: MedicalCondition
