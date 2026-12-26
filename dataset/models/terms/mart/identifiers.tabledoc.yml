@@ -1,0 +1,109 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 番号の種類
+  en: Identifiers
+description:
+  ja: 法人番号や学校コードなど、公的な機関や国際機関が付けた番号の種類です。番号から名前を引く SQL もあります。1 行が 1 種類です。
+  en: Kinds of numbers assigned by public or international bodies, such as corporate numbers and school codes, with the SQL that looks up a name by number. Each row is one kind.
+sources: [vocabulary]
+primary_key: [name]
+columns:
+  - name: name
+    title:
+      ja: 名前
+      en: Name
+    description:
+      ja: 国の番号は国コードで始まる（jp.legal_entity_number）
+      en: National identifiers start with the country code (jp.legal_entity_number)
+  - name: position
+    title:
+      ja: ID に使う順
+      en: Order of use
+    description:
+      ja: 番号が 2 つ以上あるエンティティでは、小さいほうを ID に使う
+      en: When an entity has several identifiers, the smallest one is used for its ID
+  - name: former_names
+    title:
+      ja: 前の名前
+      en: Former names
+  - name: title
+    title:
+      ja: 題名
+      en: Title
+  - name: title_en
+    title:
+      ja: 英語の題名
+      en: English title
+  - name: publisher
+    title:
+      ja: 番号を付ける機関
+      en: Publisher
+  - name: publisher_en
+    title:
+      ja: 英語の機関名
+      en: English publisher
+  - name: url
+    title:
+      ja: 説明のページ
+      en: Reference page
+  - name: pattern
+    title:
+      ja: 正規表現
+      en: Pattern
+    description:
+      ja: ID に使う書き方
+      en: The form used in IDs
+  - name: entities
+    title:
+      ja: 識別する実体
+      en: Entities
+    description:
+      ja: entities の name
+      en: Names in entities
+  - name: is_entity_id
+    title:
+      ja: ID に使うか
+      en: Used for IDs
+    description:
+      ja: false の番号は、ほかの番号への変換だけに使う
+      en: When false, the number is used only to convert to others
+  - name: wikidata_property
+    title:
+      ja: Wikidata のプロパティ
+      en: Wikidata property
+  - name: org_id
+    title:
+      ja: org-id.guide のコード
+      en: org-id.guide code
+  - name: iso_6523
+    title:
+      ja: ISO 6523 の番号
+      en: ISO 6523 code
+  - name: reuse
+    title:
+      ja: 使い回し
+      en: Reuse
+    description:
+      ja: never は機関が使い回さないと定めたもの、none_found は公開データで見つからなかったもの、unknown は未調査
+      en: "never: the publisher rules it out. none_found: none in open data. unknown: not checked"
+  - name: names_sql
+    title:
+      ja: 名前を引く SQL
+      en: SQL for names
+    description:
+      ja: id・name_ja・name_en を返す
+      en: Returns id, name_ja and name_en
+  - name: history_sql
+    title:
+      ja: 履歴を引く SQL
+      en: SQL for history
+    description:
+      ja: id・name・valid_from・valid_to を返す
+      en: Returns id, name, valid_from and valid_to
+  - name: history_date_basis
+    title:
+      ja: 履歴の日付の意味
+      en: Basis of dates
+    description:
+      ja: changed は変更日、noticed は変化に気づいた日か掲載された年度
+      en: "changed: the date of the change. noticed: when it was noticed or the year it was listed"

@@ -21,6 +21,7 @@ other tools can too. Anyone can propose a change by pull request.
 - `relations.yml`: how entities relate to each other, such as "a facility is in a municipality" or "a company has a parent": the name of each relation, the SQL that returns it, its source and its license
 - `links/<entity>.yml`: facts about an entity. Each one ties the entity to a table, such as "a corporation files financial statements"
 - `uses/<use>.yml`: the facts to read for one purpose, picked from `links/` and put in order
+- `dataset/`: the dataset (`vocabulary` on Queria) that turns the files above into tables you can search with SQL. It is rebuilt on every merge to main. Edit the files above, not the tables
 
 For example, the entity of `prefecture_code` is `jp.prefecture`. `prefecture` (the name) is a name column and has no entity.
 
@@ -134,7 +135,6 @@ Ignore case when looking up an ID.
 - A Wikidata item: `wikidata-Q42`
 
 The first part says which identifier it is. It is not the type of the entity. If the type changes, for example when a town becomes a city, the ID stays the same as long as the value does.
-One entity can have several types.
 
 The 2-digit prefecture codes and 5-digit city codes are other ways of writing the local government code, so convert them to the 6 digits with the check digit. Convert 3-letter country codes to 2 letters.
 
@@ -144,6 +144,18 @@ The 2-digit prefecture codes and 5-digit city codes are other ways of writing th
 - Cities and prefectures have both a local government code and a corporate number. Use the local government code
 - If an entity has two values of the same identifier, use the smaller one. For a hospital with separate codes for medical and dental care, that is the medical one
 - For shops and facilities without a public identifier, use the Overture Maps ID, or else the Wikidata item ID. Use the Queria place ID only when there is neither
+
+### When an entity has two or more types
+
+One entity can have several types. They are not part of the ID. They follow from the identifiers the entity has:
+take every identifier that points to the same thing, look at its `entities` in `identifiers.yml`, and collect the `kind` of each.
+The `sql` of `sameAs` in `relations.yml` returns the pairs that point to the same thing.
+
+- Tsukuba has a local government code, so it is an `area`. It also has a corporate number, so it is an `organization` too. Its only ID is the one with the local government code
+- A ward of a designated city has a local government code but no corporate number, so it is only an area
+- A university and the school corporation that runs it are different entities. The corporate number belongs to the corporation, so it adds no type to the university
+
+Do not use the `sameAs` rows whose `subject` is `wikidata` to decide types. One Wikidata item can cover different things, such as a school and its corporation.
 
 ### Looking up names
 

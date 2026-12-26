@@ -1,0 +1,102 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 指標の取り出し方
+  en: Indicator sources
+description:
+  ja: 指標の値をデータから取り出す SQL と出典です。国ごとの値と、市区町村や会社ごとの値があります。1 行が 1 つの指標の 1 つの取り出し方です。
+  en: The SQL that gets the values of an indicator, with its source. There are values by country and values by municipality or company. Each row is one way to get one indicator.
+sources: [vocabulary]
+primary_key: [indicator, position]
+columns:
+  - name: indicator
+    title:
+      ja: 指標
+      en: Indicator
+    description:
+      ja: indicators の name
+      en: The name in indicators
+  - name: position
+    title:
+      ja: 並び順
+      en: Position
+  - name: country_codes
+    title:
+      ja: 国コード
+      en: Country codes
+    description:
+      ja: 国ごとの値を取り出す行だけに入る（2 文字）
+      en: Two letters. Set only on rows that return values by country
+  - name: entity
+    title:
+      ja: 実体
+      en: Entity
+    description:
+      ja: 市区町村や会社ごとの値を取り出す行だけに入る。entities の name
+      en: A name in entities. Set only on rows that return values by municipality, company and so on
+  - name: is_reference
+    title:
+      ja: 基準の出典か
+      en: Reference source
+    description:
+      ja: false は、基準と値が違うほかの出典
+      en: false for another source whose values differ from the reference
+  - name: is_comparable
+    title:
+      ja: 並べて比べられるか
+      en: Comparable
+    description:
+      ja: false は、定義の違いが大きく、ほかの国と同じ図に並べられないもの
+      en: false when the definition is too different to put beside other countries
+  - name: difference_kind
+    title:
+      ja: 違いの種類
+      en: Kind of difference
+    description:
+      ja: definition は定義の違い、estimate は推計、revision は訂正や改定の前
+      en: definition, estimate, or revision (before a correction)
+  - name: difference
+    title:
+      ja: 基準との違い
+      en: Difference
+  - name: difference_en
+    title:
+      ja: 英語の違い
+      en: English difference
+  - name: source_title
+    title:
+      ja: 出典
+      en: Source
+  - name: source_title_en
+    title:
+      ja: 英語の出典
+      en: English source
+  - name: source_url
+    title:
+      ja: 出典の URL
+      en: Source URL
+    description:
+      ja: 出典のページを開く
+      en: Opens the page of the source
+  - name: note
+    title:
+      ja: 注意
+      en: Note
+  - name: note_en
+    title:
+      ja: 英語の注意
+      en: English note
+  - name: reason
+    title:
+      ja: 基準にした理由
+      en: Reason for reference
+  - name: reason_en
+    title:
+      ja: 英語の理由
+      en: English reason
+  - name: sql
+    title:
+      ja: 取り出す SQL
+      en: SQL
+    description:
+      ja: 国ごとの行は year と value（国が 2 つ以上なら area も）、実体ごとの行は id・date・value を返す
+      en: Rows by country return year and value, plus area for several countries. Rows by entity return id, date and value

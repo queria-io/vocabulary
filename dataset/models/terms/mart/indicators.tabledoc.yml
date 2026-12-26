@@ -1,0 +1,53 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 指標
+  en: Indicators
+description:
+  ja: 人口や失業率など、国や地域をまたいで比べる指標です。1 行が 1 指標です。
+  en: Indicators compared across countries and areas, such as population and the unemployment rate. Each row is one indicator.
+sources: [vocabulary]
+primary_key: [name]
+columns:
+  - name: name
+    title:
+      ja: 名前
+      en: Name
+  - name: title
+    title:
+      ja: 題名
+      en: Title
+  - name: title_en
+    title:
+      ja: 英語の題名
+      en: English title
+  - name: aliases
+    title:
+      ja: 別名
+      en: Aliases
+    description:
+      ja: 検索で見つけるための呼び名
+      en: Other names, used for search
+  - name: description
+    title:
+      ja: 説明
+      en: Description
+  - name: description_en
+    title:
+      ja: 英語の説明
+      en: English description
+  - name: unit
+    title:
+      ja: 単位
+      en: Unit
+  - name: unit_en
+    title:
+      ja: 英語の単位
+      en: English unit
+  - name: world_bank_code
+    title:
+      ja: 世界銀行のコード
+      en: World Bank code
+  - name: data_commons
+    title:
+      ja: Data Commons の名前
+      en: Data Commons name

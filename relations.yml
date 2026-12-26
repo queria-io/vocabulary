@@ -196,6 +196,23 @@
   same_as:
     schema_org: sameAs
   sources:
+    - subject: jp.legal_entity
+      objects: [jp.city, jp.prefecture]
+      dataset: houjin_bangou
+      license: JP-PDL-1.0
+      source:
+        title: { ja: "国税庁「法人番号公表サイト」", en: "National Tax Agency of Japan, Corporate Number Publication Site" }
+        url: https://www.houjin-bangou.nta.go.jp/
+      note:
+        ja: "地方公共団体の法人番号は、検査数字と `000020` に 6 桁の団体コードを続けたもの。都道府県・市区町村の全部に 1 つずつある。政令指定都市の区は法人でないので入らず、一部事務組合や広域連合は地域でないので除く"
+        en: "The corporate number of a local government is a check digit and 000020 followed by its 6-digit local government code. Every prefecture and municipality has one. Wards of designated cities are not legal entities, and joint-service associations are not areas, so both are left out"
+      sql: |
+        SELECT legal_entity_number AS subject_id,
+               if(substr(legal_entity_number, 10, 3) = '000', 'jp.prefecture', 'jp.city') AS object,
+               substr(legal_entity_number, 8) AS object_id, NULL::DATE AS valid_from, update_date AS as_of,
+               'https://www.houjin-bangou.nta.go.jp/' AS source_url
+        FROM houjin_bangou.legal_entities.legal_entity_numbers
+        WHERE substr(legal_entity_number, 2, 6) = '000020' AND substr(legal_entity_number, 10, 3) < '800' AND NOT is_closed
     - subject: wikidata
       objects: [jp.legal_entity, jp.city, jp.prefecture]
       dataset: wikidata

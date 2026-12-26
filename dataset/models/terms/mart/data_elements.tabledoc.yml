@@ -1,0 +1,69 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 列の標準の名前
+  en: Column names
+description:
+  ja: データの列が何を表すかと、その標準の名前です。Queria のデータセットは列名をこの名前にそろえます。1 行が 1 つの列の名前です。
+  en: What a data column means and its standard name. Datasets on Queria use these names for their columns. Each row is one column name.
+sources: [vocabulary]
+primary_key: [name]
+columns:
+  - name: name
+    title:
+      ja: 名前
+      en: Name
+    description:
+      ja: 列名にする形
+      en: The form used as a column name
+  - name: title
+    title:
+      ja: 題名
+      en: Title
+    description:
+      ja: 日本語の名前
+      en: The Japanese name
+  - name: schema_org
+    title:
+      ja: schema.org の語
+      en: schema.org term
+  - name: gif_class
+    title:
+      ja: GIF のクラス
+      en: GIF class
+    description:
+      ja: 政府相互運用性フレームワークのクラス
+      en: A class of the Government Interoperability Framework of Japan
+  - name: gif_term
+    title:
+      ja: GIF の項目
+      en: GIF term
+  - name: imi_term
+    title:
+      ja: IMI の語
+      en: IMI term
+  - name: entity
+    title:
+      ja: 識別する実体
+      en: Entity
+    description:
+      ja: entities の name
+      en: The name in entities
+  - name: data_type
+    title:
+      ja: 型
+      en: Data type
+  - name: value_format
+    title:
+      ja: 値の形
+      en: Value format
+  - name: aliases
+    title:
+      ja: 別名
+      en: Aliases
+    description:
+      ja: この名前に直す列名
+      en: Column names to replace with this name
+  - name: note
+    title:
+      ja: 注意
+      en: Note

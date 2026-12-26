@@ -1,0 +1,37 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 種類
+  en: Kinds
+description:
+  ja: 国をまたいで共通の種類です。国・地域・会社などがあり、1 行が 1 種類です。
+  en: Kinds shared across countries, such as country, area and organization. Each row is one kind.
+sources: [vocabulary]
+primary_key: [name]
+columns:
+  - name: name
+    title:
+      ja: 名前
+      en: Name
+    description:
+      ja: entities の kind に入る値
+      en: The value used in kind of entities
+  - name: title
+    title:
+      ja: 題名
+      en: Title
+  - name: title_en
+    title:
+      ja: 英語の題名
+      en: English title
+  - name: description
+    title:
+      ja: 説明
+      en: Description
+  - name: description_en
+    title:
+      ja: 英語の説明
+      en: English description
+  - name: schema_org
+    title:
+      ja: schema.org の語
+      en: schema.org term

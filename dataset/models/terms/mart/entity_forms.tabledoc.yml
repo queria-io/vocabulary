@@ -1,0 +1,60 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: コードの形
+  en: Code forms
+description:
+  ja: 実体のコードの書き方です。同じ市区町村でも 5 桁と 6 桁があるように、1 つの実体に 2 つ以上の形があります。1 行が 1 つの形です。
+  en: How the codes of an entity are written. One entity can have several forms, such as the 5-digit and 6-digit codes of a municipality. Each row is one form.
+sources: [vocabulary]
+primary_key: [entity, position]
+columns:
+  - name: entity
+    title:
+      ja: 実体
+      en: Entity
+    description:
+      ja: entities の name
+      en: The name in entities
+  - name: position
+    title:
+      ja: 並び順
+      en: Position
+    description:
+      ja: 語彙のファイルに書かれた順
+      en: The order in the vocabulary file
+  - name: title
+    title:
+      ja: 題名
+      en: Title
+  - name: title_en
+    title:
+      ja: 英語の題名
+      en: English title
+  - name: digits
+    title:
+      ja: 桁数
+      en: Digits
+    description:
+      ja: 数字だけのコードの桁数
+      en: The number of digits, for numeric codes
+  - name: letters
+    title:
+      ja: 文字数
+      en: Letters
+    description:
+      ja: 英字だけのコードの文字数
+      en: The number of letters, for alphabetic codes
+  - name: pattern
+    title:
+      ja: 正規表現
+      en: Pattern
+    description:
+      ja: 英字と数字が混ざるコードの形
+      en: The form of codes that mix letters and digits
+  - name: starts_with_digits
+    title:
+      ja: 先頭の桁数
+      en: Leading digits
+    description:
+      ja: 先頭のこの桁数が、別の形のコードと同じ
+      en: This many leading digits equal the code in another form
