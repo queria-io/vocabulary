@@ -112,3 +112,14 @@ sources:
       FROM oecd.timeseries.observations o
       JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.UNE_LF_M.PT_LF_SUB._Z.N._T.Y15T24._Z.A'
       WHERE o.dataflow = 'OECD.SDD.TPS:DSD_LFS@DF_IALFS_UNE_M'
+  - areas: [AR, BR, ID, IN, RU, SA, ZA]
+    note: { ja: "15〜24 歳。国際労働機関のモデル推計", en: "Ages 15 to 24, ILO modelled estimates" }
+    source:
+      title: { ja: "国際労働機関「モデル推計」", en: "International Labour Organization, ILO modelled estimates" }
+      url: https://ilostat.ilo.org/methods/concepts-and-definitions/ilo-modelled-estimates/
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM ilo.ilostat.observations o
+      JOIN worldbank.ppp.countries c ON o.area_code = c.country_code
+      WHERE o.indicator_id = 'UNE_2EAP_SEX_AGE_RT' AND o.sex_code = 'SEX_T'
+        AND o.classification1_code = 'AGE_YTHADULT_Y15-24' AND o.year < year(current_date)

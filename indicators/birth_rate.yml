@@ -121,6 +121,16 @@ sources:
       FROM oecd.timeseries.observations o
       JOIN worldbank.ppp.countries c ON o.series_key = 'A.CTRY.' || c.country_code || '._Z.LIVE_BIRTHS.Y0._T.10P3HB'
       WHERE o.dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO'
+  - areas: [AR, BR, CN, ID, IN, RU, SA, ZA]
+    note: { ja: "国連の推計", en: "United Nations estimates" }
+    source:
+      title: { ja: "国連「世界人口推計」", en: "United Nations, World Population Prospects" }
+      url: https://population.un.org/wpp/
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.crude_birth_rate AS value
+      FROM un_population.prospects.indicators o
+      JOIN worldbank.ppp.countries c USING (country_code)
+      WHERE o.variant = 'Medium' AND o.year <= 2023
   - area: EU
     note: { ja: "OECD の値。2020 年 2 月以降の 27 か国", en: "From the OECD, the 27 member states since February 2020" }
     source:

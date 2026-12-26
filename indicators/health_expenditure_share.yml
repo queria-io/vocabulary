@@ -108,6 +108,26 @@ sources:
       FROM oecd.timeseries.observations o
       JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
       WHERE o.dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA'
+  - areas: [AR, BR, CN, ID, IN, ZA]
+    note: { ja: "OECD の値", en: "From the OECD" }
+    source:
+      title: { ja: "OECD「保健医療支出と財源」", en: "OECD, Health expenditure and financing" }
+      url: https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SHA%40DF_SHA&df[ag]=OECD.ELS.HD
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM oecd.timeseries.observations o
+      JOIN worldbank.ppp.countries c ON o.series_key = c.country_code || '.A.EXP_HEALTH.PT_B1GQ._T._Z._T._T._T._Z._Z._Z'
+      WHERE o.dataflow = 'OECD.ELS.HD:DSD_SHA@DF_SHA'
+  - areas: [RU, SA]
+    note: { ja: "世界銀行の値", en: "From the World Bank" }
+    source:
+      title: { ja: "世界銀行「世界開発指標」", en: "World Bank, World Development Indicators" }
+      url: https://data.worldbank.org/indicator/SH.XPD.CHEX.GD.ZS
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM worldbank.wdi.observations o
+      JOIN worldbank.ppp.countries c USING (country_code)
+      WHERE o.indicator_id = 'SH.XPD.CHEX.GD.ZS'
   - area: EU
     note: { ja: "2020 年 2 月以降の 27 か国", en: "The 27 member states since February 2020" }
     source:

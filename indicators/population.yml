@@ -109,6 +109,16 @@ sources:
       FROM oecd.timeseries.observations o
       JOIN worldbank.ppp.countries c ON o.series_key = 'A.CTRY.' || c.country_code || '._Z.POP._T._T.PS'
       WHERE o.dataflow = 'OECD.CFE.EDS:DSD_REG_DEMO@DF_DEMO'
+  - areas: [AR, BR, CN, ID, IN, RU, SA, ZA]
+    note: { ja: "世界銀行の値", en: "From the World Bank" }
+    source:
+      title: { ja: "世界銀行「世界開発指標」", en: "World Bank, World Development Indicators" }
+      url: https://data.worldbank.org/indicator/SP.POP.TOTL
+    sql: |
+      SELECT c.iso2_code AS area, o.year, o.value
+      FROM worldbank.wdi.observations o
+      JOIN worldbank.ppp.countries c USING (country_code)
+      WHERE o.indicator_id = 'SP.POP.TOTL'
   - area: EU
     note: { ja: "1 月 1 日。2020 年 2 月以降の 27 か国", en: "1 January, the 27 member states since February 2020" }
     source:
