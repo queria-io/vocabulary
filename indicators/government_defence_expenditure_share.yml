@@ -35,3 +35,12 @@ sources:
         AND gdp.series_key = 'A.' || s.country_code || '.S1.S1.B1GQ._Z._Z._Z.XDC.V.N.T0101' AND gdp.year = spending.year
       WHERE s.dataflow = 'OECD.SDD.NAD:DSD_NASEC10@DF_TABLE11' AND s.country_code = 'AUS'
         AND s.dimensions['TRANSACTION'] = 'OTE' AND s.dimensions['EXPENDITURE'] = 'GF02'
+  - area: EU
+    note: { ja: "2020 年 2 月以降の 27 か国。公表されている割合で、小数第 1 位まで。予算ではなく実績", en: "The 27 member states since February 2020. Published share, to one decimal place. Actual spending, not budgets" }
+    source:
+      title: { ja: "Eurostat「一般政府の目的別支出（COFOG）」", en: "Eurostat, General government expenditure by function (COFOG)" }
+      url: https://ec.europa.eu/eurostat/databrowser/product/view/gov_10a_exp
+    sql: |
+      SELECT year, value
+      FROM eurostat.statistics.observations
+      WHERE dataset_code = 'gov_10a_exp' AND series_key = 'A.PC_GDP.S13.GF02.TE.EU27_2020'
