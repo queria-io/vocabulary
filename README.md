@@ -232,7 +232,7 @@ uv run scripts/check.py
 
 Checks that entity names are unique and follow their country's file, that each entity has its titles, descriptions, `url` and
 forms, that each `kind` is in `kinds.yml` with a `level` that fits it, that each relation is in `relations.yml` and points to an existing entity, that every `entity` in `data_elements.csv` exists in `entities/`, that
-the GIF and schema.org terms exist, that `name` is their snake_case form, that `aliases` do not collide, and that the SQL of each indicator returns one row per year and stays within 5% of the World Bank value, or within 0.5 points when the unit is %, and that the SQL under `entities` returns one row per `id` and `date` with IDs in one of the entity's forms. CI runs it on every pull request.
+the GIF and schema.org terms exist, that `name` is their snake_case form, that `aliases` do not collide, and that the SQL of each indicator returns one row per year and stays within 5% of the World Bank value, or within 0.5 points when the unit is %, and that the SQL under `entities` returns one row per `id` and `date` with IDs in one of the entity's forms. CI runs it on every pull request, and once a day because the datasets are updated daily.
 
 ## License
 
