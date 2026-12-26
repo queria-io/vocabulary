@@ -25,6 +25,7 @@ GIF と schema.org の語は Queria の公開データセット（gif・schemaor
 - ID の頭（番号の種類の name の「.」と「_」を「-」にしたもの）は、ほかの番号の種類の ID の頭の途中までと同じにならないこと
 - history の sql は id・name・valid_from・valid_to を返し、id が pattern に合い、大文字と小文字を区別しなくても別の番号と重ならないこと。
   使われていない期間を挟んで、名前の違うものに同じ番号が付いていれば、失敗にすること（reuse が reused の種類と、same に書いた番号を除く）
+- names の sql は id・name_ja・name_en を返し、id が重複せず pattern に合い、どの行にも name_ja か name_en があること。sample があれば、その条件に合う行だけを調べる
 - data_elements.csv の entity は entities/ にある名前であること
 - gif_term は gif.vocabulary.terms の同じ class にある語であること
 - schema_org は schemaorg.vocabulary.properties にある語であること
@@ -108,6 +109,7 @@ def read_identifiers() -> list[dict]:
 REUSE = ("never", "none_found", "reused", "unknown")
 SAME_IDENTIFIER = ("wikidata", "org_id", "iso_6523")
 HISTORY_COLUMNS = ["id", "name", "valid_from", "valid_to"]
+NAME_COLUMNS = ["id", "name_ja", "name_en"]
 
 
 def id_head(name: str) -> str:
@@ -131,6 +133,7 @@ def identifier_problems(identifiers: list[dict], entities: list[dict], element_n
         *(f"{i['name']}: same_as に {k} は書けない" for i in identifiers for k in i.get("same_as") or {} if k not in SAME_IDENTIFIER),
         *(f"{i['name']}: entities/ に {e} が無い" for i in identifiers for e in i.get("entities") or [] if e not in entity_names),
         *(f"{i['name']}: history に dates（changed か noticed）と sql が無い" for i in identifiers if "history" in i and not (i["history"].get("dates") in ("changed", "noticed") and i["history"].get("sql"))),
+        *(f"{i['name']}: names に sql が無い" for i in identifiers if "names" in i and not (i["names"] or {}).get("sql")),
         *(f"identifiers.yml: ID の頭の {a} が {b} と区別できない" for a in heads for b in heads if a != b and b.startswith(a)),
     ]
 
@@ -157,6 +160,25 @@ def history_problems(connect, i: dict) -> list[str]:
         *([f"{name}: pattern に合わない番号が {bad} 行ある"] if bad else []),
         *([f"{name}: 大文字と小文字だけが違う番号がある"] if folded != ids else []),
         *(f"{name}: {n} が、間を空けて別の名前で使われている（{before} → {after}）" for n, before, after in reused if i["reuse"] != "reused" and n not in (i["history"].get("same") or [])),
+    ]
+
+
+def name_problems(connect, i: dict) -> list[str]:
+    """番号から名前を引く sql を実行し、1 つの番号に 1 つの名前が付いているかを調べる。"""
+    name = i["name"]
+    result = connect().sql(i["names"]["sql"])
+    result = result.filter(i["names"]["sample"]) if "sample" in i["names"] else result
+    if result.columns != NAME_COLUMNS:
+        return [f"{name}: names の列が {', '.join(NAME_COLUMNS)} でない"]
+    rows, ids, bad, unnamed = result.aggregate(
+        f"""count(*), count(DISTINCT id), count(*) FILTER (NOT coalesce(regexp_full_match(id, '{i['pattern']}'), false)),
+        count(*) FILTER (coalesce(nullif(trim(name_ja), ''), nullif(trim(name_en), '')) IS NULL)"""
+    ).fetchall()[0]
+    print(f"{name}: 名前 {rows} 件", file=sys.stderr)
+    return [
+        *([f"{name}: names が 1 行も無いか、id が重複している"] if not rows or ids != rows else []),
+        *([f"{name}: names の id が pattern に合わない行が {bad} 行ある"] if bad else []),
+        *([f"{name}: 名前の無い行が {unnamed} 行ある"] if unnamed else []),
     ]
 
 
@@ -532,6 +554,7 @@ if __name__ == "__main__":
         *kind_problems(entities, read_kinds(), types),
         *problems(entities, relation_names, elements, gif, schemaorg),
         *(identifier_shape or [p for i in identifiers if "history" in i for p in history_problems(connect, i)]),
+        *(identifier_shape or [p for i in identifiers if "names" in i for p in name_problems(connect, i)]),
         *(relation_shape or [p for r in relations for p in relation_value_problems(connect, r, entities)]),
         *(shape or [p for i in indicators for p in [*value_problems(con, i), *entity_value_problems(connect, i, entities)]]),
         *(link_shape or [p for link in links for p in link_fact_problems(connect, link, key_entity(link), names_of[link["entity"]])]),

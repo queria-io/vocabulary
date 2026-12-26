@@ -110,7 +110,7 @@ Always use a code together with the name of its entity. `jp.city` has 5-digit co
 `identifiers.yml` lists the kinds of identifiers that public bodies and international organizations assign, such as corporate numbers and school codes.
 The ID of an entity, such as a company or a station, is built from one of these identifiers instead of a newly assigned number.
 
-- `name`: the name of the identifier. A national identifier starts with the country code and a dot, followed by its official name (`jp.legal_entity_number`). For Japan, the name is the same as the `name` in `data_elements.csv`. International identifiers have no country code (`lei`). An identifier without an official name takes the name of the service that issues it (`wikidata`, `overture`)
+- `name`: the name of the identifier. A national identifier starts with the country code and a dot, followed by its official name (`jp.legal_entity_number`). For Japan, the name is the same as the `name` in `data_elements.csv`. International identifiers have no country code (`lei`). Use the official name when there is one (`gers`), and otherwise the name of the service that issues it (`wikidata`)
 - `former_names` (optional): earlier names
 - `title`, `url`: the name in Japanese and English, and a page that describes the identifier
 - `publisher`: the body that assigns it. One body can assign many kinds of identifiers, and its name or role can change, so it is not part of `name` or the ID
@@ -120,6 +120,7 @@ The ID of an entity, such as a company or a station, is built from one of these 
 - `same_as` (optional): its name in other lists: the Wikidata property (`wikidata`), the [org-id.guide](https://org-id.guide/) code (`org_id`) and the ISO 6523 number (`iso_6523`)
 - `reuse`: whether the same value is given to another thing later. `never` (the assigning body rules it out), `none_found` (checked in public data, none found), `reused` (there is a known case), `unknown` (not checked)
 - `history` (optional): how to get the history of the values
+- `names` (optional): how to look up a name by value
 
 ### How IDs are written
 
@@ -143,6 +144,18 @@ The 2-digit prefecture codes and 5-digit city codes are other ways of writing th
 - Cities and prefectures have both a local government code and a corporate number. Use the local government code
 - If an entity has two values of the same identifier, use the smaller one. For a hospital with separate codes for medical and dental care, that is the medical one
 - For shops and facilities without a public identifier, use the Overture Maps ID, or else the Wikidata item ID. Use the Queria place ID only when there is neither
+
+### Looking up names
+
+The `sql` in `names` returns `id`, `name_ja` and `name_en`, one row per value. It includes values no longer in use, with their latest name.
+If the source has only a Japanese or only an English name, the other is NULL. Translated names are not added. A value without a row does not exist or is not in the source.
+`sample` limits the rows that the check looks at. Do not apply it when looking up names.
+
+For example, the name of the municipality whose code is `082201`:
+
+```sql
+SELECT name_ja FROM (/* sql in names of jp.local_government_code */) WHERE id = '082201'
+```
 
 ### History of identifiers
 
